@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-28 16:23+0200\n"
-"PO-Revision-Date: 2026-11-10 11:03+0000\n"
+"PO-Revision-Date: 2026-11-10 17:16+0000\n"
 "Last-Translator: Josep Ferràndiz <josep.ferrandiz@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/microblocks/ide/"
 "es/>\n"
@@ -94,7 +94,7 @@ msgstr "Elimina una variable"
 
 #. New variable dialog
 msgid "New variable name?"
-msgstr "¿Nombre de la variable?"
+msgstr "¿Nuevo nombre de la variable?"
 
 #. Block in Variables category
 msgid "set _ to _"
@@ -9178,7 +9178,7 @@ msgstr "conmuta la selección"
 msgid "Installing firmware on this board is not supported yet in this version of MicroBlocks"
 msgstr ""
 "Esta versión de MicroBlocks todavía no permite instalar el firmware en esta "
-"placa."
+"placa"
 
 #. MicroBlocks IDE information. Firmware install
 msgid "When the NeoPixels turn off"
@@ -9239,7 +9239,7 @@ msgstr "Pulsa dos veces el botón de reinicio de la placa antes de continuar."
 msgid "Press the reset button on the board twice before proceeding. The NeoPixels should turn green."
 msgstr ""
 "Pulsa dos veces el botón de reinicio de la placa antes de continuar. Los "
-"NeoPíxels deberían iluminarse en verde"
+"NeoPíxels deberían iluminarse en verde."
 
 #. MicroBlocks IDE error message.. Firmware install
 msgid "Could not find the firmware file %1."
@@ -9354,7 +9354,7 @@ msgstr "ángulo relativo (grados) del motor _"
 
 #. Nezha ESP32 Motor library block
 msgid "read motor _ speed (degrees/sec)"
-msgstr "velocidad del motor (grados/seg)"
+msgstr "velocidad del motor _ (grados/seg)"
 
 #. Nezha ESP32 Motor library block
 msgid "turn motor _ speed _ % direction _ to absolute angle _"
@@ -9420,7 +9420,7 @@ msgstr "desactiva el reconocimiento de voz"
 
 #. Nezha ESP32 Speech Recognition library block
 msgid "enable speech recognition _"
-msgstr "activa el reconocimiento de voz"
+msgstr "activa el reconocimiento de voz _"
 
 #. Nezha ESP32 Speech Recognition library block
 msgid "when _ recognized broadcast _"
@@ -9744,7 +9744,7 @@ msgstr "carrusel"
 
 #. Planet X AI Lens library block
 msgid "AI camera image contains _ ball?"
-msgstr "cámara IA ¿la imagen contiene una pelota _ ?"
+msgstr "cámara IA ¿hay una pelota de color _ en la imagen?"
 
 #. Planet X AI Lens library block
 msgid "AI camera ball _ value"
@@ -9752,7 +9752,7 @@ msgstr "cámara IA valor _ de la pelota"
 
 #. Planet X AI Lens library block
 msgid "AI camera ball count"
-msgstr "cámara IA pelotas detectadas"
+msgstr "cámara IA número de pelotas detectadas"
 
 #. Planet X AI Lens library block
 msgid "AI camera capture image"
@@ -9764,7 +9764,7 @@ msgstr "cámara IA _ de cualquier tarjeta detectada"
 
 #. Planet X AI Lens library block
 msgid "AI camera card count"
-msgstr "cámara IA tarjetas detectadas"
+msgstr "cámara IA número de tarjetas"
 
 #. Planet X AI Lens library block
 msgid "AI camera image contains a ball?"
@@ -10004,7 +10004,7 @@ msgstr "PU robot acción _"
 
 #. PU Robot library block
 msgid "PU robot move _"
-msgstr "PU robot muevete _"
+msgstr "PU robot muévete _"
 
 #. PU Robot library block
 msgid "for _ steps speed _ (1-10)"
@@ -10036,7 +10036,7 @@ msgstr "PU robot luz ambiental _ color _"
 
 #. PU Robot library block
 msgid "PU robot clear ambience lights"
-msgstr "PU robot apaga luces ambientales"
+msgstr "PU robot apaga las luces ambientales"
 
 #. PU Robot library block
 msgid "PU robot distance in _"
@@ -10069,8 +10069,8 @@ msgstr "PU robot muévete a la posición _ a velocidad _ (1-10)"
 #. PU Robot library block
 msgid "PU robot trim left foot _ left leg _ right foot _ right leg _ head yaw _ head pitch _"
 msgstr ""
-"PU robot  ajusta pie izquierdo _ pierna izquierda _ pie derecho _ pierna "
-"derecha _ #BR# giro de cabeza _ inclinación de cabeza _"
+"PU robot ajusta pie izquierdo _ pierna izquierda _ pie derecho _ #BR# pierna "
+"derecha _ giro de cabeza _ inclinación de cabeza _"
 
 #. PU Robot library block
 msgid "PU robot calibration pose"
