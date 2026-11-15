@@ -65,8 +65,10 @@ clears all pairings.
 - `examples/Gamepad arcade drive.ubp`: sumo car with two DC motors on a plain DRV8833 board
   (`Car Motors (DRV8833).ubl`). Left motor IN1/IN2 = GPIO 25/26, right motor IN3/IN4 = GPIO 32/33.
   Left stick up drives, sideways turns (left = forward + turn, right = forward - turn), speed 60,
-  hold A for turbo 100. Motors stop when the controller is not connected. If a wheel turns the
-  wrong way, swap its two pin numbers in the script (or its two motor wires).
+  hold A for turbo 100. Press B to attack: a servo on GPIO 27 swings from restAngle (-60) to
+  attackAngle (60) and the controller rumbles. Motors stop and the servo returns to rest when the
+  controller is not connected. If a wheel turns the wrong way, swap its two pin numbers in the
+  script (or its two motor wires).
 
 ## Hardware test checklist (LED smoke test)
 
