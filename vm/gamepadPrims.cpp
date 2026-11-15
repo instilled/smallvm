@@ -128,6 +128,12 @@ static OBJ primRumble(int argCount, OBJ *args) {
 	int ms = ((argCount > 0) && isInt(args[0])) ? obj2int(args[0]) : 200;
 	if (ms < 0) ms = 0;
 	if (ms > 2000) ms = 2000;
+	// Ignore requests while a rumble is still playing, so a loop can't flood the
+	// controller's output queue.
+	static uint32_t rumbleEnd = 0;
+	uint32_t now = millis();
+	if ((int32_t) (now - rumbleEnd) < 0) return falseObj;
+	rumbleEnd = now + ms;
 	if (padReady()) pad->playDualRumble(0, ms, 0x80, 0x40);
 	return falseObj;
 }
@@ -183,7 +189,14 @@ void boardAddPrims() {
 }
 
 void boardPoll() {
-	BP32.update(); // fetch controller state and run the connect/disconnect callbacks
+	// Fetch controller state and run the connect/disconnect callbacks. boardPoll() runs
+	// thousands of times a second; calling update() that often starves the Bluetooth task
+	// on core 0 and trips the task watchdog. Controllers report at most every ~8 ms.
+	static uint32_t lastUpdate = 0;
+	uint32_t now = millis();
+	if ((now - lastUpdate) < 10) return;
+	lastUpdate = now;
+	BP32.update();
 }
 
 void boardStopAll() {

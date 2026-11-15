@@ -28,7 +28,7 @@ forever {
 }
 }
 
-script 50 450 {
+script 50 650 {
 whenStarted
 forever {
   sayIt (gamepad_model) 'stick' (gamepad_stickX 'left') (gamepad_stickY 'left') 'RAM' (gamepad_freeRAM '') (gamepad_freeRAM 'largest')
