@@ -155,16 +155,16 @@ static OBJ primFreeHeap(int argCount, OBJ *args) {
 }
 
 static PrimEntry entries[] = {
-	{"connected", primConnected},
-	{"stickX", primStickX},
-	{"stickY", primStickY},
-	{"button", primButton},
-	{"dpad", primDpad},
-	{"setLEDs", primSetLEDs},
-	{"rumble", primRumble},
-	{"forget", primForget},
-	{"model", primModel},
-	{"freeHeap", primFreeHeap},
+	{"gamepadConnected", primConnected},
+	{"gamepadStickX", primStickX},
+	{"gamepadStickY", primStickY},
+	{"gamepadButton", primButton},
+	{"gamepadDpad", primDpad},
+	{"gamepadSetLEDs", primSetLEDs},
+	{"gamepadRumble", primRumble},
+	{"gamepadForget", primForget},
+	{"gamepadModel", primModel},
+	{"gamepadFreeHeap", primFreeHeap},
 };
 
 // Board hooks (see boardHooks.h)
@@ -176,7 +176,10 @@ void boardInit() {
 }
 
 void boardAddPrims() {
-	addPrimitiveSet(GamepadPrims, "gamepad", sizeof(entries) / sizeof(PrimEntry), entries);
+	// Registered as the "hid" set: the IDE only compiles calls to prim sets it knows by name,
+	// and BLE HID (keyboard/mouse) is not available in this build anyway. The board hooks keep
+	// the original hid entries as a fallback.
+	addPrimitiveSet(HIDPrims, "hid", sizeof(entries) / sizeof(PrimEntry), entries);
 }
 
 void boardPoll() {

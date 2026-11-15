@@ -9,8 +9,10 @@ Status: **compiles; not yet verified on hardware.**
 ## What changes vs. stock MicroBlocks
 
 - New env `esp32_gamepad` on the Bluepad32 Arduino core 4.1.0 (arduino-esp32 2.0.17, same as stock).
-- New file `vm/gamepadPrims.cpp` (primitive set `gamepad`), wired in through the existing board hooks.
-- One-line hooks: `boardHooks.h` (enable hooks), `interp.h` (`GamepadPrims` slot).
+- New file `vm/gamepadPrims.cpp`, wired in through the existing board hooks. Its prims are
+  registered in the `hid` set (as `gamepad...`), because the stock IDE only compiles calls to
+  prim sets it already knows; BLE HID isn't available in this build anyway.
+- One-line hook: `boardHooks.h` (enable hooks for `GAMEPAD_BP32`).
 - `netPrims.cpp`: `MB_NO_WIFI` guards so WiFi can be compiled out (without that, static RAM overflows by ~6 KB).
 
 ## Known limits
