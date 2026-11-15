@@ -476,6 +476,7 @@ typedef enum {
 	EFPrims,			// Elecfreaks, supplied by their primitive package
 	EFDevSensorPrims,	// Elecfreaks, supplied by their primitive package
 	SoundPrims,
+	GamepadPrims,		// esp32_gamepad env only (gamepadPrims.cpp)
 	PrimitiveSetCount
 } PrimitiveSetIndex;
 

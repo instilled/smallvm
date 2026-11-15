@@ -1,0 +1,33 @@
+module Gamepad Input
+author 'esp32_gamepad'
+version 0 1
+choices gamepad_buttons a b x y l r zl zr plus minus home capture up down left right any
+choices gamepad_sticks left right
+description 'Bluetooth game controller (Nintendo Switch Pro Controller or one Joy-Con held sideways).
+Needs the special esp32_gamepad firmware (Bluepad32). Pair: hold the small sync button on the controller until the lights run.
+Buttons are named like on a Switch controller: A is the right button, B the bottom one, X the top one, Y the left one.
+Sticks give -100 (left / down) to 100 (right / up), 0 in the middle.'
+
+  spec 'r' '[gamepad:connected]' 'gamepad connected?'
+  spec 'r' '[gamepad:button]' 'gamepad button _ pressed?' 'menu.gamepad_buttons' 'a'
+  spec 'r' '[gamepad:stickX]' 'gamepad stick _ x' 'menu.gamepad_sticks' 'left'
+  spec 'r' '[gamepad:stickY]' 'gamepad stick _ y' 'menu.gamepad_sticks' 'left'
+  spec 'r' '[gamepad:dpad]' 'gamepad d-pad'
+  space
+  spec ' ' 'gamepad_setPlayer' 'gamepad player light _ (0-4)' 'num' 1
+  spec ' ' '[gamepad:rumble]' 'gamepad rumble _ ms' 'num' 200
+  space
+  spec ' ' '[gamepad:forget]' 'gamepad forget paired controllers'
+  advanced
+  spec ' ' '[gamepad:setLEDs]' 'gamepad lights pattern _ (0-15)' 'num' 15
+  spec 'r' '[gamepad:model]' 'gamepad model'
+  spec 'r' '[gamepad:freeHeap]' 'gamepad free RAM _' 'str' ''
+
+to gamepad_setPlayer n {
+  comment 'Light the player LED for player 1 to 4; 0 turns them off.'
+  if (and (n >= 1) (n <= 4)) {
+    '[gamepad:setLEDs]' (at n ('[data:makeList]' 1 2 4 8))
+  } else {
+    '[gamepad:setLEDs]' 0
+  }
+}

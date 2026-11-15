@@ -32,7 +32,7 @@
 	#include <ESP8266mDNS.h>
 	#include <WiFiUdp.h>
 	#include <espnow.h>
-#elif defined(ARDUINO_ARCH_ESP32)
+#elif defined(ARDUINO_ARCH_ESP32) && !defined(MB_NO_WIFI)
 	#include <WiFi.h>
 	#include <ESPmDNS.h>
 	#include <WebSocketsServer.h>
@@ -55,13 +55,13 @@
 
 #include "interp.h" // must be included *after* ESP8266WiFi.h
 
-#if (defined(ESP8266) || defined(ARDUINO_ARCH_ESP32))
+#if (defined(ESP8266) || defined(ARDUINO_ARCH_ESP32)) && !defined(MB_NO_WIFI)
 	#define ESP_NOW 1
 #endif
 
 int wifiActive = false;
 
-#if defined(ESP8266) || defined(ARDUINO_ARCH_ESP32) || defined(USE_WIFI101) || defined(PICO_WIFI)
+#if defined(ESP8266) || (defined(ARDUINO_ARCH_ESP32) && !defined(MB_NO_WIFI)) || defined(USE_WIFI101) || defined(PICO_WIFI)
 
 static char connecting = false;
 static char serverStarted = false;
@@ -943,7 +943,7 @@ static OBJ primUDPRemotePort(int argCount, OBJ *args) { return fail(noWiFi); }
 
 #endif
 
-#if !(defined(ARDUINO_ARCH_ESP32) || defined(PICO_WIFI))
+#if !((defined(ARDUINO_ARCH_ESP32) && !defined(MB_NO_WIFI)) || defined(PICO_WIFI))
 
 static OBJ primWebSocketStart(int argCount, OBJ *args) { return fail(noWiFi); }
 static OBJ primWebSocketLastEvent(int argCount, OBJ *args) { return fail(noWiFi); }
@@ -1142,7 +1142,7 @@ static OBJ primESPNowSetGroup(int argCount, OBJ *args) {
 
 #endif
 
-#if defined(ESP8266) || defined(ARDUINO_ARCH_ESP32) || defined(PICO_WIFI)
+#if defined(ESP8266) || (defined(ARDUINO_ARCH_ESP32) && !defined(MB_NO_WIFI)) || defined(PICO_WIFI)
 
 // MQTT support for ESP32 and ESP8266
 // Code provided by Wenji Wu with help from Tom Ming

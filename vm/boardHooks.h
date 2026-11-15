@@ -26,7 +26,7 @@ extern "C" {
 
 // Boards that provide their own hooks. Add a board here when it gets a glue file.
 
-#if defined(COCUBE) || defined(NEZHA_ESP32)
+#if defined(COCUBE) || defined(NEZHA_ESP32) || defined(GAMEPAD_BP32)
 	#define HAS_BOARD_HOOKS 1
 #endif
 
