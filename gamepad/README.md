@@ -62,11 +62,11 @@ clears all pairings.
 ## Examples
 
 - `examples/Gamepad LED test.ubp`: LED on GPIO 2 follows the stick, A full on, B rumble; shows free RAM.
-- `examples/Gamepad arcade drive.ubp`: sumo car, servos on GPIO 25 (left) and 26 (right).
-  Left stick up drives, sideways turns (left = forward + turn, right = forward - turn), speed 50,
-  hold A for turbo 100. Both servos stop when the controller is not connected. If the car drives
-  backwards, negate both speeds; if it spins instead of going straight, toggle the reverse switch
-  on the right servo block.
+- `examples/Gamepad arcade drive.ubp`: sumo car with two DC motors on a plain DRV8833 board
+  (`Car Motors (DRV8833).ubl`). Left motor IN1/IN2 = GPIO 25/26, right motor IN3/IN4 = GPIO 32/33.
+  Left stick up drives, sideways turns (left = forward + turn, right = forward - turn), speed 60,
+  hold A for turbo 100. Motors stop when the controller is not connected. If a wheel turns the
+  wrong way, swap its two pin numbers in the script (or its two motor wires).
 
 ## Hardware test checklist (LED smoke test)
 

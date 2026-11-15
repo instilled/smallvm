@@ -1,0 +1,25 @@
+module 'Car Motors (DRV8833)' Output
+author 'esp32_gamepad'
+version 0 1
+description 'Two DC motors on a plain DRV8833 driver board (pins IN1..IN4, not the I2C version).
+Each motor uses two ESP32 pins. Speed -100 (full backwards) to 100 (full forwards), 0 stops.'
+
+  spec ' ' 'car_motor' 'motor pins _ _ speed _ (-100 to 100)' 'num num num' 25 26 50
+  spec ' ' 'car_stopMotor' 'stop motor pins _ _' 'num num' 25 26
+
+to car_motor in1 in2 speed {
+  comment 'DRV8833: PWM on one input and 0 on the other sets speed and direction.'
+  speed = (maximum -100 (minimum 100 speed))
+  if (speed >= 0) {
+    analogWriteOp in2 0
+    analogWriteOp in1 (speed * 10)
+  } else {
+    analogWriteOp in1 0
+    analogWriteOp in2 ((0 - speed) * 10)
+  }
+}
+
+to car_stopMotor in1 in2 {
+  analogWriteOp in1 0
+  analogWriteOp in2 0
+}

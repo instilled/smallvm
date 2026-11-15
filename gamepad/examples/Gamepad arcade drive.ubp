@@ -1,22 +1,20 @@
 module main
 author 'esp32_gamepad'
-version 1 0
-description 'Arcade drive (one stick) for a LEGO sumo car with two continuous-rotation servos.
+version 2 0
+description 'Arcade drive (one stick) for a LEGO sumo car with two DC motors on a DRV8833 driver.
+Left motor: DRV8833 IN1/IN2 on pins 25/26. Right motor: IN3/IN4 on pins 32/33.
 Left stick: push up to drive, sideways to turn. Hold A for turbo.
-Servos stop when the controller is not connected.
-If the car drives backwards, swap the speed sign in both servo blocks.
-If it spins in place instead of driving straight, change the reverse switch on the right servo.'
-variables leftPin rightPin maxSpeed forward turn left right
+Motors stop when the controller is not connected.
+If a wheel turns the wrong way, swap its two pin numbers (or its two motor wires).'
+variables maxSpeed forward turn left right
 
 script 50 50 {
 whenStarted
-leftPin = 25
-rightPin = 26
 gamepad_setPlayer 1
 forever {
   if (gamepad_connected) {
-    comment 'Normal speed 50, turbo 100 while A is held'
-    maxSpeed = 50
+    comment 'Normal speed 60, turbo 100 while A is held'
+    maxSpeed = 60
     if (gamepad_button 'a') {
       maxSpeed = 100
     }
@@ -25,22 +23,19 @@ forever {
     comment 'Arcade mix: turning speeds up one side and slows the other'
     left = (((forward + turn) * maxSpeed) / 100)
     right = (((forward - turn) * maxSpeed) / 100)
-    left = (maximum -100 (minimum 100 left))
-    right = (maximum -100 (minimum 100 right))
-    setServoSpeed leftPin left
-    comment 'The right servo is mounted mirrored, so it runs reversed'
-    setServoSpeed rightPin right true
+    car_motor 25 26 left
+    car_motor 32 33 right
   } else {
     left = 0
     right = 0
-    stopServo leftPin
-    stopServo rightPin
+    car_stopMotor 25 26
+    car_stopMotor 32 33
   }
   waitMillis 20
 }
 }
 
-script 50 820 {
+script 50 720 {
 whenStarted
 forever {
   sayIt 'left' left 'right' right
@@ -125,107 +120,28 @@ to gamepad_freeRAM which {
 }
 
 
-module Servo Output
-author MicroBlocks
-version 1 4 
-tags servo motor angle rotation position 
-description 'Control both positional (angle) and rotational servo motors.
-'
-variables _servoPin _servoPulseWidth 
+module 'Car Motors (DRV8833)' Output
+author 'esp32_gamepad'
+version 0 1
+description 'Two DC motors on a plain DRV8833 driver board (pins IN1..IN4, not the I2C version).
+Each motor uses two ESP32 pins. Speed -100 (full backwards) to 100 (full forwards), 0 stops.'
 
-  spec ' ' 'setServoAngle' 'set servo _ to _ degrees (-90 to 90)' 'num num' 1 90
-  spec ' ' 'setServoSpeed' 'set servo _ to speed _ (-100 to 100)' 'num num' 1 100
-  spec ' ' 'stopServo' 'stop servo _' 'num' 1
-  spec 'r' '_servoIndex' '_servoIndex _' 'num' 1
-  spec ' ' '_servoPulse' '_servoPulse pin _ usecs _' 'num num' 1 1500
-  spec ' ' '_servoUpdateLoop' '_servoUpdateLoop'
+  spec ' ' 'car_motor' 'motor pins _ _ speed _ (-100 to 100)' 'num num num' 25 26 50
+  spec ' ' 'car_stopMotor' 'stop motor pins _ _' 'num num' 25 26
 
-to '_servoIndex' which {
-  if (_servoPin == 0) {
-    _servoPin = ('[data:makeList]')
-    _servoPulseWidth = ('[data:makeList]')
-    sendBroadcast '_servoUpdateLoop'
-  }
-  local 'i' ('[data:find]' which _servoPin)
-  if (i < 0) {
-    comment 'Add new pin'
-    '[data:addLast]' which _servoPin
-    '[data:addLast]' 1500 _servoPulseWidth
-    i = (size _servoPin)
-  }
-  return i
-}
-
-to '_servoPulse' pin usecs {
-  if (usecs == 0) {
-    comment 'Servo stopped; do nothing'
-    return 0
-  }
-  usecs = (maximum 500 (minimum usecs 2900))
-  comment 'Split wait into a long wait followed by a wait of <= 30 usecs for greater accuracy'
-  local 'endTime' ((microsOp) + usecs)
-  digitalWriteOp pin true
-  waitMicros (usecs - 30)
-  waitMicros (endTime - (microsOp))
-  digitalWriteOp pin false
-}
-
-to '_servoUpdateLoop' {
-  forever {
-    if (_servoPin != 0) {
-      comment 'If the _servoPin list is not 0, update the servos'
-      for i (size _servoPin) {
-        local 'pin' (at i _servoPin)
-        local 'usecs' (at i _servoPulseWidth)
-        if (and (pin >= 0) (usecs != 0)) {
-          '_servoPulse' pin usecs
-        }
-      }
-      waitMillis 15
-    }
-  }
-}
-
-to setServoAngle which degrees optionalReverse {
-  local 'reversed' false
-  if ((pushArgCount) > 2) {
-    reversed = optionalReverse
-  }
-  if reversed {
-    degrees = (0 - degrees)
-  }
-  local 'pulseWidth' (1500 - (10 * degrees))
-  if ('[io:hasServo]') {
-    '[io:setServo]' which pulseWidth
+to car_motor in1 in2 speed {
+  comment 'DRV8833: PWM on one input and 0 on the other sets speed and direction.'
+  speed = (maximum -100 (minimum 100 speed))
+  if (speed >= 0) {
+    analogWriteOp in2 0
+    analogWriteOp in1 (speed * 10)
   } else {
-    atPut ('_servoIndex' which) _servoPulseWidth pulseWidth
+    analogWriteOp in1 0
+    analogWriteOp in2 ((0 - speed) * 10)
   }
 }
 
-to setServoSpeed which speed optionalReverse {
-  local 'reversed' false
-  if ((pushArgCount) > 2) {
-    reversed = optionalReverse
-  }
-  if reversed {
-    speed = (0 - speed)
-  }
-  local 'pulseWidth' (1500 - (10 * speed))
-  if ((absoluteValue speed) < 2) {
-    pulseWidth = 0
-  }
-  if ('[io:hasServo]') {
-    '[io:setServo]' which pulseWidth
-  } else {
-    atPut ('_servoIndex' which) _servoPulseWidth pulseWidth
-  }
+to car_stopMotor in1 in2 {
+  analogWriteOp in1 0
+  analogWriteOp in2 0
 }
-
-to stopServo which {
-  if ('[io:hasServo]') {
-    '[io:setServo]' which 0
-  } else {
-    atPut ('_servoIndex' which) _servoPulseWidth 0
-  }
-}
-
