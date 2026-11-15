@@ -4,7 +4,7 @@ MicroBlocks firmware for an original ESP32 with PSRAM (tested build target: ESP3
 that reads one Bluetooth Classic game controller through [Bluepad32](https://github.com/ricardoquesada/bluepad32):
 Switch Pro Controller or a single Joy-Con held sideways.
 
-Status: **compiles; not yet verified on hardware.**
+Status: LED smoke test passed on hardware. Arcade drive example not yet tested on a car.
 
 ## What changes vs. stock MicroBlocks
 
@@ -58,6 +58,15 @@ Hold the small **sync** button on the controller (top edge of the Pro Controller
 SR on a Joy-Con) until the player lights run back and forth. When connected, player light 1 stays on.
 Afterwards the controller reconnects by pressing any button. `gamepad forget paired controllers`
 clears all pairings.
+
+## Examples
+
+- `examples/Gamepad LED test.ubp`: LED on GPIO 2 follows the stick, A full on, B rumble; shows free RAM.
+- `examples/Gamepad arcade drive.ubp`: sumo car, servos on GPIO 25 (left) and 26 (right).
+  Left stick up drives, sideways turns (left = forward + turn, right = forward - turn), speed 50,
+  hold A for turbo 100. Both servos stop when the controller is not connected. If the car drives
+  backwards, negate both speeds; if it spins instead of going straight, toggle the reverse switch
+  on the right servo block.
 
 ## Hardware test checklist (LED smoke test)
 

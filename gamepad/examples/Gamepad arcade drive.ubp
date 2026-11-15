@@ -1,0 +1,231 @@
+module main
+author 'esp32_gamepad'
+version 1 0
+description 'Arcade drive (one stick) for a LEGO sumo car with two continuous-rotation servos.
+Left stick: push up to drive, sideways to turn. Hold A for turbo.
+Servos stop when the controller is not connected.
+If the car drives backwards, swap the speed sign in both servo blocks.
+If it spins in place instead of driving straight, change the reverse switch on the right servo.'
+variables leftPin rightPin maxSpeed forward turn left right
+
+script 50 50 {
+whenStarted
+leftPin = 25
+rightPin = 26
+gamepad_setPlayer 1
+forever {
+  if (gamepad_connected) {
+    comment 'Normal speed 50, turbo 100 while A is held'
+    maxSpeed = 50
+    if (gamepad_button 'a') {
+      maxSpeed = 100
+    }
+    forward = (gamepad_stickY 'left')
+    turn = (gamepad_stickX 'left')
+    comment 'Arcade mix: turning speeds up one side and slows the other'
+    left = (((forward + turn) * maxSpeed) / 100)
+    right = (((forward - turn) * maxSpeed) / 100)
+    left = (maximum -100 (minimum 100 left))
+    right = (maximum -100 (minimum 100 right))
+    setServoSpeed leftPin left
+    comment 'The right servo is mounted mirrored, so it runs reversed'
+    setServoSpeed rightPin right true
+  } else {
+    left = 0
+    right = 0
+    stopServo leftPin
+    stopServo rightPin
+  }
+  waitMillis 20
+}
+}
+
+script 50 820 {
+whenStarted
+forever {
+  sayIt 'left' left 'right' right
+  waitMillis 200
+}
+}
+
+
+module Gamepad Input
+author 'esp32_gamepad'
+version 0 2
+choices gamepad_buttons a b x y l r zl zr plus minus home capture up down left right any
+choices gamepad_sticks left right
+description 'Bluetooth game controller (Nintendo Switch Pro Controller or one Joy-Con held sideways).
+Needs the special esp32_gamepad firmware (Bluepad32). Pair: hold the small sync button on the controller until the lights run.
+Buttons are named like on a Switch controller: A is the right button, B the bottom one, X the top one, Y the left one.
+Sticks give -100 (left / down) to 100 (right / up), 0 in the middle.'
+
+  spec 'r' 'gamepad_connected' 'gamepad connected?'
+  spec 'r' 'gamepad_button' 'gamepad button _ pressed?' 'menu.gamepad_buttons' 'a'
+  spec 'r' 'gamepad_stickX' 'gamepad stick _ x' 'menu.gamepad_sticks' 'left'
+  spec 'r' 'gamepad_stickY' 'gamepad stick _ y' 'menu.gamepad_sticks' 'left'
+  spec 'r' 'gamepad_dpad' 'gamepad d-pad'
+  space
+  spec ' ' 'gamepad_setPlayer' 'gamepad player light _ (0-4)' 'num' 1
+  spec ' ' 'gamepad_rumble' 'gamepad rumble _ ms' 'num' 200
+  space
+  spec ' ' 'gamepad_forget' 'gamepad forget paired controllers'
+  advanced
+  spec ' ' 'gamepad_setLights' 'gamepad lights pattern _ (0-15)' 'num' 15
+  spec 'r' 'gamepad_model' 'gamepad model'
+  spec 'r' 'gamepad_freeRAM' 'gamepad free RAM _' 'str' ''
+
+to gamepad_connected {
+  return ('[hid:gamepadConnected]')
+}
+
+to gamepad_button name {
+  return ('[hid:gamepadButton]' name)
+}
+
+to gamepad_stickX stick {
+  return ('[hid:gamepadStickX]' stick)
+}
+
+to gamepad_stickY stick {
+  return ('[hid:gamepadStickY]' stick)
+}
+
+to gamepad_dpad {
+  return ('[hid:gamepadDpad]')
+}
+
+to gamepad_setPlayer n {
+  comment 'Light the player LED for player 1 to 4; 0 turns them off.'
+  if (and (n >= 1) (n <= 4)) {
+    '[hid:gamepadSetLEDs]' (at n ('[data:makeList]' 1 2 4 8))
+  } else {
+    '[hid:gamepadSetLEDs]' 0
+  }
+}
+
+to gamepad_setLights pattern {
+  '[hid:gamepadSetLEDs]' pattern
+}
+
+to gamepad_rumble ms {
+  '[hid:gamepadRumble]' ms
+}
+
+to gamepad_forget {
+  '[hid:gamepadForget]'
+}
+
+to gamepad_model {
+  return ('[hid:gamepadModel]')
+}
+
+to gamepad_freeRAM which {
+  comment 'Free internal RAM in bytes. Use "largest" for the largest free block.'
+  return ('[hid:gamepadFreeHeap]' which)
+}
+
+
+module Servo Output
+author MicroBlocks
+version 1 4 
+tags servo motor angle rotation position 
+description 'Control both positional (angle) and rotational servo motors.
+'
+variables _servoPin _servoPulseWidth 
+
+  spec ' ' 'setServoAngle' 'set servo _ to _ degrees (-90 to 90)' 'num num' 1 90
+  spec ' ' 'setServoSpeed' 'set servo _ to speed _ (-100 to 100)' 'num num' 1 100
+  spec ' ' 'stopServo' 'stop servo _' 'num' 1
+  spec 'r' '_servoIndex' '_servoIndex _' 'num' 1
+  spec ' ' '_servoPulse' '_servoPulse pin _ usecs _' 'num num' 1 1500
+  spec ' ' '_servoUpdateLoop' '_servoUpdateLoop'
+
+to '_servoIndex' which {
+  if (_servoPin == 0) {
+    _servoPin = ('[data:makeList]')
+    _servoPulseWidth = ('[data:makeList]')
+    sendBroadcast '_servoUpdateLoop'
+  }
+  local 'i' ('[data:find]' which _servoPin)
+  if (i < 0) {
+    comment 'Add new pin'
+    '[data:addLast]' which _servoPin
+    '[data:addLast]' 1500 _servoPulseWidth
+    i = (size _servoPin)
+  }
+  return i
+}
+
+to '_servoPulse' pin usecs {
+  if (usecs == 0) {
+    comment 'Servo stopped; do nothing'
+    return 0
+  }
+  usecs = (maximum 500 (minimum usecs 2900))
+  comment 'Split wait into a long wait followed by a wait of <= 30 usecs for greater accuracy'
+  local 'endTime' ((microsOp) + usecs)
+  digitalWriteOp pin true
+  waitMicros (usecs - 30)
+  waitMicros (endTime - (microsOp))
+  digitalWriteOp pin false
+}
+
+to '_servoUpdateLoop' {
+  forever {
+    if (_servoPin != 0) {
+      comment 'If the _servoPin list is not 0, update the servos'
+      for i (size _servoPin) {
+        local 'pin' (at i _servoPin)
+        local 'usecs' (at i _servoPulseWidth)
+        if (and (pin >= 0) (usecs != 0)) {
+          '_servoPulse' pin usecs
+        }
+      }
+      waitMillis 15
+    }
+  }
+}
+
+to setServoAngle which degrees optionalReverse {
+  local 'reversed' false
+  if ((pushArgCount) > 2) {
+    reversed = optionalReverse
+  }
+  if reversed {
+    degrees = (0 - degrees)
+  }
+  local 'pulseWidth' (1500 - (10 * degrees))
+  if ('[io:hasServo]') {
+    '[io:setServo]' which pulseWidth
+  } else {
+    atPut ('_servoIndex' which) _servoPulseWidth pulseWidth
+  }
+}
+
+to setServoSpeed which speed optionalReverse {
+  local 'reversed' false
+  if ((pushArgCount) > 2) {
+    reversed = optionalReverse
+  }
+  if reversed {
+    speed = (0 - speed)
+  }
+  local 'pulseWidth' (1500 - (10 * speed))
+  if ((absoluteValue speed) < 2) {
+    pulseWidth = 0
+  }
+  if ('[io:hasServo]') {
+    '[io:setServo]' which pulseWidth
+  } else {
+    atPut ('_servoIndex' which) _servoPulseWidth pulseWidth
+  }
+}
+
+to stopServo which {
+  if ('[io:hasServo]') {
+    '[io:setServo]' which 0
+  } else {
+    atPut ('_servoIndex' which) _servoPulseWidth 0
+  }
+}
+
