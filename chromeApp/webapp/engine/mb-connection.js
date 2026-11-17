@@ -975,9 +975,11 @@ class MB_Connection {
 			// Check for pilot release
 			let i = this.ideVersion.toLowerCase().indexOf('-pilot');
 			if (i >= 0) {
-				this.isPilot = ['run-pilot', ':8000', 'file://'].some((s) => location.href.includes(s));
+				this.isPilot = true;
 				this.ideVersion = this.ideVersion.slice(0, i); // remove '-pilot'
 			}
+			// these locations are assumed run as if they are the pilot release
+			if (['run-pilot', ':8000'].some((s) => location.href.includes(s))) this.isPilot = true;
 			return this.ideVersion;
 		});
 	}

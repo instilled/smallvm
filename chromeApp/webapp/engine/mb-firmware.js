@@ -241,7 +241,7 @@ MB_Firmware.installESPFirmwareFromURL = async function () {
 
 MB_Firmware.installESPFirmwareFromRepo = async function () {
 	// Offer the ESP firmware files on microblocks.fun for this IDE version, and install the one chosen.
-	const version = MB_connection.isPilot ? 'pilot' : 'v' + MB_connection.ideVersion;
+	const version = MB_connection.isPilot ? 'pilot' : 'latest';
 	const folder = 'https://microblocks.fun/downloads/' + version + '/vm/';
 	const listing = await this.download(folder, false);
 	const items = [];
