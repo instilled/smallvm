@@ -1511,7 +1511,7 @@ msgstr "display character _"
 
 #. 5x5 LED Display library block
 msgid "display number (0-99) _"
-msgstr"display number (0-99) _"
+msgstr "display number (0-99) _"
 
 #. Image name for the "display image" block
 msgid "heart"
@@ -7964,11 +7964,11 @@ msgstr "Libraries"
 msgid "Load Library"
 msgstr "Load Library"
 
-#. Label in Load Library and Open Project windows
+#. In Load Library and Open Project windows
 msgid "Locations"
 msgstr "Locations"
 
-#. Load project window title
+#. Load project window title. Obsolete in MicroBlocks v3.0.0
 msgid "Load Project"
 msgstr "Load Project"
 

@@ -1511,7 +1511,7 @@ msgstr ""
 
 #. 5x5 LED Display library block
 msgid "display number (0-99) _"
-msgstr""
+msgstr ""
 
 #. Image name for the "display image" block
 msgid "heart"
