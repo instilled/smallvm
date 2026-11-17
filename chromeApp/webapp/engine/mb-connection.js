@@ -978,7 +978,7 @@ class MB_Connection {
 				this.isPilot = true;
 				this.ideVersion = this.ideVersion.slice(0, i); // remove '-pilot'
 			}
-			// these locations are assumed run as if they are the pilot release
+			// these locations run as if they are the pilot release
 			if (['run-pilot', ':8000'].some((s) => location.href.includes(s))) this.isPilot = true;
 			return this.ideVersion;
 		});
