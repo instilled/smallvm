@@ -3,8 +3,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-30 07:10+0200\n"
-"PO-Revision-Date: 2026-11-10 11:02+0000\n"
-"Last-Translator: Josep Ferràndiz <josep.ferrandiz@gmail.com>\n"
+"PO-Revision-Date: 2026-11-12 20:31+0000\n"
+"Last-Translator: Bernat Romagosa <bromagosa@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/microblocks/ide/"
 "ca/>\n"
 "Language: ca\n"
@@ -9188,7 +9189,7 @@ msgstr "sensor de color detecta _ ?"
 
 #. Planet X Color library block
 msgid "color sensor hue (0-360)"
-msgstr "sensor de color to (0-360)"
+msgstr "sensor de color tonalitat (0-360)"
 
 #. Library name
 msgid "Planet X Gesture"
@@ -9208,7 +9209,7 @@ msgstr "ona"
 
 #. Planet X Gesture library block
 msgid "gesture sensor detected _ ?"
-msgstr "sensor de gests ha detectat _ ?"
+msgstr "sensor de gestos ha detectat _ ?"
 
 #. Library name
 msgid "Planet X Speech"
@@ -9496,7 +9497,7 @@ msgstr "carrusel"
 
 #. Planet X AI Lens library block
 msgid "AI camera image contains _ ball?"
-msgstr "càmera IA la imatge conté una pilota _?"
+msgstr "càmera IA la imatge conté una pilota de color _ ?"
 
 #. Planet X AI Lens library block
 msgid "AI camera ball _ value"
@@ -9516,7 +9517,7 @@ msgstr "càmera IA _ de qualsevol targeta detectada"
 
 #. Planet X AI Lens library block
 msgid "AI camera card count"
-msgstr "càmera IA nombre de targetes detectades"
+msgstr "càmera IA nombre de targetes"
 
 #. Planet X AI Lens library block
 msgid "AI camera image contains a ball?"
@@ -9540,7 +9541,7 @@ msgstr "càmera IA _ de la targeta de color"
 
 #. Planet X AI Lens library block
 msgid "AI camera color-card count"
-msgstr "càmera IA nombre de targetes de color detectades"
+msgstr "càmera IA targetes de color detectades"
 
 #. Planet X AI Lens library block
 msgid "AI camera face _ value"
@@ -9564,7 +9565,7 @@ msgstr "càmera IA _ de la línia negra detectada"
 
 #. Planet X AI Lens library block
 msgid "AI camera image contains black line offset _ ?"
-msgstr "càmera IA la imatge conté una línia negra amb desviació _?"
+msgstr "càmera IA la imatge conté una línia negra amb desviació _ ?"
 
 #. Planet X AI Lens library block
 msgid "AI camera image contains number card _ ?"
@@ -9584,7 +9585,7 @@ msgstr "càmera IA la imatge conté la targeta _ ?"
 
 #. Planet X AI Lens library block
 msgid "AI camera switch function to _"
-msgstr "càmera IA canvia a la funció a _"
+msgstr "càmera IA canvia al mode _"
 
 #. Planet X AI Lens library block
 msgid "AI camera image contains traffic sign card _ ?"
@@ -9617,8 +9618,8 @@ msgstr "Planet X Suport"
 #. PU Robot library block
 msgid "PU robot trim left foot _ left leg _ right foot _ right leg _ head yaw _ head pitch _"
 msgstr ""
-"PU robot ajusta peu esquerre _ cama esquerra _ peu dret _ cama dreta _ #BR# "
-"gir horitzontal del cap _ inclinació vertical del cap _"
+"PU robot ajusta peu esquerre _ cama esquerra _ peu dret _ #BR# cama dreta _ "
+"gir del cap _ inclinació del cap _"
 
 #. In MicroBlocks IDE project save
 msgid "Untitled"
@@ -9993,7 +9994,7 @@ msgstr "PU robot inclinació lateral del cos (graus)"
 
 #. PU Robot library block
 msgid "PU robot body pitch (degrees)"
-msgstr "PU robot inclinació del cos (graus)"
+msgstr "PU robot inclinació frontal del cos (graus)"
 
 #. PU Robot library block
 msgid "PU robot controller joystick _ (-100 to 100)"
@@ -10066,3 +10067,7 @@ msgstr "PU comand envia el parell nom _ valor _"
 #. PU Controller library default value (puControllerSendValue)
 msgid "name"
 msgstr "nom"
+
+#. Load library window title
+msgid "Load Library"
+msgstr "Carregar biblioteca"
