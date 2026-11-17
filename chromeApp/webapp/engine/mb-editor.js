@@ -2399,10 +2399,10 @@ class MB_Editor {
 
 	async restoreUndoState(source) {
 		// Undo, redo and a language change share this path. Each hands over the code
-		// string it wants shown and the project is rebuilt from it, not mutated in place.
+		// string it wants shown, and the project reloads from it in place, so the code
+		// manager and its compiler keep looking at the project the user sees.
 		this.saveNeeded = false;
-		this.project = new MB_Project();
-		if (source != null) this.project.loadFromString(source);
+		this.project.loadFromString(source ?? ''); // nothing left to undo leaves an empty project
 		this.markImplementationLibs();
 		this.watchProjectVariables();
 		this.removeAllScripts();
@@ -2411,7 +2411,6 @@ class MB_Editor {
 		}
 		this.project.main.assignScriptIds();
 		this.updatePalette(); // the restored project may declare other variables and blocks
-		this.codeManager.project = this.project;
 		this.codeManager.recompileNeeded();
 		await this.codeManager.syncScripts();
 	}
