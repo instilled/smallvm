@@ -104,11 +104,6 @@ MB_Firmware.hasSaveDialog = function () {
 	return (typeof window !== 'undefined') && (typeof window.showSaveFilePicker === 'function');
 }
 
-MB_Firmware.isPilot = function () {
-	// A pilot IDE is served from run-pilot, or from port 8000 while one is being tested.
-	return ['run-pilot', ':8000'].some((s) => location.href.includes(s));
-}
-
 // Installing
 
 MB_Firmware.isUpdatableBoard = function (boardType) {
@@ -246,7 +241,7 @@ MB_Firmware.installESPFirmwareFromURL = async function () {
 
 MB_Firmware.installESPFirmwareFromRepo = async function () {
 	// Offer the ESP firmware files on microblocks.fun for this IDE version, and install the one chosen.
-	const version = this.isPilot() ? 'pilot' : 'v' + (await MB_connection.readVersionFile()).replace(/-pilot$/, '');
+	const version = MB_connection.isPilot ? 'pilot' : 'v' + MB_connection.ideVersion;
 	const folder = 'https://microblocks.fun/downloads/' + version + '/vm/';
 	const listing = await this.download(folder, false);
 	const items = [];

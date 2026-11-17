@@ -206,6 +206,9 @@ class MB_Editor {
 
 		// Start on Control, the category shown whenever no library is selected.
 		this.selectCategory('cat;Control');
+
+		// Read the version file and set MB_connection.isPilot.
+		MB_connection.readVersionFile();
 		return this;
 	}
 
@@ -3008,7 +3011,7 @@ class MB_Editor {
 
 	openVMFolder() {
 		// The server's folder of VM builds, the pilot one when the IDE is a pilot.
-		window.open('https://microblocks.fun/downloads/' + (MB_Firmware.isPilot() ? 'pilot' : 'latest') + '/vm/', '_blank');
+		window.open('https://microblocks.fun/downloads/' + (MB_connection.isPilot ? 'pilot' : 'latest') + '/vm/', '_blank');
 	}
 
 	async toggleBLE() {

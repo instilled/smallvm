@@ -58,6 +58,7 @@ class MB_Connection {
 	constructor() {
 		this.msgDict = null;
 		this.ideVersion = '0.0.0';     // GP's defaults until the version file is
+		this.isPilot = false;
 		this.latestVmVersion = 0;      // read (MicroBlocksRuntime.gp:1100-1101)
 		this.versionsRead = null;      // the read, once started
 		this.port = null;
@@ -959,6 +960,7 @@ class MB_Connection {
 		// build must copy the file, or this answers GP's missing-file default.
 		if (this.versionsRead == null) {
 			this.ideVersion = '0.0.0';
+			this.isPilot = false;
 			this.latestVmVersion = 0;
 			this.versionsRead = MB_Files.readFile('versions').then((data) => {
 				if (data === undefined) this.versionsRead = null; // not read, so the next check tries again
@@ -967,8 +969,17 @@ class MB_Connection {
 					if (line.startsWith('VM ')) this.latestVmVersion = Number(line.slice(3));
 				}
 			});
+
 		}
-		return this.versionsRead.then(() => this.ideVersion);
+		return this.versionsRead.then(() => {
+			// Check for pilot release
+			let i = this.ideVersion.toLowerCase().indexOf('-pilot');
+			if (i >= 0) {
+				this.isPilot = ['run-pilot', ':8000', 'file://'].some((s) => location.href.includes(s));
+				this.ideVersion = this.ideVersion.slice(0, i); // remove '-pilot'
+			}
+			return this.ideVersion;
+		});
 	}
 
 
