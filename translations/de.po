@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-28 16:43+0200\n"
-"PO-Revision-Date: 2026-11-18 08:05+0000\n"
+"PO-Revision-Date: 2026-11-19 08:51+0000\n"
 "Last-Translator: Ralf Krause <ralf.krause@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/microblocks/ide/"
 "de/>\n"
@@ -2690,8 +2690,8 @@ msgstr "Abhängigkeit Pfad, Name oder URL?"
 #. String in file picker and library dialogs
 msgid "If you are adding a library that's built into MicroBlocks, you can just enter its name."
 msgstr ""
-"Wenn du eine Bibliothek hinzufügst, die in MicroBlocks integriert ist, "
-"kannst du den Namen angeben."
+"Um eine in MicroBlocks integrierte Bibliothek hinzuzufügen, kannst du "
+"einfach deren Namen angeben."
 
 #. String in file picker and library dialogs
 msgid "Tag name?"
@@ -3868,8 +3868,8 @@ msgstr ""
 #. String in file picker and library dialogs
 msgid "If the library is hosted online, please input its full URL."
 msgstr ""
-"Wenn die Bibliothek online bereitgestellt ist, musst du die vollständige URL "
-"angeben."
+"Falls die Bibliothek online bereitgestellt ist, musst du ihre vollständige "
+"URL angeben."
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 #. The [l] tag turns into an icon of a mouse with the left button pressed
