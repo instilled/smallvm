@@ -1,7 +1,7 @@
 {
 	"name": "microblocks",
 	"productName": "MicroBlocks",
-	"version": "3.0.0",
+	"version": "3.0.1-pilot",
 	"description": "MicroBlocks is a free, live blocks programming language for learning physical computing with educational microcontroller boards",
 	"main": "index.js",
 	"scripts": {
