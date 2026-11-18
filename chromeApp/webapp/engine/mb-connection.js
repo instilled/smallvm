@@ -53,6 +53,7 @@ class MB_Connection {
 		'PiBody': ['PiBody'],
 		'ESP32 STEAMakers': ['HTTP client', 'SDCard'],
 		'STEAMakers AI': ['HTTP client', 'SDCard'],
+		'Nezha for ESP32': ['Nezha ESP32', 'Nezha ESP32 Motor', 'Nezha ESP32 Speech Recognition', 'Basic Sensors', 'Widgets'],
 	};
 
 	constructor() {
