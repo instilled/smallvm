@@ -1089,13 +1089,16 @@ static void IRAM_ATTR sendNeoPixelData(int val) { // ESP8266
 	interrupts();
 }
 
-#elif defined(ARDUINO_ARCH_ESP32_DISABLED) && !defined(ESP32_C3)
+#elif defined(NEZHA_ESP32) && !defined(ESP32_C3)
 
-// This code is disabled because unblockable radio interrupts from BLE mess up the
-// timing. One symptom is that zero bits become one bits causing random Neopixels
+// This code is disabled (except Nezha) because unblockable radio interrupts from BLE mess up
+// the timing. One symptom is that zero bits become one bits causing random Neopixels
 // to light up even when writing zero RGB values. Very easy to reproduce on a
 // board with built-in NeoPixels such as the microSTEAMaker board.
 // The RMT-based code below avoids that issue.
+
+// The Elecfreaks library on the NEZHA_ESP32 appears to be using the RMT device so we
+// use this code instead.
 
 static void initNeoPixelPin(int pinNum) { // ESP32
 	if ((pinNum < 0) || (pinNum >= pinCount())) {
