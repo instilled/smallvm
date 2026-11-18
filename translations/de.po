@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-28 16:43+0200\n"
-"PO-Revision-Date: 2026-11-18 07:57+0000\n"
+"PO-Revision-Date: 2026-11-18 08:05+0000\n"
 "Last-Translator: Ralf Krause <ralf.krause@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/microblocks/ide/"
 "de/>\n"
@@ -174,7 +174,7 @@ msgstr "zeige Diagramm"
 
 #. String in file picker and library dialogs
 msgid "Add Library"
-msgstr "füge Bibliothek hinzu"
+msgstr "lade Bibliothek"
 
 #. Block right-click context menu tooltip
 msgid "duplicate these blocks"
