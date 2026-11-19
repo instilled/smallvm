@@ -219,11 +219,27 @@ MB_Specs.blockForSpec = function (spec, category) {
 		this.snapSpecForSpecArray(spec));
 	b.setCategory(category);
 	// A slot with no type shows its default only as a hint: a copy is called with nil there.
-	b.inputs().forEach((slot) => { if (slot.isHint) slot.mbValue = null; });
+	const hints = this.typeHints(spec[2], spec[3]);
+	b.inputs().forEach((slot, i) => {
+		if (hints[i]) slot.setContents(hints[i]);
+		if (slot.isHint) slot.mbValue = null;
+	});
 	// A template is copied when it is dragged; a draggable one would be taken
 	// out of the palette instead (HandMorph.processMouseMove).
 	b.isDraggable = false;
 	return b;
+}
+
+MB_Specs.slotTypes = ['num', 'cmt', 'str', 'auto', 'bool', 'color', 'cmd', 'var', 'menu', 'microbitDisplay'];
+
+MB_Specs.typeHints = function (specString, slotTypes) {
+	// The hint each slot shows in place of a default, by slot index: the name of
+	// a type that is not one of slotTypes, which is drawn as '%any'. An 'any'
+	// slot shows its default.
+
+	const types = String(slotTypes || '').split(/\s+/).filter((t) => t.length > 0);
+	const slotCount = String(specString || '').split(/\s+/).filter((w) => '_' === w).length;
+	return types.slice(0, slotCount).map((t) => (t.includes('.') || this.slotTypes.includes(t) || ('any' === t)) ? null : t);
 }
 
 MB_Specs.translatedDefaults = function (specString, slotTypes, defaults) {
@@ -279,8 +295,7 @@ MB_Specs.snapSpecForSpecArray = function (specArray) {
 
 MB_Specs.snapTypeForMBType = function (mbType, defaultValue) {
 	// Return the Snap! slot type for the given MicroBlocks slot type.
-	// The Snap! types are the MicroBlocks types prefixed by '%'.
-	// MicroBlocks types: 'num' 'str' 'auto' 'bool' 'color' 'cmd' 'var' 'menu' 'microbitDisplay' 'cmt'
+	// The Snap! types are the MicroBlocks types prefixed by '%', and any other type is '%any'.
 	// An input with no type takes a number if its default is one, and is otherwise '%any'.
 
 	if ((mbType == null) || ('' == mbType)) return ('number' == typeof defaultValue) ? '%num' : '%any';
@@ -293,7 +308,7 @@ MB_Specs.snapTypeForMBType = function (mbType, defaultValue) {
 		return ('%menu.' + typeParts[0] + '.' + menuName);
 	}
 
-	return ('%' + mbType)
+	return this.slotTypes.includes(mbType) ? ('%' + mbType) : '%any';
 }
 
 // ***** Palette categories *****

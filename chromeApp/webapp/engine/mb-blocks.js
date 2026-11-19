@@ -2265,7 +2265,7 @@ BlockMorph.prototype.slotDefaultForInput = function (inputIndex) {
 		if ((0 == repeated) || (firstRepeated < 0)) return null;
 		i = firstRepeated + ((i - firstRepeated) % repeated);
 	}
-	return info[i][1];
+	return MB_Specs.typeHints(specArray[2], specArray[3])[i] || info[i][1];
 }
 
 BlockMorph.prototype.fillSlotDefault = function (slot, inputIndex) {
