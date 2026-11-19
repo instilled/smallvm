@@ -204,6 +204,7 @@ to '_widget_drawButton' widget {
     labelColor = _widget_bgColor
     '[tft:roundedRect]' ((widget_x widget) + 2) ((widget_y widget) + 2) ((widget_width widget) - 4) ((widget_height widget) - 4) r _widget_fgColor true
   } else {
+    '[tft:roundedRect]' ((widget_x widget) + 1) ((widget_y widget) + 1) ((widget_width widget) - 2) ((widget_height widget) - 2) r _widget_bgColor true
     '[tft:roundedRect]' ((widget_x widget) + 1) ((widget_y widget) + 1) ((widget_width widget) - 2) ((widget_height widget) - 2) r _widget_fgColor false
   }
   '[tft:text]' (at 9 widget) ((widget_x widget) + (4 * s)) ((widget_y widget) + (3 * s)) labelColor s false
