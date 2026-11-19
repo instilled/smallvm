@@ -62,15 +62,15 @@
 		#define START (210 * 1024)
 		#define HALF_SPACE (100 * 1024)
 	#elif defined(NRF52833_XXAA)
-		// nrf52833: SoftDevice + app: 0-316k; Persistent Mem: 316-436k; User data: 436k-464k; Boot: 464k-512k
+		// nrf52833: App: 0-316k; Persistent Mem: 316-436k; User data: 436k-464k; Boot: 464k-512k
 		#define START (316 * 1024)
 		#define HALF_SPACE (60 * 1024)
 	#elif defined(NRF52840_XXAA)
-		// nrf52840: SoftDevice + app: 0-450k; Persistent Mem: 450k-570k; User data: 948k-976k; Boot: 976k-1024k
+		// nrf52840: App: 0-450k; Persistent Mem: 450k-570k; User data: 948k-976k; Boot: 976k-1024k
 		#define START (450 * 1024)
 		#define HALF_SPACE (60 * 1024)
 	#elif defined(NRF52)
-		// nrf52832: SoftDevice + app: 0-316k; Persistent Mem: 316-436k; User data: 436k-464k; Boot: 464k-512k
+		// nrf52832: App: 0-316k; Persistent Mem: 316-436k; User data: 436k-464k; Boot: 464k-512k
 		#define START (316 * 1024)
 		#define HALF_SPACE (60 * 1024)
 	#endif
