@@ -1683,7 +1683,9 @@ OBJ primMBDrawShape(int argCount, OBJ *args) {
 		return falseObj;
 	#endif
 
-	primDeferUpdates(0, NULL);
+	#if !defined(HAS_LED_MATRIX)
+		primDeferUpdates(0, NULL);
+	#endif
 	int srcMask = 1;
 	for (int dstY = y; dstY < (y + 5); dstY++) {
 		for (int dstX = x; dstX < (x + 5); dstX++) {
@@ -1708,7 +1710,9 @@ OBJ primMBDrawShape(int argCount, OBJ *args) {
 			if (useTFT) tftSetHugePixel(5 + x, (i + 1), false);
 		}
 	}
-	primResumeUpdates(0, NULL);
+	#if !defined(HAS_LED_MATRIX)
+		primResumeUpdates(0, NULL);
+	#endif
 	return falseObj;
 }
 
