@@ -136,6 +136,7 @@ uint16_t bufferPixels[BUFFER_PIXELS_SIZE];
 	#endif
 
 	static void inline UPDATE_DISPLAY() {
+		if (!useTFT) return;
 		#if defined(NEZHA_ESP32)
 			nezhaEndDrawing(); // a block's drawing reaches the screen in one piece
 			taskSleep(1);
@@ -790,7 +791,7 @@ uint16_t bufferPixels[BUFFER_PIXELS_SIZE];
 			return pressure;
 		}
 
-	#elif defined(SCOUT_MAKES_AZUL) || defined(OLED_128_64) || defined(KIDS_BITS)
+	#elif defined(SCOUT_MAKES_AZUL) || defined(KIDS_BITS)
 		#define OLED_ADDR 0x3C
 		#define TFT_WIDTH 128
 		#if defined(SCOUT_MAKES_AZUL)
@@ -1325,6 +1326,19 @@ uint16_t bufferPixels[BUFFER_PIXELS_SIZE];
 		// no external display primitives
 
 		void tftInit() { } // stub; no display is initialized at startup time
+
+	#elif defined(OLED_128_64)
+		#define HAS_EXTERNAL_DISPLAY_PRIMS
+
+		static void init_OLED(int w, int h, int flipVertical); // forward reference
+		void tftInit() {
+			// Attempt to connect a 128x64 pixel monochrome OLED display.
+			// Board must have I2C pullups. The display must have I2C address 0x3C or 0x3D.
+
+			delay(5); // need 2 msecs minimum for micro:bit PicoBricks board power up I2C pullups
+			if (!hasI2CPullups()) return; // no OLED connected and no I2C pullups
+			init_OLED(128, 64, false);
+		}
 
 	#else
 		// no built-in display but support external display prims
@@ -1948,7 +1962,7 @@ OBJ primResumeUpdates(int argCount, OBJ *args) {
 
 OBJ primInvertDisplay(int argCount, OBJ *args) {
 	#if defined(NEZHA_ESP32_DIRECT_DRAW)
-		// xxx testing: open Nezha TFT in direct draw mode
+		// For testing: open Nezha TFT in direct draw mode
 		if (!tft) nezhaTFTOpen();
 		return falseObj;
 	#endif
@@ -2181,8 +2195,10 @@ static void turnOnBacklight(int blPin) {
 
 static void freeDisplayController() {
 	if (!tft) delete tft;
+	tft = NULL;
 	tftWidth = 0;
 	tftHeight = 0;
+	isOLED = false;
 	useTFT = false;
 }
 
