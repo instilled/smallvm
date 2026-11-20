@@ -55,11 +55,12 @@ class LibraryInfoWindow extends FloatingWindow {
 		} else if (selector == 'version') {
 			return input.value.split('.').map(part => parseInt(part));
 		} else if (selector == 'dependencies') {
-			return (
-				Array.from(input.children)
+			let list = input.querySelector('.window__library-dependencies-list');
+			return list ?
+				Array.from(list.children)
 					.filter(element => element.hasAttribute('data-value'))
-					.map(element => element.getAttribute('data-value'))
-			);
+					.map(element => element.getAttribute('data-value')) :
+				[];
 		} else if (selector == 'moduleCategory') {
 			return input.getAttribute('data-value');
 		}
