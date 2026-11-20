@@ -3,8 +3,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-28 16:36+0200\n"
-"PO-Revision-Date: 2026-10-20 15:02+0000\n"
-"Last-Translator: Sam McHardy <sammchardy@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-11-19 08:51+0000\n"
+"Last-Translator: Allan Moreira "
+"<allan.moreira@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
 "microblocks/ide/pt_BR/>\n"
 "Language: pt-br\n"
@@ -12,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Block in Input category
 msgid "microseconds"
@@ -2692,7 +2693,7 @@ msgstr "preencher retângulo x _ y _ w _ h _ apagado _"
 
 #. OLED Graphics library block
 msgid "_flip display top _"
-msgstr "_ inventer tela topo _"
+msgstr "_inventer tela topo _"
 
 #. OLED Graphics library block
 msgid "make image _"
@@ -8892,3 +8893,68 @@ msgstr "Essa URL não retorna uma biblioteca MicroBlocks."
 #. CoCube library block
 msgid "wheels brake"
 msgstr "frear rodas"
+
+#. Block in Comm category
+msgid "rx pin _ tx pin _"
+msgstr "rx pino _ tx pino _"
+
+#. Block in Comm category
+msgid "stop _"
+msgstr "parar _"
+
+#. Block in Comm category
+msgid "bit order _"
+msgstr "ordem bit _"
+
+#. 5x5 LED Display library block
+msgid "display number (0-99) _"
+msgstr "mostrar número (0-99) _"
+
+#. Color name input.
+msgid "cyan"
+msgstr "ciano"
+
+#. Color name input.
+msgid "magenta"
+msgstr "magenta"
+
+#. In MicroBlocks IDE project save
+msgid "Untitled"
+msgstr "Sem título"
+
+#. In MicroBlocks IDE project open
+msgid "Open from URL"
+msgstr "Abrir da URL"
+
+#. In MicroBlocks IDE project open
+msgid "URL?"
+msgstr "URL?"
+
+#. MicroBlocks IDE error message.
+msgid "Installing firmware on this board needs WebUSB, which only Chrome and Edge support. You can still program the board from this browser once it has MicroBlocks firmware."
+msgstr ""
+"A instalação do firmware nesta placa requer WebUSB, que é compatível apenas "
+"com o Chrome e o Edge. Você ainda poderá programar a placa a partir deste "
+"navegador depois de instalar o firmware MicroBlocks."
+
+#. MicroBlocks IDE error message.
+msgid "Could not open serial port"
+msgstr "Não foi possível abrir a porta serial"
+
+#. MicroBlocks IDE error message.
+msgid "Close any other program or browser tab using the board, then try again."
+msgstr ""
+"Feche qualquer outro programa ou aba do navegador que esteja usando a placa "
+"e tente novamente."
+
+#. Confirmation window
+msgid "Restore unsaved work?"
+msgstr "Restaurar trabalho não salvo?"
+
+#. Scripting area right-click context menu
+msgid "paste all scripts from clipboard"
+msgstr "cole todos os scripts da área de transferência"
+
+#. Block selection right-click context menu
+msgid "copy selection"
+msgstr "copiar selecionado"

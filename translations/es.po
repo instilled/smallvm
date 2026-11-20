@@ -3,9 +3,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-28 16:23+0200\n"
-"PO-Revision-Date: 2026-11-12 20:31+0000\n"
-"Last-Translator: Bernat Romagosa <bromagosa@users.noreply.hosted.weblate.org>"
-"\n"
+"PO-Revision-Date: 2026-11-19 08:51+0000\n"
+"Last-Translator: Josep Ferràndiz <josep.ferrandiz@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/microblocks/ide/"
 "es/>\n"
 "Language: es\n"
@@ -13,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.2.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Block part type, while making a new block
 msgid "input"
@@ -10132,3 +10131,51 @@ msgstr "nombre"
 #. Load library window title
 msgid "Load Library"
 msgstr "Cargar biblioteca"
+
+#. 5x5 LED Display library block
+msgid "display number (0-99) _"
+msgstr "muestra el número (0-99) _"
+
+#. MicroBlocks IDE 'find uses of this block' message.
+msgid "This block is not being used in this project"
+msgstr "Este bloque no se está utilizando en este proyecto"
+
+#. In Load Library and Open Project windows
+msgid "Locations"
+msgstr "Ubicaciones"
+
+#. Open project window title.
+msgid "Open Project"
+msgstr "Abre el Proyecto"
+
+#. In Library Information window
+msgid "Library Name"
+msgstr "Nombre de la biblioteca"
+
+#. In Library Information window
+msgid "Description"
+msgstr "Descripción"
+
+#. In Library Information window
+msgid "Author"
+msgstr "Autor"
+
+#. In Library Information window
+msgid "Version"
+msgstr "Versión"
+
+#. In Library Information window
+msgid "Dependencies"
+msgstr "Dependencias"
+
+#. In Library Information window
+msgid "Category"
+msgstr "Categoria"
+
+#. In Library Information window. Button label
+msgid "Add"
+msgstr "Añade"
+
+#. In Library Information window. Button label
+msgid "Remove"
+msgstr "Elimina"

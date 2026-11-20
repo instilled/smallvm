@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-28 16:43+0200\n"
-"PO-Revision-Date: 2026-11-14 19:41+0000\n"
+"PO-Revision-Date: 2026-11-19 08:51+0000\n"
 "Last-Translator: Ralf Krause <ralf.krause@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/microblocks/ide/"
 "de/>\n"
@@ -174,7 +174,7 @@ msgstr "zeige Diagramm"
 
 #. String in file picker and library dialogs
 msgid "Add Library"
-msgstr "füge Modul hinzu"
+msgstr "lade Bibliothek"
 
 #. Block right-click context menu tooltip
 msgid "duplicate these blocks"
@@ -239,7 +239,7 @@ msgstr "Firmware wird installiert..."
 
 #. String in file picker and library dialogs
 msgid "library information"
-msgstr "zeige Modulinformation"
+msgstr "zeige Bibliotheksinformation"
 
 #. String in file picker and library dialogs
 msgid "File Save"
@@ -299,7 +299,7 @@ msgstr "gibt das Produkt der beiden Zahlen zurück."
 
 #. String in file picker and library dialogs
 msgid "Could not fetch library."
-msgstr "Modul konnte nicht geladen werden."
+msgstr "Bibliothek konnte nicht geladen werden."
 
 #. Language menu tooltip
 msgid "Language"
@@ -2438,8 +2438,8 @@ msgstr "zeige Implementationsblöcke"
 #. Settings menu tooltip
 msgid "show blocks and variables that are internal to libraries (i.e. those whose name begins with underscore)"
 msgstr ""
-"zeige auch Blöcke und Variablen an, die nur intern in Modulen verwendet "
-"werden (d.h. solche, deren Name mit einem Unterstrich beginnen)"
+"zeige auch Blöcke und Variablen, die nur intern in Bibliotheken verwendet "
+"werden (d.h. deren Name mit einem Unterstrich beginnen)"
 
 #. Settings menu tooltip
 msgid "when plugging a board, automatically read its contents into the IDE if the current project is empty"
@@ -2499,7 +2499,7 @@ msgstr "MicroBlocks wird auf das Board geladen..."
 
 #. Settings menu option
 msgid "export functions as library"
-msgstr "exportiere Funktionen als Modul"
+msgstr "exportiere Funktionen als Bibliothek"
 
 #. Settings menu option
 msgid "hide advanced blocks"
@@ -2567,7 +2567,7 @@ msgstr "System"
 
 #. String in file picker and library dialogs
 msgid "New library name?"
-msgstr "Name für das neue Modul?"
+msgstr "Name der neuen Bibliothek?"
 
 #. Scripting area right-click context menu
 msgid "show all block definitions"
@@ -2604,7 +2604,7 @@ msgstr "Datei konnte auf dem Server nicht gefunden werden."
 
 #. String in file picker and library dialogs
 msgid "built-in library"
-msgstr "Integriertes Modul"
+msgstr "Integrierte Bibliothek"
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 msgid "Command Block"
@@ -2690,8 +2690,8 @@ msgstr "Abhängigkeit Pfad, Name oder URL?"
 #. String in file picker and library dialogs
 msgid "If you are adding a library that's built into MicroBlocks, you can just enter its name."
 msgstr ""
-"Wenn du ein Modul hinzufügst, das in MicroBlocks integriert ist, kannst Du "
-"den Namen eingeben."
+"Um eine in MicroBlocks integrierte Bibliothek hinzuzufügen, kannst du "
+"einfach deren Namen angeben."
 
 #. String in file picker and library dialogs
 msgid "Tag name?"
@@ -3106,8 +3106,8 @@ msgstr "Virtual Machine Version"
 #. Settings menu tooltip
 msgid "do not show blocks and variables that are internal to libraries (i.e. those whose name begins with underscore)"
 msgstr ""
-"zeige keine Blöcke und Variablen an, die nur intern in Modulen verwendet "
-"werden (d.h. solche, deren Name mit einem Unterstrich beginnen)"
+"zeige keine Blöcke und Variablen, die nur intern in Bibliotheken verwendet "
+"werden (d.h. deren Name mit einem Unterstrich beginnen)"
 
 #. Project menu option
 msgid "put file on board"
@@ -3188,8 +3188,8 @@ msgstr "Okay"
 #. String in file picker and library dialogs
 msgid "If your library is in the Libraries folder in your local MicroBlocks project folder, you need to prefix it with a slash (/)."
 msgstr ""
-"Wenn sich das Modul im Ordner \"Libraries\" im lokalen MicroBlocks-"
-"Projektordner befindet, muss du einen Schrägstrich (/) voranstellen."
+"Wenn sich die Bibliothek im Unterordner \"Libraries\" in deinem MicroBlocks-"
+"Projektordner befindet, musst du einen Schrägstrich (/) voranstellen."
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 #. The [l] tag turns into an icon of a mouse with the left button pressed
@@ -3551,7 +3551,7 @@ msgstr "setze serielle Verzögerung"
 
 #. Settings menu option
 msgid "disable autoloading board libraries"
-msgstr "lade Board-Module nicht automatisch"
+msgstr "lade Board-Bibliotheken nicht automatisch"
 
 #. Script right-click context menu
 msgid "copy script"
@@ -3575,7 +3575,7 @@ msgstr "nur Zahlen"
 
 #. Library label right click context menu option
 msgid "delete library"
-msgstr "entferne Modul"
+msgstr "entferne Bibliothek"
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 msgid "Button"
@@ -3773,7 +3773,7 @@ msgstr "kopiere in die Zwischenablage"
 
 #. String in file picker and library dialogs
 msgid "Path, name or URL for library?"
-msgstr "Pfad, Name oder URL des Moduls?"
+msgstr "Pfad, Name oder URL der Bibliothek?"
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 msgid "Hat Block"
@@ -3846,7 +3846,7 @@ msgstr "Eingabe"
 
 #. Library label right click context menu option
 msgid "export this library"
-msgstr "exportiere dieses Modul"
+msgstr "exportiere diese Bibliothek"
 
 #. Project source folder
 msgid "Examples"
@@ -3868,8 +3868,8 @@ msgstr ""
 #. String in file picker and library dialogs
 msgid "If the library is hosted online, please input its full URL."
 msgstr ""
-"Wenn das Modul online bereitgestellt ist, musst du die vollständige URL "
-"eingeben."
+"Falls die Bibliothek online bereitgestellt ist, musst du ihre vollständige "
+"URL angeben."
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 #. The [l] tag turns into an icon of a mouse with the left button pressed
@@ -3881,7 +3881,7 @@ msgstr ""
 #. The [l] tag turns into an icon of a mouse with the left button pressed
 #. The [r] tag turns into an icon of a mouse with the right button pressed
 msgid "[l] to show the blocks in this library. [r] menu."
-msgstr "[l] zeige die Blöcke in diesem Modul. [r] Menü."
+msgstr "[l] zeige die Blöcke dieser Bibliothek. [r] Menü."
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 msgid "Block Category"
@@ -4029,7 +4029,7 @@ msgstr "zeichne Bild _ bei x _ y _"
 
 #. Settings menu option
 msgid "autoload board libraries"
-msgstr "lade Board-Module automatisch"
+msgstr "lade Board-Bibliotheken automatisch"
 
 #. Cutebot Pro library block dropdown option
 msgid "180 degrees"
@@ -8629,7 +8629,7 @@ msgstr "MP3 setze Lautstärke _ (0-30)"
 
 #. Library label right click context menu option
 msgid "reload library"
-msgstr "lade Modul neu"
+msgstr "lade Bibliothek neu"
 
 #. Example string. Tells the user this input accepts a list of strings.
 msgid "a list of strings"
@@ -9132,7 +9132,7 @@ msgstr "beide, gegenläufig"
 
 #. String in file picker and library dialogs
 msgid "That URL does not return a MicroBlocks library."
-msgstr "Diese URL liefert keine MicroBlocks-Bibiothek."
+msgstr "Diese URL liefert keine MicroBlocks-Bibiothek zurück."
 
 #. KidsIOT library choice. Move both motors at the same rate, but opposite to
 #. each other. If value is 50, motor A will move at speed 50 and motor B will
@@ -9174,13 +9174,13 @@ msgstr "lösche veralteten Block …"
 
 #. Block right-click context menu
 msgid "add to library"
-msgstr "füge zur Bibliothek hinzu"
+msgstr "füge zu Bibliothek hinzu"
 
 #. Add library error message
 msgid "A library with that name is already in the project. Remove it first to make a new one."
 msgstr ""
 "Eine Bibliothek mit diesem Namen ist bereits im Projekt vorhanden. Entferne "
-"sie zuerst, um eine neue zu erstellen."
+"diese zuerst, bevor du eine neue erstellst."
 
 #. Color name input.
 msgid "cyan"
@@ -10170,11 +10170,11 @@ msgstr "Sound Primitives"
 
 #. New library window title
 msgid "Library name?"
-msgstr "Bibliotheksname?"
+msgstr "Name der Bibliothek?"
 
 #. Load library from URL window title
 msgid "Library URL?"
-msgstr "Biblotheks-URL?"
+msgstr "URL der Biblothek?"
 
 #. Block variable rename window title
 msgid "Variable Name?"
@@ -10214,3 +10214,51 @@ msgstr "zeige Aufrufbaum"
 #. Load library window title
 msgid "Load Library"
 msgstr "lade Bibliothek"
+
+#. 5x5 LED Display library block
+msgid "display number (0-99) _"
+msgstr "zeige Nummer (0-99) _"
+
+#. MicroBlocks IDE 'find uses of this block' message.
+msgid "This block is not being used in this project"
+msgstr "Dieser Block wird nicht in diesem Projekt verwendet"
+
+#. In Load Library and Open Project windows
+msgid "Locations"
+msgstr "Standort"
+
+#. Open project window title.
+msgid "Open Project"
+msgstr "öffne Projekt"
+
+#. In Library Information window
+msgid "Library Name"
+msgstr "Name der Bibliothek"
+
+#. In Library Information window
+msgid "Description"
+msgstr "Beschreibung"
+
+#. In Library Information window
+msgid "Author"
+msgstr "Autor/in"
+
+#. In Library Information window
+msgid "Version"
+msgstr "Version"
+
+#. In Library Information window
+msgid "Dependencies"
+msgstr "Abhängigkeiten"
+
+#. In Library Information window
+msgid "Category"
+msgstr "Kategorie"
+
+#. In Library Information window. Button label
+msgid "Add"
+msgstr "hinzufügen"
+
+#. In Library Information window. Button label
+msgid "Remove"
+msgstr "entfernen"
