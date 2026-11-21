@@ -548,6 +548,18 @@ static OBJ primDeepSleep(int argCount, OBJ *args) {
 	return falseObj; // this is never executed
 }
 
+static OBJ primStartTask(int argCount, OBJ *args) {
+	if ((argCount < 1) || !IS_TYPE(args[0], StringType)) return fail(needsStringError);
+	startTask(obj2str(args[0]));
+	return falseObj;
+}
+
+static OBJ primStopTask(int argCount, OBJ *args) {
+	if ((argCount < 1) || !IS_TYPE(args[0], StringType)) return fail(needsStringError);
+	stopTask(obj2str(args[0]));
+	return falseObj;
+}
+
 // Experimental: will be deleted!
 
 static OBJ primLightSleep(int argCount, OBJ *args) {
@@ -814,6 +826,8 @@ static PrimEntry entries[] = {
 	{"jsonKeyAt", primJSONKeyAt},
 	{"scriptTooLarge", primScriptTooLarge},
 	{"deepSleep", primDeepSleep},
+	{"startTask", primStartTask},
+	{"stopTask", primStopTask},
 
 // experimental
 	{"lightSleep", primLightSleep},

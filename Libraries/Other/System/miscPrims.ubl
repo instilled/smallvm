@@ -1,6 +1,6 @@
 module 'Misc Primitives'
 author MicroBlocks
-version 1 12
+version 1 13
 description 'Miscellaneous system primitives.
 '
 
@@ -24,6 +24,9 @@ description 'Miscellaneous system primitives.
   spec 'r' '[misc:bme680GasResistance]' 'bme680 gas resistance adc _ range _ calibration range error  _' 'num num num' 500 0 0
   space
   spec ' ' '[misc:broadcastToIDE]' 'broadcast _ to IDE only' 'str' ''
+  space
+  spec ' ' '[misc:startTask]' 'start tasks named _' 'str' ''
+  spec ' ' '[misc:stopTask]' 'stop tasks named _' 'str' ''
   space
   spec 'r' '[misc:shapeforChar]' 'shape for character _' 'num' 65
   space

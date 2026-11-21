@@ -399,6 +399,32 @@ void startReceiversOfBroadcast(char *msg, int byteCount) {
 	}
 }
 
+void startTask(char *taskName) {
+	// Like broadcast, but starts zero argument functions as well as 'when _ received' hats
+	// with the given task name if they are not already running.
+
+	int byteCount = strlen(taskName);
+	for (int chunkIndex = 0; chunkIndex < MAX_CHUNKS; chunkIndex++) {
+		int chunkType = chunks[chunkIndex].chunkType;
+		if (((broadcastHat == chunkType) || (functionHat == chunkType)) &&
+			(broadcastMatches(chunkIndex, taskName, byteCount))) {
+			startTaskForChunk(chunkIndex); // only starts a new task if if chunk is not already running
+		}
+	}
+}
+
+void stopTask(char *taskName) {
+	// Stops running tasks with the given name, if any.
+
+	int byteCount = strlen(taskName);
+	for (int i = 0; i < taskCount; i++) {
+		int chunkIndex = tasks[i].taskChunkIndex;
+		if (tasks[i].status && broadcastMatches(chunkIndex, taskName, byteCount)) {
+			stopTaskForChunk(chunkIndex);
+		}
+	}
+}
+
 // Button Hat Support
 
 #define BUTTON_CHECK_INTERVAL 10000 // microseconds
