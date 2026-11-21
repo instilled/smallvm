@@ -3,8 +3,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-30 06:26+0200\n"
-"PO-Revision-Date: 2026-11-09 13:10+0000\n"
-"Last-Translator: Josep Ferràndiz <josep.ferrandiz@gmail.com>\n"
+"PO-Revision-Date: 2026-11-22 20:51+0000\n"
+"Last-Translator: Miroslav Klimoš <user-"
+"97124@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/microblocks/ide/"
 "cs/>\n"
 "Language: cs\n"
@@ -12,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.11.2.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. "Output" blocks category label
 msgid "cat;Output"
@@ -4057,7 +4058,7 @@ msgstr "CBPro zastav vše"
 
 #. Cutebot Pro library block
 msgid "CBPro move _ (-255 to 255 cm)"
-msgstr "CBPro posuň o _ cm (-255 až 255)"
+msgstr "CBPro jeď _ cm (-255 až 255)"
 
 #. Cutebot Pro library block
 msgid "CBPro turn _ degrees"
@@ -4098,9 +4099,8 @@ msgid "CBPro IR code"
 msgstr "CBPro IR kód"
 
 #. Cutebot Pro library block
-#, fuzzy
 msgid "CBPro set _ servo _ angle to _ deg"
-msgstr "CBPro nastav servo _ _ na úhel _ °"
+msgstr "CBPro nastav _ servo _ na úhel _ °"
 
 #. Cutebot Pro library block
 msgid "CBPro servo _ speed to _ (-100 to 100)"
@@ -5167,7 +5167,7 @@ msgstr "Připravuje se"
 
 #. String in file picker and library dialogs
 msgid "New library name?"
-msgstr "Jméno nové knihovny?"
+msgstr "Název nové knihovny?"
 
 #. Scripting area right-click context menu
 msgid "show all block definitions"
@@ -7776,3 +7776,48 @@ msgstr "zastav motor _"
 #. MicroBlocks IDE. Script right-click context menu
 msgid "show call tree"
 msgstr "ukázat strom volání"
+
+#. Load library window title
+msgid "Load Library"
+msgstr "Načíst knihovnu"
+
+#. Open project window title.
+msgid "Open Project"
+msgstr "Otevřít projekt"
+
+#. In Load Library and Open Project windows
+msgid "Locations"
+msgstr "Umístění"
+
+#. In Library Information window
+#, fuzzy
+msgid "Library Name"
+msgstr "Název knihovny"
+
+#. In Library Information window
+msgid "Description"
+msgstr "Popis"
+
+#. In Library Information window
+msgid "Author"
+msgstr "Autor"
+
+#. In Library Information window
+msgid "Version"
+msgstr "Verze"
+
+#. In Library Information window
+msgid "Dependencies"
+msgstr "Závislosti"
+
+#. In Library Information window
+msgid "Category"
+msgstr "Kategorie"
+
+#. In Library Information window. Button label
+msgid "Add"
+msgstr "Přidat"
+
+#. In Library Information window. Button label
+msgid "Remove"
+msgstr "Odstranit"
