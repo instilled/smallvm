@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2025-02-03 16:24+0200\n"
-"PO-Revision-Date: 2026-11-12 07:19+0000\n"
+"PO-Revision-Date: 2026-11-22 20:51+0000\n"
 "Last-Translator: Andriy Utkin <andriy@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/microblocks/"
 "ide/uk/>\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.11.2.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. "Output" blocks category label
 msgid "cat;Output"
@@ -6622,3 +6622,82 @@ msgstr "MIDI програвач"
 #. Library name
 msgid "Function Calls"
 msgstr "Виклики функцій"
+
+#. Load library window title
+msgid "Load Library"
+msgstr "Завантажити Бібліотеку"
+
+#. In Load Library and Open Project windows
+msgid "Locations"
+msgstr "Місця"
+
+#. Load project window title. Obsolete in MicroBlocks v3.0.0
+msgid "Load Project"
+msgstr "Завантажити Проєкт"
+
+#. Open project window title.
+msgid "Open Project"
+msgstr "Відкрити Проєкт"
+
+#. In Library Information window
+msgid "Library Name"
+msgstr "Ім'я Бібліотеки"
+
+#. In Library Information window
+msgid "Description"
+msgstr "Опис"
+
+#. In Library Information window
+msgid "Author"
+msgstr "Автор"
+
+#. In Library Information window
+msgid "Version"
+msgstr "Версія"
+
+#. In Library Information window
+msgid "Dependencies"
+msgstr "Залежності"
+
+#. In Library Information window
+msgid "Category"
+msgstr "Категорія"
+
+#. In Library Information window. Button label
+msgid "Add"
+msgstr "Додати"
+
+#. In Library Information window. Button label
+msgid "Remove"
+msgstr "Видалити"
+
+#. MicroBlocks IDE information
+msgid "MicroBlocks hit an error, so the last thing it was doing may not have finished. Your project is still open: check that it looks right before you save it."
+msgstr ""
+"Програма MicroBlocks натрапила на помилку, останню дію не було завершено. "
+"Ваш проєкт досі відкритий: перевірте, чи в правильному він стані, перш ніж "
+"зберегти його."
+
+#. MicroBlocks IDE error message.
+msgid "Program is too large to store on board."
+msgstr "Програма завелика, щоб вміститися на платі."
+
+#. MicroBlocks IDE error message.
+msgid "This browser does not support WebBluetooth."
+msgstr "Цей браухер не підтримує WebBluetooth."
+
+#. MicroBlocks IDE information
+msgid "Blocks and functions of %1 that this library does not define:"
+msgstr "Блоки та функції %1 які ця бібліотека не визначає:"
+
+#. MicroBlocks IDE information
+msgid "Blocks and functions of %1 that differ in this library:"
+msgstr "Блоки та функції %1 які відрізняються у цій бібліотеці:"
+
+#. MicroBlocks IDE error message.
+msgid "Could not read: "
+msgstr "Не вдалося прочитати: "
+
+#. MicroBlocks IDE error message.
+msgid "No library found in: "
+msgstr "Бібліотеку не знайдено в: "
