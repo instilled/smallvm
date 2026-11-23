@@ -350,6 +350,9 @@ int readAnalogMicrophone();
 void setPicoEdSpeakerPin(int pin);
 void showMicroBitPixels(int microBitDisplayBits, int xPos, int yPos);
 void setAllNeoPixels(int pin, int ledCount, int color);
+void analogAttach(int pin);
+void pinDetach(int pin);
+int ledcChannelForPin(int pin);
 
 // Primitives
 

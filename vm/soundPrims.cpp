@@ -152,91 +152,75 @@ static int i2sWriteBytes(const uint8_t *buffer, int byteCount) {
 // to simulate a DAC and a speaker or a simple low-pass filter turns the PWM signal into audio.
 // ---------------------------------------------------------------------------------------
 
-// from ioPrims.cpp
-void analogAttach(int pin);
-void pinDetach(int pin);
-int ledcChannelForPin(int pin);
-
-#define PWM_AUDIO_BUF_SIZE 1024 // samples; must be a power of 2
-#define PWM_AUDIO_BUF_MASK (PWM_AUDIO_BUF_SIZE - 1)
-#define PWM_AUDIO_BITS 10 // ESP32 PWM has 10-bit resolution
-#define PWM_AUDIO_MID (1 << (PWM_AUDIO_BITS - 1)) // mid-scale duty cycle (silence): 512 at 10 bits
-#define PWM_AUDIO_MAX_RATE 24000 // higher sample rates are reduced by dropping frames
-#define PWM_AUDIO_RAMP 64 // samples used to ramp between 0 V and mid-scale
+#define AUDIO_BUF_SIZE 1024 // samples; must be a power of 2
+#define AUDIO_BUF_MASK (AUDIO_BUF_SIZE - 1)
+#define AUDIO_BITS 10 // ESP32 PWM has 10-bit resolution
+#define AUDIO_MID (1 << (AUDIO_BITS - 1)) // mid-scale PWM value (silence): 512 at 10 bits
+#define AUDIO_MAX_RATE 24000 // higher sample rates are reduced by dropping frames
 
 #if defined(ESP32_C3) || defined(ESP32_C6)
-	#define PWM_AUDIO_TIMER 1 // these chips have only two hardware timers
+	#define AUDIO_TIMER 1 // these chips have only two hardware timers
 #else
-	#define PWM_AUDIO_TIMER 2 // the DAC code in ioPrims.cpp uses timer 1
+	#define AUDIO_TIMER 2 // the DAC code in ioPrims.cpp uses timer 1
 #endif
 
 static hw_timer_t *pwmTimer = NULL;
 static portMUX_TYPE pwmMux = portMUX_INITIALIZER_UNLOCKED;
 
-static uint16_t pwmBuf[PWM_AUDIO_BUF_SIZE];
+static uint16_t pwmBuf[AUDIO_BUF_SIZE];
 static volatile int pwmReadPtr = 0;
 static volatile int pwmWritePtr = 0;
-static volatile uint16_t pwmLastPlayed = 0; // last duty cycle sent to the PWM channel
-static uint16_t pwmLastQueued = 0; // last duty cycle added to the ring buffer
+static volatile uint16_t lastPlayedSample = 0; // last sample sent to the PWM channel
 
 static int pwmRunning = false;
 static int pwmPin = -1;
 static int pwmDACChannel = -1;
 static int pwmLEDCChannel = -1;
 
-static int pwmDecimate = 1; // keep every Nth frame (for sample rates above PWM_AUDIO_MAX_RATE)
+static int pwmDecimate = 1; // keep every Nth frame (for sample rates above AUDIO_MAX_RATE)
 static int pwmSkip = 0; // frames still to drop before the next one is kept
 
 static void stopI2S(); // forward reference
 
 static void IRAM_ATTR onPWMAudioTimer() {
-	uint16_t duty = pwmLastPlayed; // if the buffer is empty, hold the last value
+	uint16_t sample = lastPlayedSample; // if the buffer is empty, hold the last value
+
 	portENTER_CRITICAL_ISR(&pwmMux);
 	if (pwmReadPtr != pwmWritePtr) {
-		duty = pwmBuf[pwmReadPtr];
-		pwmReadPtr = (pwmReadPtr + 1) & PWM_AUDIO_BUF_MASK;
-		pwmLastPlayed = duty;
+		sample = pwmBuf[pwmReadPtr];
+		pwmReadPtr = (pwmReadPtr + 1) & AUDIO_BUF_MASK;
+		lastPlayedSample = sample;
 	}
 	portEXIT_CRITICAL_ISR(&pwmMux);
-	ledcWrite(pwmLEDCChannel, duty);
+
+	if (pwmLEDCChannel >= 0) {
+		ledcWrite(pwmLEDCChannel, sample);
+	} else if (pwmDACChannel >= 0) {
+		dac_output_voltage((dac_channel_t) pwmDACChannel, sample);
+	}
 }
 
 static inline int pwmQueueFree() {
-	return (pwmReadPtr - pwmWritePtr - 1) & PWM_AUDIO_BUF_MASK;
+	return (pwmReadPtr - pwmWritePtr - 1) & AUDIO_BUF_MASK;
 }
 
-static void pwmPush(uint16_t duty) {
-	// Add a sample to the ring buffer. The caller must check that there is room.
+static void pwmPush(uint16_t sample) {
+	// Add an unsigned 10-bit sample (0 to 1023) to the ring buffer.
+	// The caller must ensure that there is room.
+
 	portENTER_CRITICAL(&pwmMux);
-	pwmBuf[pwmWritePtr] = duty;
-	pwmWritePtr = (pwmWritePtr + 1) & PWM_AUDIO_BUF_MASK;
+	pwmBuf[pwmWritePtr] = sample;
+	pwmWritePtr = (pwmWritePtr + 1) & AUDIO_BUF_MASK;
 	portEXIT_CRITICAL(&pwmMux);
-	pwmLastQueued = duty;
 }
 
 static void stopPWMAudio() {
 	if (!pwmRunning) return;
 
-	// Ramp down to 0 V after the queued audio to avoid a click, then wait for the queue to drain.
-	int startLevel = pwmLastQueued;
-	for (int i = 1; i <= PWM_AUDIO_RAMP; i++) {
-		for (int wait = 0; (wait < 300) && (pwmQueueFree() < 1); wait++) delay(1);
-		if (pwmQueueFree() < 1) break;
-		pwmPush((startLevel * (PWM_AUDIO_RAMP - i)) / PWM_AUDIO_RAMP);
-	}
-	for (int wait = 0; (wait < 400) && (pwmReadPtr != pwmWritePtr); wait++) delay(1);
-
 	timerStop(pwmTimer);
-	// Leave the pin driven low so a speaker does not pick up noise from the serial line.
-	if (pwmLEDCChannel >= 0) {
-		ledcWrite(pwmLEDCChannel, 0);
-		if (pwmPin >= 0) pinDetach(pwmPin);
-	}
-	if (pwmDACChannel >= 0) {
-		dac_output_voltage((dac_channel_t) pwmDACChannel, 0);
-	}
-	pinMode(pwmPin, OUTPUT);
-	digitalWrite(pwmPin, LOW);
+
+	if (pwmPin >= 0) pinDetach(pwmPin);
+	setPinMode(pwmPin, INPUT);
 
 	pwmRunning = false;
 	pwmPin = -1;
@@ -252,11 +236,12 @@ static int startPWMAudio(int sampleRate, int pin) {
 
 	// reduce high sample rates by dropping frames (no filtering)
 	pwmDecimate = 1;
-	while ((sampleRate / pwmDecimate) > PWM_AUDIO_MAX_RATE) pwmDecimate++;
+	while ((sampleRate / pwmDecimate) > AUDIO_MAX_RATE) pwmDecimate++;
 	int rate = sampleRate / pwmDecimate;
 	if (rate < 1000) rate = 1000;
 	pwmSkip = 0;
 
+	setPinMode(pin, OUTPUT);
  	gpio_reset_pin((gpio_num_t) pin); // release any DAC/analog function of the pin
 
 	pwmDACChannel = -1; // -1 means no DAC
@@ -277,7 +262,6 @@ static int startPWMAudio(int sampleRate, int pin) {
 		pwmLEDCChannel = ledcChannelForPin(pin);
 		if (pwmLEDCChannel) {
 			pwmPin = pin;
-			setPinMode(pwmPin, OUTPUT);
 		} else {
 			// No free LEDC channel
 			stopPWMAudio();
@@ -288,16 +272,10 @@ static int startPWMAudio(int sampleRate, int pin) {
 	// initialize sample queue
 	pwmReadPtr = 0;
 	pwmWritePtr = 0;
-	pwmLastPlayed = 0;
-	pwmLastQueued = 0;
-
-	// queue a ramp from 0 V to mid-scale to avoid a click at the start
-	for (int i = 1; i <= PWM_AUDIO_RAMP; i++) {
-		pwmPush((uint16_t) ((PWM_AUDIO_MID * i) / PWM_AUDIO_RAMP));
-	}
+	lastPlayedSample = 0;
 
 	if (!pwmTimer) {
-		pwmTimer = timerBegin(PWM_AUDIO_TIMER, 2, true); // 80 MHz / 2 = 40 MHz
+		pwmTimer = timerBegin(AUDIO_TIMER, 2, true); // 80 MHz / 2 = 40 MHz
 		if (pwmTimer) timerAttachInterrupt(pwmTimer, &onPWMAudioTimer, true);
 	}
 	if (!pwmTimer) {
@@ -465,12 +443,12 @@ static OBJ primI2SRead(int argCount, OBJ *args) {
 
 #define I2S_OUT_BUF_SAMPLES 128 // number of samples in temporary output buffer
 
-static OBJ primI2SWrite(int argCount, OBJ *args) {
+
+static OBJ primAudioWrite(int argCount, OBJ *args) {
 	// Write samples from the given list to the I2S output device and return the
-	// number of samples written. Each sample will be written to both stereo channels.
-	// The written samples are removed from the list.
+	// number of samples written.
 	// args[0] - list of samples to write
-	// args[1] - index (1-based) of the first sample to write
+	// args[1] - optional index (1-based) of the first sample to write
 
 	if (argCount < 1) return fail(notEnoughArguments);
 	if (!IS_TYPE(args[0], ListType)) return fail(needsListError);
@@ -481,24 +459,39 @@ static OBJ primI2SWrite(int argCount, OBJ *args) {
 	if (startIndex < 1) startIndex = 1;
 	if (startIndex > listSize) return zeroObj;
 
-	int sampleCount = (listSize - startIndex) + 1;
+	int sampleCount = (listSize - startIndex) + 1; // samples list after startIndex
 	if (sampleCount < 0) return zeroObj;
 
-	int16_t buf[2 * I2S_OUT_BUF_SAMPLES]; // buf is stereo; two 16-bit integers per sample
-	if (sampleCount > I2S_OUT_BUF_SAMPLES) sampleCount = I2S_OUT_BUF_SAMPLES;
+	if (i2sRunning) {
+		int16_t buf[2 * I2S_OUT_BUF_SAMPLES]; // buf is stereo; two 16-bit integers per sample
+		if (sampleCount > I2S_OUT_BUF_SAMPLES) sampleCount = I2S_OUT_BUF_SAMPLES;
 
-	for (int i = 0; i < sampleCount; i++) {
-		int sample = obj2int(FIELD(list, i + startIndex));
-		if (sample > 32767) sample = 32767;
-		if (sample < -32768) sample = -32768;
-		buf[2 * i] = sample; // left
-		buf[(2 * i) + 1] = sample; // right
+		for (int i = 0; i < sampleCount; i++) {
+			int sample = obj2int(FIELD(list, i + startIndex));
+			if (sample > 32767) sample = 32767;
+			if (sample < -32768) sample = -32768;
+			buf[2 * i] = sample; // left
+			buf[(2 * i) + 1] = sample; // right
+		}
+		int written = i2sWriteBytes((const uint8_t *) buf, 4 * sampleCount);
+		return int2obj(written / 4); // return the number of samples written (4 bytes per sample)
+	} else if (pwmRunning) {
+		int freeCount = pwmQueueFree();
+		if (sampleCount > freeCount) sampleCount = freeCount;
+		if (sampleCount < 0) return zeroObj;
+
+		for (int i = 0; i < sampleCount; i++) {
+			int sample = obj2int(FIELD(list, i + startIndex));
+			if (sample > 32767) sample = 32767;
+			if (sample < -32768) sample = -32768;
+			pwmPush(AUDIO_MID + (sample >> 6)); // convert 16-bit signed to 10-bit unsigned
+		}
+		return int2obj(sampleCount); // return the number of samples written
 	}
-	int written = i2sWriteBytes((const uint8_t *) buf, 4 * sampleCount);
-	return int2obj(written / 4); // return the number of samples written (4 bytes per sample)
+	return zeroObj; // no audio output is running
 }
 
-static OBJ primBeginGPIOAudio(int argCount, OBJ *args) {
+static OBJ primGPIOAudioBegin(int argCount, OBJ *args) {
 	// Start audio output through a GPIO pin (via DAC, if possible, or PWM)
 	// args[0]: sample rate
 	// args[1]: audio output pin
@@ -517,38 +510,9 @@ static OBJ primBeginGPIOAudio(int argCount, OBJ *args) {
 	return falseObj;
 }
 
-static OBJ primEndGPIOAudio(int argCount, OBJ *args) {
+static OBJ primGPIOAudioEnd(int argCount, OBJ *args) {
 	stopPWMAudio();
 	return falseObj;
-}
-
-static OBJ primGPIOAudioWrite(int argCount, OBJ *args) {
-	// Write samples from the given list to the GPIO output queue and return the
-	// number of samples written.
-	// args[0] - list of samples to write
-	// args[1] - optional index (1-based) of the first sample to write
-
-	if (argCount < 1) return fail(notEnoughArguments);
-	if (!IS_TYPE(args[0], ListType)) return fail(needsListError);
-	OBJ list = args[0];
-	int listSize = obj2int(FIELD(list, 0)); // number of samples in the list
-
-	int startIndex =  ((argCount > 1) && isInt(args[1])) ? obj2int(args[1]) : 1;
-	if (startIndex < 1) startIndex = 1;
-	if (startIndex > listSize) return zeroObj;
-
-	int sampleCount = (listSize - startIndex) + 1; // samples list after startIndex
-	int freeCount = pwmQueueFree();
-	if (sampleCount > freeCount) sampleCount = freeCount;
-	if (sampleCount < 0) return zeroObj;
-
-	for (int i = 0; i < sampleCount; i++) {
-		int sample = obj2int(FIELD(list, i + startIndex));
-		if (sample > 32767) sample = 32767;
-		if (sample < -32768) sample = -32768;
-		pwmPush(PWM_AUDIO_MID + (sample >> 7));
-	}
-	return int2obj(sampleCount); // return the number of samples written
 }
 
 // *** Experimental! I2S DAC primitives are not yet working and may be removed ***
@@ -628,12 +592,12 @@ static OBJ primI2SDACDebug(int argCount, OBJ *args) {
 
 static OBJ primI2SBegin(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
 static OBJ primI2SEnd(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
-static OBJ primI2SRead(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
-static OBJ primI2SWrite(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
 
-static OBJ primBeginGPIOAudio(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
-static OBJ primEndGPIOAudio(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
-static OBJ primGPIOAudioWrite(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
+static OBJ primGPIOAudioBegin(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
+static OBJ primGPIOAudioEnd(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
+
+static OBJ primI2SRead(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
+static OBJ primAudioWrite(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
 
 static OBJ primI2SDACWrite(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
 static OBJ primI2SDACDebug(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
@@ -1044,13 +1008,14 @@ static OBJ primGoertzel(int argCount, OBJ *args) {
 static PrimEntry entries[] = {
 	{"i2sBegin", primI2SBegin},
 	{"i2sEnd", primI2SEnd},
+
+	{"gpioAudioBegin", primGPIOAudioBegin},
+	{"gpioAudioEnd", primGPIOAudioEnd},
+
 	{"i2sRead", primI2SRead},
-	{"i2sWrite", primI2SWrite},
+	{"audioWrite", primAudioWrite},
 
-	{"beginGPIOAudio", primBeginGPIOAudio},
-	{"endGPIOAudio", primEndGPIOAudio},
-	{"gpioAudioWrite", primGPIOAudioWrite},
-
+	// experimental!
 	{"i2sDACWrite", primI2SDACWrite},
 	{"i2sDACDebug", primI2SDACDebug},
 
