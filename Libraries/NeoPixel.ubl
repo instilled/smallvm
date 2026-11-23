@@ -1,9 +1,9 @@
 module NeoPixel Output
 author MicroBlocks
-version 1 15 
+version 1 16 
 description 'Control NeoPixel (WS2812) RGB LED strips and rings.
 '
-variables _np_pixels _np_pin _np_haswhite 
+variables _np_pixels _np_pin _np_hasWhite 
 
   spec ' ' 'neoPixelAttach' 'attach _ LED NeoPixel strip to pin _ : has white _' 'num auto bool' 10 '' false
   spec ' ' 'setNeoPixelColors10' 'set NeoPixels _ _ _ _ _ _ _ _ _ _' 'color color color color color color color color color color'

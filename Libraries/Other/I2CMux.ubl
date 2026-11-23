@@ -1,14 +1,14 @@
 module I2CMux
 author 'José García Yeste'
-version 1 0 
-choices channelChoices '1' '2' '3' '4' '5' '6' all 
+version 1 1
+choices channelChoices '1' '2' '3' '4' '5' '6' all
 description 'Support for PaHub from M5Stack
 
 https://docs.m5stack.com/en/unit/pahub2
 
 Allow the use of simultaneous I2C devices that share the same address, for example two distance sensors of same model.
 '
-variables '_I2CMux channels' 
+variables '_I2CMux channels' _I2CReg
 
   spec ' ' 'I2CMux close channel' 'I2CMux close channel _' 'menu.channelChoices' 1
   spec ' ' 'I2CMux open channel' 'I2CMux open channel _' 'menu.channelChoices' '1'

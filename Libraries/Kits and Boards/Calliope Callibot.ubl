@@ -1,21 +1,21 @@
 module 'Calliope Callibot'
 author 'Michael Klein (kleinswelt), Ralf Krause'
-version 1 5 
-choices callibot_RGBLed 'callibot;left front' 'callibot;right front' 'callibot;left back' 'callibot;right back' all 
-choices callibot_servo 'callibot;S1' 'callibot;S2' both 
-choices callibot_line 'callibot;bright' 'callibot;dark' 
-choices callibot_intensity '0' '1' '2' '3' '4' '5' '6' '7' '8' 
-choices callibot_position left right 
-choices callibot_color red green blue yellow violett aqua white black 
-choices callibot_servoType '180°' '270°' '360°' 
-choices callibot_direction forward backward 
-choices callibot_motor left right both 
+version 1 6
+choices callibot_RGBLed 'callibot;left front' 'callibot;right front' 'callibot;left back' 'callibot;right back' all
+choices callibot_servo 'callibot;S1' 'callibot;S2' both
+choices callibot_line 'callibot;bright' 'callibot;dark'
+choices callibot_intensity '0' '1' '2' '3' '4' '5' '6' '7' '8'
+choices callibot_position left right
+choices callibot_color red green blue yellow violett aqua white black
+choices callibot_servoType '180°' '270°' '360°'
+choices callibot_direction forward backward
+choices callibot_motor left right both
 description 'Calliope Callibot
 
 The Calliope Callibot v1, v2, and v2E from Knotech are fully i2c controlled driving kits.
 https://shop.knotech.de/calli-bot
 '
-variables callibot_ledstate 
+variables callibot_ledstate
 
   spec ' ' 'callibot_setMotor' 'Callibot set motor _ _ speed _ (0~100)' 'menu.callibot_motor menu.callibot_direction num' 'both' 'forward' 100
   spec ' ' 'callibot_stopMotor' 'Callibot stop motor _' 'menu.callibot_motor' 'both'
@@ -43,10 +43,10 @@ variables callibot_ledstate
   spec 'r' '_callibot_i2cRead' '_callibot_i2cRead addr _ reg _ length _' 'num num auto' nil nil 1
   spec ' ' '_callibot_i2cWrite' '_callibot_i2cWrite addr _ list _' 'num num'
 
-to '_callibot_i2cRead' cbi2cAddr regAddr length {
+to _callibot_i2cRead cbi2cAddr regAddr length {
   comment 'Read data. We need to set the length of the result buffer.'
   local 'buffer' (newList length)
-  if ('_callibot_initialized') {
+  if (_callibot_initialized) {
     i2cSet cbi2cAddr regAddr 0
     waitMillis 5
     '[sensors:i2cRead]' cbi2cAddr buffer
@@ -55,32 +55,32 @@ to '_callibot_i2cRead' cbi2cAddr regAddr length {
   return buffer
 }
 
-to '_callibot_i2cWrite' cbi2cAddr writeBuffer {
+to _callibot_i2cWrite cbi2cAddr writeBuffer {
   comment 'Write data. The first byte of writeBuffer is the destination register followed by the bytes to be written.'
-  if ('_callibot_initialized') {
+  if (_callibot_initialized) {
     '[sensors:i2cWrite]' cbi2cAddr writeBuffer
   }
   '[sensors:i2cSetClockSpeed]' 400000
 }
 
-to '_callibot_initialized' {
+to _callibot_initialized {
   '[sensors:i2cSetClockSpeed]' 100000
   return ('[sensors:i2cExists]' (hexToInt '20'))
 }
 
-to '_callibot_v2' {
-  local 'buffer' ('_callibot_i2cRead' (hexToInt '21') 1)
+to _callibot_v2 {
+  local 'buffer' (_callibot_i2cRead (hexToInt '21') 1)
   return (((at 1 buffer) & (hexToInt '80')) != 0)
 }
 
 to callibot2E_encoder encoderlr {
-  if ('_callibot_v2') {
+  if (_callibot_v2) {
     if (encoderlr == 'left') {
       local 'index' 2
     } else {
       local 'index' 6
     }
-    local 'result' ('_callibot_i2cRead' (hexToInt '22') (hexToInt '91') 9)
+    local 'result' (_callibot_i2cRead (hexToInt '22') (hexToInt '91') 9)
     local 'encodercount' (at (index + 3) result)
     encodercount = ((encodercount * 256) + (at (index + 2) result))
     encodercount = ((encodercount * 256) + (at (index + 1) result))
@@ -92,7 +92,7 @@ to callibot2E_encoder encoderlr {
 }
 
 to callibot2E_resetEncoder encoderlrb {
-  if ('_callibot_v2') {
+  if (_callibot_v2) {
     if (encoderlrb == 'left') {
       local 'lrb' 1
     } (encoderlrb == 'right') {
@@ -100,13 +100,13 @@ to callibot2E_resetEncoder encoderlrb {
     } else {
       local 'lrb' 3
     }
-    '_callibot_i2cWrite' (hexToInt '22') ('[data:makeList]' 5 lrb)
+    _callibot_i2cWrite (hexToInt '22') ('[data:makeList]' 5 lrb)
   }
 }
 
 to callibot2_battery {
-  if ('_callibot_v2') {
-    local 'buffer' ('_callibot_i2cRead' (hexToInt '22') (hexToInt '83') 3)
+  if (_callibot_v2) {
+    local 'buffer' (_callibot_i2cRead (hexToInt '22') (hexToInt '83') 3)
     return (((at 3 buffer) << 8) + (at 2 buffer))
   } else {
     return 0
@@ -114,8 +114,8 @@ to callibot2_battery {
 }
 
 to callibot2_bumper sensorlr sstate {
-  if ('_callibot_v2') {
-    local 'buffer' ('_callibot_i2cRead' (hexToInt '21') 0)
+  if (_callibot_v2) {
+    local 'buffer' (_callibot_i2cRead (hexToInt '21') 0)
     if (sensorlr == 'left') {
       if (sstate == (booleanConstant true)) {
         return (((at 1 buffer) & 8) != 0)
@@ -139,7 +139,7 @@ to callibot_clearNeoPixels {
 }
 
 to callibot_distance {
-  local 'buffer' ('_callibot_i2cRead' (hexToInt '21') 0 3)
+  local 'buffer' (_callibot_i2cRead (hexToInt '21') 0 3)
   distance = ((((at 2 buffer) << 8) | (at 3 buffer)) / 10)
   if (distance > 399) {
     comment 'Return maximum value'
@@ -153,7 +153,7 @@ to callibot_distance {
 }
 
 to callibot_lineSensor which brightdark {
-  local 'patrol' (at 1 ('_callibot_i2cRead' (hexToInt '21') 0 1))
+  local 'patrol' (at 1 (_callibot_i2cRead (hexToInt '21') 0 1))
   if (which == 'left') {
     patrol = (patrol & 2)
   } else {
@@ -186,7 +186,7 @@ to callibot_setLED which on {
       callibot_ledstate = (callibot_ledstate & (hexToInt 'fc'))
     }
   }
-  '_callibot_i2cWrite' (hexToInt '21') ('[data:makeList]' 0 callibot_ledstate)
+  _callibot_i2cWrite (hexToInt '21') ('[data:makeList]' 0 callibot_ledstate)
 }
 
 to callibot_setMotor motor dir speed {
@@ -194,11 +194,11 @@ to callibot_setMotor motor dir speed {
   speed = ('[misc:rescale]' speed 0 100 0 255)
   dir = ('[data:convertType]' (dir != 'forward') 'number')
   if (motor == 'left') {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '00') dir speed)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '00') dir speed)
   } (motor == 'right') {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '02') dir speed)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '02') dir speed)
   } else {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '00') dir speed dir speed)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '00') dir speed dir speed)
   }
 }
 
@@ -238,9 +238,9 @@ to callibot_setNeopixel LED colorname intensity {
     LED = ('[data:convertType]' 5 'number')
   }
   if (LED == 5) {
-    '_callibot_i2cWrite' (hexToInt '21') ('[data:makeList]' 1 (intensity | colorname) (intensity | colorname) (intensity | colorname) (intensity | colorname))
+    _callibot_i2cWrite (hexToInt '21') ('[data:makeList]' 1 (intensity | colorname) (intensity | colorname) (intensity | colorname) (intensity | colorname))
   } else {
-    '_callibot_i2cWrite' (hexToInt '21') ('[data:makeList]' LED (intensity | colorname))
+    _callibot_i2cWrite (hexToInt '21') ('[data:makeList]' LED (intensity | colorname))
   }
 }
 
@@ -248,11 +248,11 @@ to callibot_setServo servo degrees {
   degrees = (maximum 0 (minimum degrees 180))
   degrees = ('[misc:rescale]' degrees 180 0 0 180)
   if (servo == 'callibot;S1') {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '14') degrees)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '14') degrees)
   } (servo == 'callibot;S2') {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '15') degrees)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '15') degrees)
   } else {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '14') degrees degrees 0)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '14') degrees degrees 0)
   }
 }
 
@@ -267,11 +267,11 @@ to callibot_setServoAngle servoType servo degrees {
   degrees = ('[misc:rescale]' degrees range 0 0 179)
   degrees = ('[data:convertType]' degrees 'number')
   if (servo == 'callibot;S1') {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '14') degrees)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '14') degrees)
   } (servo == 'callibot;S2') {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '15') degrees)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '15') degrees)
   } else {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '14') degrees degrees)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '14') degrees degrees)
   }
 }
 
@@ -284,28 +284,28 @@ to callibot_setServoRotation servo dir speed {
   }
   speed = ('[data:convertType]' speed 'number')
   if (servo == 'callibot;S1') {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '14') speed)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '14') speed)
   } (servo == 'callibot;S2') {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '15') speed)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '15') speed)
   } else {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '14') speed speed)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '14') speed speed)
   }
 }
 
 to callibot_stopAll {
   callibot_stopMotor 'both'
   callibot_setServo 'both' 90
-  callibot_setLED 'both' off
+  callibot_setLED 'both' false
   callibot_clearNeoPixels
 }
 
 to callibot_stopMotor motor {
   if (motor == 'left') {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '00') 0 0)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '00') 0 0)
   } (motor == 'right') {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '02') 0 0)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '02') 0 0)
   } else {
-    '_callibot_i2cWrite' (hexToInt '20') ('[data:makeList]' (hexToInt '00') 0 0 0 0)
+    _callibot_i2cWrite (hexToInt '20') ('[data:makeList]' (hexToInt '00') 0 0 0 0)
   }
 }
 
