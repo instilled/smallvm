@@ -1,6 +1,6 @@
 module Octopus
 author ELECFREAKS
-version 1 3 
+version 1 4 
 depends 'Temperature Humidity (DHT11, DHT22)' 
 description 'ELECFREAKS Octopus Component Library
 
@@ -94,9 +94,6 @@ to 'Octopus get distance' trig echo {
   _sr04_last = ((10 * ((microsOp) - start)) / 583)
   comment 'Leave some time for reverberations to die away.'
   waitMillis 10
-  if (_sr04_last == 0) {
-    zeroCount += 1
-  }
   return _sr04_last
 }
 

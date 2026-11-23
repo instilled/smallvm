@@ -1,35 +1,35 @@
 module DrawBot Output
 author 'MicroBlocks and José García'
-version 2 4 
-depends _Files _Servo _Strings 
-tags cnc protoneer drawbot plotter 
+version 2 5
+depends _Files _Servo _Strings
+tags cnc protoneer drawbot plotter
 description 'Control CoreXY DrawBots that use the Protoneer CNC shield.'
-variables _plotterDelay _plotterHeading _letters '_letter size' '_letter spacing' 
+variables _plotterDelay _plotterHeading _letters '_letter size' '_letter spacing'
 
-	spec ' ' '_plotter init' '_plotter init'
-	spec ' ' '_plotter step A' '_plotter step A'
-	spec ' ' '_plotter step B' '_plotter step B'
-	spec ' ' '_plot letter' '_plot letter _' 'auto' 'A'
-	spec ' ' '_plot commands' '_plot commands _' 'auto' 'p0,r4,m30,t90'
-	spec ' ' '_create letters' '_create letters'
-	spec ' ' '_create letters 1' '_create letters 1'
-	spec ' ' '_create letters 2' '_create letters 2'
-	spec ' ' '_create letters 3' '_create letters 3'
-	spec ' ' '_read letters from file' '_read letters from file'
-	spec ' ' 'plotter move' 'plotter move X _ Y _' 'auto auto' 1000 2000
-	spec ' ' 'ploturtle move' 'plotter move _ steps' 'auto' '1000'
-	spec ' ' 'ploturtle turnBy' 'plotter turn _ degrees' 'auto' 90
-	spec ' ' 'ploturtle turnFraction' 'plotter turn _ / _ of circle' 'auto auto' 1 4
-	spec ' ' 'ploturtle setHeading' 'plotter point in direction _' 'auto' 0
-	spec ' ' 'plotter pen down' 'plotter pen down'
-	spec ' ' 'plotter pen up' 'plotter pen up'
-	spec ' ' 'plotter stop' 'plotter stop'
-	spec ' ' 'set plotter speed to' 'set plotter speed to _ %' 'auto' 10
-	spec ' ' 'plot text' 'plot text _ size _' 'auto auto' 'HELLO' 20
+  spec ' ' '_plotter init' '_plotter init'
+  spec ' ' '_plotter step A' '_plotter step A'
+  spec ' ' '_plotter step B' '_plotter step B'
+  spec ' ' '_plot letter' '_plot letter _' 'auto' 'A'
+  spec ' ' '_plot commands' '_plot commands _' 'auto' 'p0,r4,m30,t90'
+  spec ' ' '_create letters' '_create letters'
+  spec ' ' '_create letters 1' '_create letters 1'
+  spec ' ' '_create letters 2' '_create letters 2'
+  spec ' ' '_create letters 3' '_create letters 3'
+  spec ' ' '_read letters from file' '_read letters from file'
+  spec ' ' 'plotter move' 'plotter move X _ Y _' 'auto auto' 1000 2000
+  spec ' ' 'ploturtle move' 'plotter move _ steps' 'auto' '1000'
+  spec ' ' 'ploturtle turnBy' 'plotter turn _ degrees' 'auto' 90
+  spec ' ' 'ploturtle turnFraction' 'plotter turn _ / _ of circle' 'auto auto' 1 4
+  spec ' ' 'ploturtle setHeading' 'plotter point in direction _' 'auto' 0
+  spec ' ' 'plotter pen down' 'plotter pen down'
+  spec ' ' 'plotter pen up' 'plotter pen up'
+  spec ' ' 'plotter stop' 'plotter stop'
+  spec ' ' 'set plotter speed to' 'set plotter speed to _ %' 'auto' 10
+  spec ' ' 'plot text' 'plot text _ size _' 'auto auto' 'HELLO' 20
 
 to '_create letters' {
   if ('[file:systemInfo]') {'_read letters from file'}
-  if ((size letters) == 0) {
+  if ((size _letters) == 0) {
     callCustomCommand '_create letters 1'
     callCustomCommand '_create letters 2'
     callCustomCommand '_create letters 3'
@@ -107,7 +107,7 @@ to '_plot commands' commands {
 }
 
 to '_plot letter' letter {
-  if (letters == 0) {'_create letters'}
+  if (_letters == 0) {'_create letters'}
   local 'heading' _plotterHeading
   letter = (uppercase letter)
   if (isUppercase letter) {
@@ -144,7 +144,7 @@ to '_read letters from file' {
     '[file:open]' 'letters.txt'
     local 'line' ('[file:readLine]' 'letters.txt')
     repeatUntil ((size line) == 0) {
-      '[data:addLast]' line letters
+      '[data:addLast]' line _letters
       line = ('[file:readLine]' 'letters.txt')
     }
     '[file:close]' 'letters.txt'
@@ -164,7 +164,7 @@ to 'plot text' text size {
 }
 
 to 'plotter move' x y {
-  '_plotter resolution' = 10000
+  local '_plotter resolution' 10000
   '_plotter init'
   local 'delta A' (x + y)
   local 'delta B' (x - y)

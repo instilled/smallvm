@@ -1,21 +1,22 @@
 module 'KidsIOT Engineering'
 author MicroBlocks
-version 1 0 
 depends '_IR Remote' _Servo _Tone '_Distance (HC-SR04)' TFT 'LED Display' 
-choices eng_servo_port '1 (io33)' '2 (io32)' 
-choices eng_analogSensors 'kiot;potentiometer' 'kiot;steam' 
-choices eng_rotation 'kiot;clockwise' 'kiot;counter-clockwise' 
-choices eng_joystick X Y 'kiot;button pressed?' 
-choices eng_allPorts '1' '2' '3' '4' '6' '7' '8' '9' 
-choices eng_digitalSensors 'kiot;button pressed?' 'kiot;receive IR code' 'kiot;touching?' 
-choices eng_twoPins '1' '3' '4' '6' '7' '8' '9' 
-choices eng_analogPins '3' '4' '6' '7' '8' 
-choices eng_motor '1' '3' '9' 
-choices eng_threePins '1' '9' 
+version 1 1
+choices eng_servo_port '1 (io33)' '2 (io32)'
+choices eng_analogSensors 'kiot;potentiometer' 'kiot;steam'
+choices eng_rotation 'kiot;clockwise' 'kiot;counter-clockwise'
+choices eng_joystick X Y 'kiot;button pressed?'
+choices eng_allPorts '1' '2' '3' '4' '6' '7' '8' '9'
+choices eng_digitalSensors 'kiot;button pressed?' 'kiot;receive IR code' 'kiot;touching?'
+choices eng_twoPins '1' '3' '4' '6' '7' '8' '9'
+choices eng_analogPins '3' '4' '6' '7' '8'
+choices eng_motor '1' '3' '9'
+choices eng_threePins '1' '9'
 description 'Specific library for "KidsIOT Smart Engineering" kit.
 Components:
 ultrasound, IR receiver, potentiometer, button, buzzer, I2C joystick, steam sensor, capacitive button, servo 270º and servo 360º (continuous rotation)
 '
+variables _eng_buzzer_init
 
   spec ' ' 'eng play note' '#SVG#square11#0070ff play note _ octave _ for _ port _' 'menu.tone_NoteName num num menu.eng_allPorts' 'nt;c' 0 500 1
   space
@@ -110,7 +111,7 @@ to 'eng servoToDegrees' which degrees reversed {
   if ('[io:hasServo]') {
     '[io:setServo]' which pulseWidth
   } else {
-    atPut ('_servoIndex' which) _servoPulseWidth pulseWidth
+    atPut (_servoIndex which) _servoPulseWidth pulseWidth
   }
 }
 

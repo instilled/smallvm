@@ -1,14 +1,14 @@
 module 'Calliope MotionKit'
 author 'Ralf Krause, Michael Klein (kleinswelt)'
-version 1 11 
-choices mk2_line 'mk2;bright' 'mk2;dark' 
-choices mk2_color red green blue yellow magenta cyan white black 
-choices mk2_position left right 
-choices mk2_motor left right both 
-choices mk2_IR '1' '2' '3' '4' '5' '6' '7' '8' '9' '0' '*' '#' 'mk2;ok' 'mk2;up' 'mk2;down' left right 
-choices mk2_direction forward backward 
-choices mk2_servoType '180°' '270°' '360°' 
-choices mk2_servo 'mk2;S1' 'mk2;S2' both 
+version 1 12
+choices mk2_line 'mk2;bright' 'mk2;dark'
+choices mk2_color red green blue yellow magenta cyan white black
+choices mk2_position left right
+choices mk2_motor left right both
+choices mk2_IR '1' '2' '3' '4' '5' '6' '7' '8' '9' '0' '*' '#' 'mk2;ok' 'mk2;up' 'mk2;down' left right
+choices mk2_direction forward backward
+choices mk2_servoType '180°' '270°' '360°'
+choices mk2_servo 'mk2;S1' 'mk2;S2' both
 description 'Calliope MotionKit2
 The Calliope MotionKit2 from TinySuperLab is a fully i2c controlled driving kit. The MotionKit will be connected to the Calliope via i2c on the Grove port A0.
 - 2 motors
@@ -21,14 +21,14 @@ The Calliope MotionKit2 from TinySuperLab is a fully i2c controlled driving kit.
 You will find more infos on https://calliope.cc/en/calliope-mini/accessories/motionkit
 
 '
-variables _mk2_i2cAddr _mk2_lastIRcode 
+variables _mk2_i2cAddr _mk2_lastIRcode
 
   spec ' ' 'mk2_setMotor' 'MotionKit set motor _ _ speed _ (0~100)' 'menu.mk2_motor menu.mk2_direction num' 'both' 'forward' 100
   spec ' ' 'mk2_stopMotor' 'MotionKit stop motor _' 'menu.mk2_motor' 'both'
   spec ' ' 'mk2_stopAll' 'MotionKit stop all'
   space
   spec ' ' 'mk2_setLED' 'MotionKit set led _ _' 'menu.mk2_motor bool' 'both' true
-  spec ' ' 'mk2_setNeoPixels' 'MotionKit set NeoPixels _ : brightness _' 'color num' 255 50
+  spec ' ' 'mk2_setNeoPixels' 'MotionKit set NeoPixels _ : brightness _' 'color num' nil 50
   spec ' ' 'mk2_setNeoPixels2' 'MotionKit set NeoPixels _ : brightness _' 'menu.mk2_color num' 'blue' 50
   spec ' ' 'mk2_clearNeoPixels' 'MotionKit clear NeoPixels'
   space
@@ -47,10 +47,10 @@ variables _mk2_i2cAddr _mk2_lastIRcode
   spec 'r' '_mk2_i2cRead' '_mk2_i2cRead reg _' 'num'
   spec ' ' '_mk2_i2cWrite' '_mk2_i2cWrite list _' 'num'
 
-to '_mk2_i2cRead' regAddr {
+to _mk2_i2cRead regAddr {
   comment 'Read four registers starting at the given address and return a list of their values.'
   local 'result' (newList 4)
-  if ('_mk2_initialized') {
+  if (_mk2_initialized) {
     i2cSet _mk2_i2cAddr regAddr 0
     '[sensors:i2cRead]' _mk2_i2cAddr result
   }
@@ -58,15 +58,15 @@ to '_mk2_i2cRead' regAddr {
   return result
 }
 
-to '_mk2_i2cWrite' writeBuffer {
+to _mk2_i2cWrite writeBuffer {
   comment 'Write data. The first byte of writeBuffer is the destination register followed by the bytes to be written.'
-  if ('_mk2_initialized') {
+  if (_mk2_initialized) {
     '[sensors:i2cWrite]' _mk2_i2cAddr writeBuffer
   }
   '[sensors:i2cSetClockSpeed]' 400000
 }
 
-to '_mk2_initialized' {
+to _mk2_initialized {
   '[sensors:i2cSetClockSpeed]' 100000
   _mk2_i2cAddr = (hexToInt '10')
   return ('[sensors:i2cExists]' _mk2_i2cAddr)
@@ -94,7 +94,7 @@ to mk2_IRkey key {
 }
 
 to mk2_IRreceived {
-  local 'buffer' ('_mk2_i2cRead' (hexToInt '2B'))
+  local 'buffer' (_mk2_i2cRead (hexToInt '2B'))
   _mk2_lastIRcode = (at 4 buffer)
   return (_mk2_lastIRcode != 0)
 }
@@ -104,7 +104,7 @@ to mk2_clearNeoPixels {
 }
 
 to mk2_distance {
-  local 'buffer' ('_mk2_i2cRead' (hexToInt '28'))
+  local 'buffer' (_mk2_i2cRead (hexToInt '28'))
   distance = (((at 1 buffer) << 8) | (at 2 buffer))
   if (distance > 399) {
     comment 'Return maximum value'
@@ -118,7 +118,7 @@ to mk2_distance {
 }
 
 to mk2_lineSensor which brightdark {
-  local 'patrol' (at 1 ('_mk2_i2cRead' (hexToInt '1D')))
+  local 'patrol' (at 1 (_mk2_i2cRead (hexToInt '1D')))
   if (which == 'left') {
     local 'sensorvalue' ((patrol & 1) != 0)
   } else {
@@ -133,11 +133,11 @@ to mk2_lineSensor which brightdark {
 to mk2_setLED which on {
   on = ('[data:convertType]' on 'number')
   if (which == 'left') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt 'B') on)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt 'B') on)
   } (which == 'right') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt 'B') on)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt 'B') on)
   } else {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt 'B') on on)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt 'B') on on)
   }
 }
 
@@ -146,11 +146,11 @@ to mk2_setMotor motor dir speed {
   speed = ('[misc:rescale]' speed 0 100 0 255)
   dir = ('[data:convertType]' (dir != 'forward') 'number')
   if (motor == 'left') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '0') dir speed)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '0') dir speed)
   } (motor == 'right') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '2') dir speed)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '2') dir speed)
   } else {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '0') dir speed dir speed)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '0') dir speed dir speed)
   }
 }
 
@@ -166,7 +166,7 @@ to mk2_setNeoPixels pixelcolor optionalBrightness {
   local 'r' ((c >> 16) & 255)
   local 'g' ((c >> 8) & 255)
   local 'b' (c & 255)
-  '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '18') r g b)
+  _mk2_i2cWrite ('[data:makeList]' (hexToInt '18') r g b)
 }
 
 to mk2_setNeoPixels2 pixelcolor optionalBrightness {
@@ -197,11 +197,11 @@ to mk2_setServo servo degrees {
   degrees = (maximum -90 (minimum degrees 90))
   degrees = ('[misc:rescale]' degrees 90 -90 0 180)
   if (servo == 'mk2;S1') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '14') degrees)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '14') degrees)
   } (servo == 'mk2;S2') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '15') degrees)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '15') degrees)
   } else {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '14') degrees degrees)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '14') degrees degrees)
   }
 }
 
@@ -215,11 +215,11 @@ to mk2_setServoAngle servoType servo degrees {
   degrees = (maximum (-1 * range) (minimum degrees range))
   degrees = ('[misc:rescale]' degrees range (-1 * range) 0 180)
   if (servo == 'mk2;S1') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '14') degrees)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '14') degrees)
   } (servo == 'mk2;S2') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '15') degrees)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '15') degrees)
   } else {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '14') degrees degrees)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '14') degrees degrees)
   }
 }
 
@@ -231,28 +231,28 @@ to mk2_setServoRotation servo dir speed {
     speed = ('[misc:rescale]' speed 0 100 90 180)
   }
   if (servo == 'mk2;S1') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '14') speed)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '14') speed)
   } (servo == 'mk2;S2') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '15') speed)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '15') speed)
   } else {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '14') speed speed)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '14') speed speed)
   }
 }
 
 to mk2_stopAll {
   mk2_stopMotor 'both'
   mk2_setServo 'both' 0
-  mk2_setLED 'both' off
+  mk2_setLED 'both' false
   mk2_clearNeoPixels
 }
 
 to mk2_stopMotor motor {
   if (motor == 'left') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '0') 0 0)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '0') 0 0)
   } (motor == 'right') {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '2') 0 0)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '2') 0 0)
   } else {
-    '_mk2_i2cWrite' ('[data:makeList]' (hexToInt '0') 0 0 0 0)
+    _mk2_i2cWrite ('[data:makeList]' (hexToInt '0') 0 0 0 0)
   }
 }
 
