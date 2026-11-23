@@ -1,12 +1,13 @@
 module MIDI Output
 author MicroBlocks
-version 1 30 
-choices druminst 'Acoustic Bass Drum' 'Bass Drum 1' 'Side Stick' 'Acoustic Snare' 'Hand Clap' 'Electric Snare' 'Low Floor Tom' 'Closed Hi-Hat' 'High Floor Tom' 'Pedal Hi-Hat' 'Low Tom' 'Open Hi-Hat' 'Low-Mid Tom' 'Hi-Mid Tom' 'Crash Cymbal 1' 'High Tom' 'Ride Cymbal 1' 'Chinese Cymbal' 'Ride Bell' Tambourine 'Splash Cymbal' Cowbell 'Crash Cymbal 2' Vibraslap 'Ride Cymbal 2' 'Hi Bongo' 'Low Bongo' 'Mute Hi Conga' 'Open Hi Conga' 'Low Conga' 'High Timbale' 'Low Timbale' 'High Agogo' 'Low Agogo' Cabasa Maracas 'Short Whistle' 'Long Whistle' 'Short Guiro' 'Long Guiro' Claves 'Hi Wood Block' 'Low Wood Block' 'Mute Cuica' 'Open Cuica' 'Mute Triangle' 'Open Triangle' 
-choices _midiPin USB 
-choices instrument piano 'chromatic percussion' organ guitar bass strings ensemble brass reed pipe 'synth lead' 'synth pad' 'synth SFX' ethnic percussive 'gm;SFX' 
-choices sfx 'guitar fret noise' 'guitar cut noise' 'string slap' 'flute key click' seashore rain thunder wind stream bubble bird dog horse 'telephone 1' 'telephone 2' 'door creaking' door scratch windchime helicopter 'car engine' 'car stop' 'car pass' 'car crash' siren train 'jet plane' starship 'burst noise' applause laughing screaming punch 'heart beat' footstep 'gun shot' 'machine gun' 'laser gun' explosion 
-choices drumkits 'Standard 1' 'Standard 2' 'Standard L/R' Room 'Hip Hop' Jungle Techno 'Room L/R' House Power Electronic 'TR-808' Dance 'CR-78' 'TR-606' 'TR-707' 'TR-909' Jazz 'Jazz L/R' Brush 'Brush 2' 'Brush 2 L/R' Orchestra Ethnic 'Kick & Snare' 'Kick & Snare 2' Asia 'Cymbal&claps' 'Gamelan 1' 'Gamelan 2' SFX 'Rhythm FX' 'Rhythm FX 2' 'Rhythm FX 3' 'SFX 2' Voice 'Cym&Claps 2' 
-choices controls 'bank select 1' 'bank select 2' modulation 'portamento time' volume pan expression hold portamento sostenuto soft resonance 'release time' 'attack time' cutoff 'decay time' 'vibrato rate' 'vibrato depth' 'vibrato delay' 'portamento control' 'effect 1' 'effect 2' 
+version 1 31
+depends Rhythm
+choices druminst 'Acoustic Bass Drum' 'Bass Drum 1' 'Side Stick' 'Acoustic Snare' 'Hand Clap' 'Electric Snare' 'Low Floor Tom' 'Closed Hi-Hat' 'High Floor Tom' 'Pedal Hi-Hat' 'Low Tom' 'Open Hi-Hat' 'Low-Mid Tom' 'Hi-Mid Tom' 'Crash Cymbal 1' 'High Tom' 'Ride Cymbal 1' 'Chinese Cymbal' 'Ride Bell' Tambourine 'Splash Cymbal' Cowbell 'Crash Cymbal 2' Vibraslap 'Ride Cymbal 2' 'Hi Bongo' 'Low Bongo' 'Mute Hi Conga' 'Open Hi Conga' 'Low Conga' 'High Timbale' 'Low Timbale' 'High Agogo' 'Low Agogo' Cabasa Maracas 'Short Whistle' 'Long Whistle' 'Short Guiro' 'Long Guiro' Claves 'Hi Wood Block' 'Low Wood Block' 'Mute Cuica' 'Open Cuica' 'Mute Triangle' 'Open Triangle'
+choices _midiPin USB
+choices instrument piano 'chromatic percussion' organ guitar bass strings ensemble brass reed pipe 'synth lead' 'synth pad' 'synth SFX' ethnic percussive 'gm;SFX'
+choices sfx 'guitar fret noise' 'guitar cut noise' 'string slap' 'flute key click' seashore rain thunder wind stream bubble bird dog horse 'telephone 1' 'telephone 2' 'door creaking' door scratch windchime helicopter 'car engine' 'car stop' 'car pass' 'car crash' siren train 'jet plane' starship 'burst noise' applause laughing screaming punch 'heart beat' footstep 'gun shot' 'machine gun' 'laser gun' explosion
+choices drumkits 'Standard 1' 'Standard 2' 'Standard L/R' Room 'Hip Hop' Jungle Techno 'Room L/R' House Power Electronic 'TR-808' Dance 'CR-78' 'TR-606' 'TR-707' 'TR-909' Jazz 'Jazz L/R' Brush 'Brush 2' 'Brush 2 L/R' Orchestra Ethnic 'Kick & Snare' 'Kick & Snare 2' Asia 'Cymbal&claps' 'Gamelan 1' 'Gamelan 2' SFX 'Rhythm FX' 'Rhythm FX 2' 'Rhythm FX 3' 'SFX 2' Voice 'Cym&Claps 2'
+choices controls 'bank select 1' 'bank select 2' modulation 'portamento time' volume pan expression hold portamento sostenuto soft resonance 'release time' 'attack time' cutoff 'decay time' 'vibrato rate' 'vibrato depth' 'vibrato delay' 'portamento control' 'effect 1' 'effect 2'
 description 'Control MIDI devices. By default, it interfaces the hardware serial port, but it also supports software serial and USB MIDI.
 
 
@@ -65,7 +66,7 @@ variables _MIDI_initialized _MIDI_pin _MIDI_drums _MIDI_clock_on _MIDI_message_b
   spec ' ' '_MIDI_start_reading' '_MIDI_start_reading'
 
 to 'MIDI last note received' {
-  if ((v '_MIDI_message_buffer') == 0) {
+  if (_MIDI_message_buffer == 0) {
     sendBroadcast '_MIDI_start_reading'
     sendBroadcast '_MIDI_start_processing'
   }
@@ -76,7 +77,7 @@ to 'MIDI_change MIDI control' control channel value {
   local 'controlChangeCmd' 11
   local 'controller' (at (ifExpression (isType control 'number') control ('[data:find]' control ('[data:makeList]' 'bank select 1' 'bank select 2' 'modulation' 'portamento time' 'volume' 'pan' 'expression' 'hold' 'portamento' 'sostenuto' 'soft' 'resonance' 'release time' 'attack time' 'cutoff' 'decay time' 'vibrato rate' 'vibrato depth' 'vibrato delay' 'portamento control' 'effect 1' 'effect 2'))) ('[data:makeList]' 0 32 1 5 7 10 11 64 65 66 67 71 72 73 74 75 76 77 78 84 91 93))
   comment 'Make sure Roland synths get these as NRPN messages'
-  '_MIDI_Roland_control' controller value channel
+  _MIDI_Roland_control controller value channel
   '_MIDI command' controlChangeCmd channel controller value
 }
 
@@ -93,7 +94,7 @@ to MIDI_instrument instrument number {
 to 'MIDI_note to MIDI' note octave {
   local 'noteNames' ('[data:makeList]' 'c' 'c#' 'd' 'd#' 'e' 'f' 'f#' 'g' 'g#' 'a' 'a#' 'b' 'c_' 'db' 'd_' 'eb' 'e_' 'e#' 'f_' 'gb' 'g_' 'ab' 'a_' 'bb' 'b_' 'b#')
   local 'midiKeys' ('[data:makeList]' 60 61 62 63 64 65 66 67 68 69 70 71 59 61 61 63 63 65 64 66 66 68 68 70 70 72)
-  return ((at ('[data:find]' ('_trimmedLowercase' note) noteNames) midiKeys) + (octave * 12))
+  return ((at ('[data:find]' (_trimmedLowercase note) noteNames) midiKeys) + (octave * 12))
 }
 
 to 'MIDI_pitch bend channel' channel percent {
@@ -162,14 +163,14 @@ to 'MIDI_send MIDI stop playing' {
   '_MIDI send bytes' (hexToInt 'FC')
 }
 
-to 'MIDI_send note' 'midi note' on/off channel volume {
+to 'MIDI_send note' 'midi note' 'on/off' channel volume {
   if (isType (v 'midi note') 'list') {
     for note (v 'midi note') {
-      'MIDI_send note' note on/off channel volume
+      'MIDI_send note' note (v 'on/off') channel volume
     }
   } else {
     local 'noteOnMsg' 9
-    if on/off {
+    if (v 'on/off') {
       '_MIDI command' noteOnMsg channel (v 'midi note') volume
     } else {
       '_MIDI command' noteOnMsg channel (v 'midi note') 0
@@ -291,40 +292,40 @@ to '_MIDI send bytes' byteList {
   }
 }
 
-to '_MIDI_NRPN' msb lsb channel value {
+to _MIDI_NRPN msb lsb channel value {
   '_MIDI command' 11 channel 99 msb
   '_MIDI command' 11 channel 98 lsb
   '_MIDI command' 11 channel 6 value
 }
 
-to '_MIDI_Roland_control' control value channel {
+to _MIDI_Roland_control control value channel {
   if (control == 71) {
-    '_MIDI_NRPN' 1 33 channel value
+    _MIDI_NRPN 1 33 channel value
   } (control == 72) {
-    '_MIDI_NRPN' 1 102 channel value
+    _MIDI_NRPN 1 102 channel value
   } (control == 73) {
-    '_MIDI_NRPN' 1 99 channel value
+    _MIDI_NRPN 1 99 channel value
   } (control == 74) {
-    '_MIDI_NRPN' 1 32 channel value
+    _MIDI_NRPN 1 32 channel value
   } (control == 75) {
-    '_MIDI_NRPN' 1 100 channel value
+    _MIDI_NRPN 1 100 channel value
   }
 }
 
-to '_MIDI_start_processing' {
+to _MIDI_start_processing {
   local 'note' 0
   local 'volume' 0
   forever {
-    waitUntil ((size (v '_MIDI_message_buffer')) >= 1)
-    repeatUntil ((at 1 (v '_MIDI_message_buffer')) == 144) {
-      '[data:delete]' 1 (v '_MIDI_message_buffer')
+    waitUntil ((size _MIDI_message_buffer) >= 1)
+    repeatUntil ((at 1 _MIDI_message_buffer) == 144) {
+      '[data:delete]' 1 _MIDI_message_buffer
     }
-    '[data:delete]' 1 (v '_MIDI_message_buffer')
-    waitUntil ((size (v '_MIDI_message_buffer')) >= 2)
-    note = (at 1 (v '_MIDI_message_buffer'))
-    '[data:delete]' 1 (v '_MIDI_message_buffer')
-    volume = (at 1 (v '_MIDI_message_buffer'))
-    '[data:delete]' 1 (v '_MIDI_message_buffer')
+    '[data:delete]' 1 _MIDI_message_buffer
+    waitUntil ((size _MIDI_message_buffer) >= 2)
+    note = (at 1 _MIDI_message_buffer)
+    '[data:delete]' 1 _MIDI_message_buffer
+    volume = (at 1 _MIDI_message_buffer)
+    '[data:delete]' 1 _MIDI_message_buffer
     if (volume > 0) {
       _MIDI_input_note = note
     } else {
@@ -333,12 +334,12 @@ to '_MIDI_start_processing' {
   }
 }
 
-to '_MIDI_start_reading' {
-  '_MIDI_message_buffer' = ('[data:makeList]')
+to _MIDI_start_reading {
+  _MIDI_message_buffer = ('[data:makeList]')
   '[serial:open]' 31250
   forever {
     for byte ('[serial:read]') {
-      '[data:addLast]' byte (v '_MIDI_message_buffer')
+      '[data:addLast]' byte _MIDI_message_buffer
     }
   }
 }
@@ -347,7 +348,7 @@ to '_arp play MIDI note' note ms c vol {
   'MIDI_play MIDI note' note ms c vol
 }
 
-to '_trimmedLowercase' s {
+to _trimmedLowercase s {
   comment 'Return a copy of the given string without whitespace
 or periods and all lowercase.'
   local 'result' (newList (size s))
