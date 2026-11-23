@@ -1,6 +1,6 @@
 module 'WebThings' Comm
 author MicroBlocks
-version 3 4 
+version 3 5 
 depends 'HTTP server' WiFi 
 tags iot webthing wot 
 description 'Create WebThings as specified by the WebThings schema and protocol. If your board is WiFi enabled, you can serve its thing description directly via HTTP. Otherwise, you can enable the MicroBlocks add-on in the WebThings Gateway.
@@ -33,7 +33,7 @@ variables _WoT_title _WoT_events _WoT_capability _WoT_event_defs _WoT_property_d
 	spec 'r' '_trimmed' '_trimmed _' 'auto' '  hello    '
 	spec ' ' '_WoT_start_server' '_WoT_start_server'
 	spec 'r' '_type of' '_type of _' 'auto' '10'
-	spec ' ' '_add or replace property' '_add or replace property _ attributes _' 'menu.nil str' '' ''
+	spec ' ' '_add or replace property' '_add or replace property _ attributes _' 'str str' '' ''
 	spec ' ' '_clear thing description' '_clear thing description'
 	spec 'r' '_varNames' '_varNames'
 

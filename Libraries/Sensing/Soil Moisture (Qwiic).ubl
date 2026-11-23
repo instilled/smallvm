@@ -1,6 +1,6 @@
 module 'Soil Moisture (Qwiic)' Input
-MicroBlocks
-version 1 0
+author MicroBlocks
+version 1 1
 description '
 Sparkfun Qwiic Soil Moisture Sensor
 Returns a number between zero and about 800 representing soil moisture.
@@ -23,3 +23,4 @@ to qwiic_readSoilMoisture {
   waitMillis 45
   return (1023 - (minimum (((at 2 data) << 8) | (at 1 data)) 1023))
 }
+

@@ -1,10 +1,10 @@
 module 'MakerPort Network' Comm
 author MicroBlocks
-version 1 88 
-tags network wifi mqtt esp8266 makerport esp 
-choices net_connectionMenu 'ESP device' WiFi Internet 'project and group' 
-choices net_timezoneMenu UTC 'America/Los_Angeles' 'America/New_York' 'Europe/Berlin' 'Asia/Tokyo' 
-choices net_typeMenu number string 
+version 1 89
+tags network wifi mqtt esp8266 makerport esp
+choices net_connectionMenu 'ESP device' WiFi Internet 'project and group'
+choices net_timezoneMenu UTC 'America/Los_Angeles' 'America/New_York' 'Europe/Berlin' 'Asia/Tokyo'
+choices net_typeMenu number string
 description 'Network communication library for MakerPort with pre-flashed
 ESP-01S WiFi module. Sends and receives data via makerbit.com MQTT server.
 Compatible with console.makerbit.com and MakerBit devices.
@@ -169,7 +169,7 @@ CHANGES v1.2:
   - Fixed net_connectProject: guards against duplicate subscriptions when called
     more than once.
 '
-variables _net_rxPin _net_txPin _net_project _net_group _net_connection _net_error _net_device _net_tcActive _net_rxBuf _net_clock_time _net_clock_date _net_clock_weekday _net_clock_tz _net_subscriptions _net_sub_values _net_sub_updated _net_lastLine _net_wifi_names _net_wifi_rssi _net_wifi_open _net_wifi_scanDone 
+variables _net_rxPin _net_txPin _net_project _net_group _net_connection _net_error _net_device _net_tcActive _net_rxBuf _net_clock_time _net_clock_date _net_clock_weekday _net_clock_tz _net_subscriptions _net_sub_values _net_sub_updated _net_lastLine _net_wifi_names _net_wifi_rssi _net_wifi_open _net_wifi_scanDone
 
   spec ' ' 'net_connectGrove' 'network connect ESP to Serial port'
   spec ' ' 'net_connectESP' 'network connect ESP with RX _ TX _' 'num num' 19 18
@@ -216,7 +216,7 @@ variables _net_rxPin _net_txPin _net_project _net_group _net_connection _net_err
   spec 'r' '_net_normalize' '_net normalize _' 'str' ''
   spec 'r' '_net_tzString' '_net timezone string _ hours _ minutes' 'num num' 0 0
 
-to '_net_normalize' s {
+to _net_normalize s {
   comment 'Convert a string for use as an MQTT topic segment.
 Matches the MakerBit normalize() behavior exactly:
   - Spaces, slashes, and quotes are REMOVED (not replaced)
@@ -233,7 +233,7 @@ This ensures MakerPort and MakerBit devices publish to the same MQTT topics.'
   return ('[data:unicodeString]' result)
 }
 
-to '_net_processClock' value {
+to _net_processClock value {
   comment 'Parse "$ESP/date-time" value: "YYYY-MM-DD HH:MM:SS weekday"'
   local 'parts' ('[data:split]' value ' ')
   if ((size parts) >= 3) {
@@ -243,7 +243,7 @@ to '_net_processClock' value {
   }
 }
 
-to '_net_processLine' line {
+to _net_processLine line {
   comment 'Parse a complete line received from the ESP.
 TC detection: if last token is exactly 3 digits, ack it and strip it.
 Then dispatch on topic; heavy sub-tasks delegated to helpers.'
@@ -253,7 +253,7 @@ Then dispatch on topic; heavy sub-tasks delegated to helpers.'
   if (and ((size last) == 3) ((0 + last) >= 0)) {
     if (last == ('[data:join]' '' (0 + last))) {
       _net_tcActive = (booleanConstant true)
-      '_net_serialWrite' ('[data:join]' 'ack ' last)
+      _net_serialWrite ('[data:join]' 'ack ' last)
       line = ('[data:copyFromTo]' line 1 ((size line) - 4))
     }
   }
@@ -287,14 +287,14 @@ Then dispatch on topic; heavy sub-tasks delegated to helpers.'
     return
   }
   if (topic == '$ESP/date-time') {
-    '_net_processClock' value return
+    _net_processClock value
   }
   if (topic == '$ESP/wifi/scan-start') {
     _net_wifi_scanDone = (booleanConstant false)
     return
   }
   if (topic == '$ESP/wifi/found') {
-    '_net_processWifiFound' value
+    _net_processWifiFound value
     return
   }
   if (topic == '$ESP/wifi/scan-done') {
@@ -302,11 +302,11 @@ Then dispatch on topic; heavy sub-tasks delegated to helpers.'
     return
   }
   if (or (('[data:find]' 'n_' topic) == 1) (('[data:find]' 's_' topic) == 1)) {
-    '_net_updateSub' topic value
+    _net_updateSub topic value
   }
 }
 
-to '_net_processWifiFound' value {
+to _net_processWifiFound value {
   comment 'Parse "<index> <rssi> <isOpen> \"<ssid>\"" (the value portion of
 $ESP/wifi/found) and store the result at position index+1 (1-based) in the
 scan-result lists. SSID is quote-delimited because network names may contain
@@ -337,7 +337,7 @@ quote found always ends it.'
   atPut pos _net_wifi_open isOpen
 }
 
-to '_net_readSerial' {
+to _net_readSerial {
   comment 'Read all available serial bytes and process any complete lines.
 [serial:read] returns a byte array of currently available bytes (empty if none).
 Accumulates bytes into _net_rxBuf until newline, then processes each line.'
@@ -350,7 +350,7 @@ Accumulates bytes into _net_rxBuf until newline, then processes each line.'
     if (ch == 10) {
       comment 'Newline -- process the completed line'
       if ((size _net_rxBuf) > 0) {
-        '_net_processLine' _net_rxBuf
+        _net_processLine _net_rxBuf
         _net_rxBuf = ''
       }
     } (ch == 13) {
@@ -365,7 +365,7 @@ Accumulates bytes into _net_rxBuf until newline, then processes each line.'
   }
 }
 
-to '_net_serialWrite' msg {
+to _net_serialWrite msg {
   comment 'Write a command line to the ESP over serial with LF terminator.
 The ESP CmdBuffer parser reads until LF (byte 10) only. Sending CR (byte 13)
 before LF causes it to be included in the last parsed token, corrupting
@@ -375,15 +375,15 @@ parameters such as the WiFi password. The MakeCode reference implementation
   '[serial:write]' ('[data:makeList]' 10)
 }
 
-to '_net_setMqttApp' {
+to _net_setMqttApp {
   comment 'Send the mqtt-app command to set project scope on the ESP.
 Format: "mqtt-app project/group" as a single token.
 The ESP firmware parser reads only one parameter after the command name,
 so project and group must be joined with "/" not sent as two separate tokens.'
-  '_net_serialWrite' ('[data:join]' 'mqtt-app ' _net_project '/' _net_group)
+  _net_serialWrite ('[data:join]' 'mqtt-app ' _net_project '/' _net_group)
 }
 
-to '_net_tzString' hours minutes {
+to _net_tzString hours minutes {
   comment 'Build a POSIX UTC offset timezone string accepted by the ESP ESPDateTime library.
 Format: "<+HH:MM>-H:MM" or "<-HH:MM>+H:MM" for offsets with minutes.
 Format: "UTC-H" or "UTC+H" for whole-hour offsets (simpler POSIX form).
@@ -426,7 +426,7 @@ Examples: UTC+5:30 offset -> "<+05:30>-5:30"
   return ('[data:join]' '<' displaySign hh ':' mm '>' posixSign absHours ':' absMins)
 }
 
-to '_net_updateSub' topic value {
+to _net_updateSub topic value {
   comment 'Update subscription value for topic, or add it and auto-subscribe.'
   local 'found' (booleanConstant false)
   for i (size _net_subscriptions) {
@@ -438,7 +438,7 @@ to '_net_updateSub' topic value {
   if (not found) {
     '[data:addLast]' topic _net_subscriptions
     '[data:addLast]' value _net_sub_values
-    '_net_serialWrite' ('[data:join]' 'sub ' topic)
+    _net_serialWrite ('[data:join]' 'sub ' topic)
   }
   _net_sub_updated = (booleanConstant true)
 }
@@ -467,10 +467,10 @@ Call once at startup before connectWifi or connectProject.'
   comment 'Open serial at 9600 baud (MakerPort VM uses P18/P19 by default)'
   '[serial:open]' 9600
   comment 'Flush any stale data with separator line'
-  '_net_serialWrite' '----- -----'
+  _net_serialWrite '----- -----'
   comment 'Request device version and current connection status'
-  '_net_serialWrite' 'device'
-  '_net_serialWrite' 'connection-status'
+  _net_serialWrite 'device'
+  _net_serialWrite 'connection-status'
 }
 
 to net_connectGrove {
@@ -487,9 +487,9 @@ Guards against duplicate subscriptions if called more than once.'
   if (_net_rxPin == 0) {
     net_connectGrove
   }
-  _net_project = ('_net_normalize' project)
-  _net_group = ('_net_normalize' group)
-  '_net_setMqttApp'
+  _net_project = (_net_normalize project)
+  _net_group = (_net_normalize group)
+  _net_setMqttApp
   comment 'Pre-subscribe to default channels only if not already subscribed'
   local 'hasN' (booleanConstant false)
   local 'hasS' (booleanConstant false)
@@ -498,12 +498,12 @@ Guards against duplicate subscriptions if called more than once.'
     if ((at i _net_subscriptions) == 's_') {hasS = (booleanConstant true)}
   }
   if (not hasN) {
-    '_net_serialWrite' 'sub n_'
+    _net_serialWrite 'sub n_'
     '[data:addLast]' 'n_' _net_subscriptions
     '[data:addLast]' '' _net_sub_values
   }
   if (not hasS) {
-    '_net_serialWrite' 'sub s_'
+    _net_serialWrite 'sub s_'
     '[data:addLast]' 's_' _net_subscriptions
     '[data:addLast]' '' _net_sub_values
   }
@@ -515,13 +515,13 @@ The ESP handles reconnection automatically once credentials are set.'
   if (_net_rxPin == 0) {
     net_connectGrove
   }
-  '_net_serialWrite' ('[data:join]' 'wifi "' ssid '" "' password '"')
+  _net_serialWrite ('[data:join]' 'wifi "' ssid '" "' password '"')
 }
 
 to net_connection {
   comment 'Returns current connection level as a string:
 "No connection", "ESP device", "WiFi", "Internet", "project and group"'
-  '_net_readSerial'
+  _net_readSerial
   if (_net_connection == 0) {
     return 'No connection'
   }
@@ -544,7 +544,7 @@ to net_dataReceived {
   comment 'Returns true if new data has arrived since last call.
 Reads serial, processes incoming lines, returns true if any subscription updated.
 Clears the flag automatically.'
-  '_net_readSerial'
+  _net_readSerial
   if _net_sub_updated {
     _net_sub_updated = (booleanConstant false)
     return (booleanConstant true)
@@ -554,7 +554,7 @@ Clears the flag automatically.'
 
 to net_date {
   comment 'Returns the current date as a string (YYYY-MM-DD). Requires Internet connection.'
-  '_net_readSerial'
+  _net_readSerial
   return _net_clock_date
 }
 
@@ -572,7 +572,7 @@ to net_isConnected level {
   comment 'Returns true if the specified connection level has been reached.
 Polls serial for incoming status updates before checking.
 Levels: "ESP device"=1, "WiFi"=2, "Internet"=3, "project and group"=4'
-  '_net_readSerial'
+  _net_readSerial
   local 'required' 0
   if (level == 'ESP device') {
     required = 1
@@ -592,19 +592,19 @@ Levels: "ESP device"=1, "WiFi"=2, "Internet"=3, "project and group"=4'
 to net_lastLine {
   comment 'Returns the last raw line received from the ESP, before parsing.
 Useful for diagnosing what the ESP is actually sending.'
-  '_net_readSerial'
+  _net_readSerial
   return _net_lastLine
 }
 
 to net_receivedInChannel type channel {
   comment 'Returns the last received value for a specific named channel.
 type = "number" or "string"; channel = the channel name used when sending.'
-  '_net_readSerial'
+  _net_readSerial
   local 'prefix' 's_'
   if (type == 'number') {
     prefix = 'n_'
   }
-  local 'topic' ('_net_normalize' ('[data:join]' prefix channel))
+  local 'topic' (_net_normalize ('[data:join]' prefix channel))
   local 'idx' 0
   for i (size _net_subscriptions) {
     if ((at i _net_subscriptions) == topic) {idx = i}
@@ -620,7 +620,7 @@ type = "number" or "string"; channel = the channel name used when sending.'
 
 to net_receivedNumber {
   comment 'Returns the last received number from the default number channel (n_).'
-  '_net_readSerial'
+  _net_readSerial
   local 'idx' 0
   for i (size _net_subscriptions) {
     if ((at i _net_subscriptions) == 'n_') {idx = i}
@@ -633,7 +633,7 @@ to net_receivedNumber {
 
 to net_receivedString {
   comment 'Returns the last received string from the default string channel (s_).'
-  '_net_readSerial'
+  _net_readSerial
   local 'idx' 0
   for i (size _net_subscriptions) {
     if ((at i _net_subscriptions) == 's_') {idx = i}
@@ -657,25 +657,25 @@ Clears any previous scan results immediately.'
   _net_wifi_rssi = ('[data:makeList]')
   _net_wifi_open = ('[data:makeList]')
   _net_wifi_scanDone = (booleanConstant false)
-  '_net_serialWrite' 'wifi-scan'
+  _net_serialWrite 'wifi-scan'
 }
 
 to net_sendNumber value channel {
   comment 'Publish a number to the network.
 Leave channel blank to use the default number channel (n_).
 Specify a channel name to publish on n_channelname.'
-  '_net_readSerial'
-  local 'topic' ('_net_normalize' ('[data:join]' 'n_' channel))
-  '_net_serialWrite' ('[data:join]' 'pub ' topic ' "' value '"')
+  _net_readSerial
+  local 'topic' (_net_normalize ('[data:join]' 'n_' channel))
+  _net_serialWrite ('[data:join]' 'pub ' topic ' "' value '"')
 }
 
 to net_sendString value channel {
   comment 'Publish a string to the network.
 Leave channel blank to use the default string channel (s_).
 Specify a channel name to publish on s_channelname.'
-  '_net_readSerial'
-  local 'topic' ('_net_normalize' ('[data:join]' 's_' channel))
-  '_net_serialWrite' ('[data:join]' 'pub ' topic ' "' value '"')
+  _net_readSerial
+  local 'topic' (_net_normalize ('[data:join]' 's_' channel))
+  _net_serialWrite ('[data:join]' 'pub ' topic ' "' value '"')
 }
 
 to net_setTimeZone tz {
@@ -699,22 +699,22 @@ Sends "date-time TZ 600" to request updates every 600 seconds.'
     posix = 'JST-9'
   }
   _net_clock_tz = posix
-  '_net_serialWrite' ('[data:join]' 'date-time ' posix ' 600')
+  _net_serialWrite ('[data:join]' 'date-time ' posix ' 600')
 }
 
 to net_setTimeZoneOffset hours minutes {
   comment 'Set time zone by UTC offset in hours and minutes.
 Sends "date-time TZ 600" to request updates every 600 seconds.
 Generates a POSIX timezone string accepted by the ESP ESPDateTime library.'
-  _net_clock_tz = ('_net_tzString' hours minutes)
-  '_net_serialWrite' ('[data:join]' 'date-time ' _net_clock_tz ' 600')
+  _net_clock_tz = (_net_tzString hours minutes)
+  _net_serialWrite ('[data:join]' 'date-time ' _net_clock_tz ' 600')
 }
 
 to net_strongestOpenWifi {
   comment 'Returns the name of the strongest (highest RSSI) network from the
 most recent scan that does not require a password, or empty string if none
 was found. Call after network wait for WiFi scan to complete for _ ms.'
-  '_net_readSerial'
+  _net_readSerial
   local 'bestName' ''
   local 'bestRssi' -9999
   for i (size _net_wifi_names) {
@@ -729,7 +729,7 @@ was found. Call after network wait for WiFi scan to complete for _ ms.'
 to net_time {
   comment 'Returns the current time as a string (HH:MM:SS). Requires Internet connection.
 Call net_setTimeZone or net_setTimeZoneOffset first to start clock updates.'
-  '_net_readSerial'
+  _net_readSerial
   return _net_clock_time
 }
 
@@ -756,20 +756,20 @@ Polls every 200ms.'
 to net_weekday {
   comment 'Returns the current weekday as a number (0=Sunday ... 6=Saturday).
 Matches the ESP firmware weekday format (%w in strftime).'
-  '_net_readSerial'
+  _net_readSerial
   return _net_clock_weekday
 }
 
 to net_wifiNetworkCount {
   comment 'Returns the number of WiFi networks found by the most recent scan.'
-  '_net_readSerial'
+  _net_readSerial
   return (size _net_wifi_names)
 }
 
 to net_wifiNetworkIsOpen index {
   comment 'Returns true if the WiFi network at the given position does not
 require a password. Returns false if index is out of range.'
-  '_net_readSerial'
+  _net_readSerial
   if (or (index < 1) (index > (size _net_wifi_open))) {
     return (booleanConstant false)
   }
@@ -780,7 +780,7 @@ to net_wifiNetworkName index {
   comment 'Returns the name (SSID) of the WiFi network at the given position
 (1 = first network found). Use with network number of WiFi networks found
 to loop through all results. Returns empty string if index is out of range.'
-  '_net_readSerial'
+  _net_readSerial
   if (or (index < 1) (index > (size _net_wifi_names))) {
     return ''
   }
@@ -791,7 +791,7 @@ to net_wifiNetworkSignal index {
   comment 'Returns the signal strength (RSSI, in dBm) of the WiFi network at the
 given position. Values closer to 0 are stronger (e.g. -40 is a strong signal,
 -85 is weak). Returns 0 if index is out of range.'
-  '_net_readSerial'
+  _net_readSerial
   if (or (index < 1) (index > (size _net_wifi_rssi))) {
     return 0
   }
@@ -800,7 +800,7 @@ given position. Values closer to 0 are stronger (e.g. -40 is a strong signal,
 
 to net_wifiScanDone {
   comment 'Returns true once the most recent WiFi scan has finished and results are available.'
-  '_net_readSerial'
+  _net_readSerial
   return _net_wifi_scanDone
 }
 

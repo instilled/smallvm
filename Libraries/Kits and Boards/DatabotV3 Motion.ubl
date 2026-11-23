@@ -1,13 +1,12 @@
 module 'DatabotV3 Motion'
 author MicroBlocks
-version 1 2 
-depends '_Magnetometer (MMC5983)' 
-choices databotV3_accelRange '1' '2' '4' '8' 
-choices databotV3_accelRate '25' '50' '100' '200' '400' '800' 
-choices databotV3_gyroRate '25' '50' '100' '200' '400' '800' '1600' 
+version 1 3
+choices databotV3_accelRange '1' '2' '4' '8'
+choices databotV3_accelRate '25' '50' '100' '200' '400' '800'
+choices databotV3_gyroRate '25' '50' '100' '200' '400' '800' '1600'
 description 'Library for the databot v3 accelerometer, magnetometer, and gyro sensors.
 '
-variables _databotV3_data _databotV3_lastDataTime 
+variables _databotV3_data _databotV3_lastDataTime
 
   spec 'r' 'databotV3_tilt_x' 'databotV3 tilt x'
   spec 'r' 'databotV3_tilt_y' 'databotV3 tilt y'
@@ -30,12 +29,12 @@ variables _databotV3_data _databotV3_lastDataTime
   spec ' ' '_databotV3_initBMI270' '_databotV3_initBMI270'
   spec 'r' '_databotV3_readBMI270Data' '_databotV3_readBMI270Data'
 
-to '_databotV3_initBMI270' {
+to _databotV3_initBMI270 {
   comment 'Get tilt-x to ensure BMI270 IMU is initialized'
   local 'ignore' ('[sensors:tiltX]')
 }
 
-to '_databotV3_readBMI270Data' {
+to _databotV3_readBMI270Data {
   if (not (isType _databotV3_data 'byte array')) {_databotV3_data = ('[data:newByteArray]' 12)}
   if ((microsSince _databotV3_lastDataTime) < 100) {
     comment 'There hasn''t been enough time since the last reading
@@ -43,7 +42,7 @@ to get new data so just return the previous data.'
     return _databotV3_data
   }
   comment 'Ensure that BMI270 IMU is initialized'
-  '_databotV3_initBMI270'
+  _databotV3_initBMI270
   comment 'Fetch the latest accelerometer and gyro data'
   '[sensors:i2cWrite]' (hexToInt '68') (hexToInt '0C') false
   '[sensors:i2cRead]' (hexToInt '68') _databotV3_data
@@ -58,7 +57,7 @@ to databotV3_acceleration {
 to databotV3_gyro_x {
   comment 'Note: We swapped gyro x and y on the Databot V3
 so this is is actually for the gyro''s y axis.'
-  local 'data' ('_databotV3_readBMI270Data')
+  local 'data' (_databotV3_readBMI270Data)
   local 'rawY' (((at 10 data) << 8) | (at 9 data))
   comment 'Sign-extend the 16-bit signed value'
   rawY = ((rawY << 15) >> 15)
@@ -68,7 +67,7 @@ so this is is actually for the gyro''s y axis.'
 to databotV3_gyro_y {
   comment 'Note: We swapped gyro x and y on the Databot V3
 so this is is actually for the gyro''s x axis.'
-  local 'data' ('_databotV3_readBMI270Data')
+  local 'data' (_databotV3_readBMI270Data)
   local 'rawX' (((at 8 data) << 8) | (at 7 data))
   comment 'Sign-extend the 16-bit signed value'
   rawX = ((rawX << 15) >> 15)
@@ -80,7 +79,7 @@ Note: We swapped gyro x and y on the Databot V3.'
 }
 
 to databotV3_gyro_z {
-  local 'data' ('_databotV3_readBMI270Data')
+  local 'data' (_databotV3_readBMI270Data)
   local 'rawZ' (((at 12 data) << 8) | (at 11 data))
   comment 'Sign-extend the 16-bit signed value'
   rawZ = ((rawZ << 15) >> 15)
@@ -100,10 +99,10 @@ to databotV3_mag_z {
 }
 
 to databotV3_magnetic_field {
-  return ('_mmc5983_magneticField')
+  return (_mmc5983_magneticField)
 }
 
-to databotV3_setAccelRange {
+to databotV3_setAccelRange n {
   '[sensors:setAccelerometerRange]' (0 + n)
 }
 
@@ -112,7 +111,7 @@ to databotV3_setAccelRate rate {
   if (i < 1) {
     return 0
   }
-  '_databotV3_initBMI270'
+  _databotV3_initBMI270
   comment 'Set the accelerometer data rate (low four bits of
 the accelerometer configuraiton register (0x40)).'
   local 'accelConfig' (i2cGet (hexToInt '68') (hexToInt '40'))
@@ -125,7 +124,7 @@ to databotV3_setGyroRate rate {
   if (i < 1) {
     return 0
   }
-  '_databotV3_initBMI270'
+  _databotV3_initBMI270
   comment 'Set the gyroscope data rate (low four bits of
 the gyroscope configuraiton register (0x42)).'
   local 'accelConfig' (i2cGet (hexToInt '68') (hexToInt '42'))
