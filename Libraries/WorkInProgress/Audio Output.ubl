@@ -1,8 +1,20 @@
-module 'I2S Sound'
+module 'Audio Output' Output
 author MicroBlocks
-version 1 1
+version 1 2
 choices i2s_channel left right both
-description ''
+description '
+Streaming monophonic audio output through either I2S or a GPIO pin on boards that support it.
+When streaming to a GPIO pin, if the pin has a hardware DAC, use the DAC. Otherise, use fast PCM.
+An audio buffer is a list of signed, 16-bit samples.
+Only supports a single output stream; you cannot stream audio to multiple pins simultaneously.
+
+Supported boards:
+	ESP32 (all versions)
+Support comming
+	Raspberry Pi Pico and Pico2
+	micro:bit V2 and Calliope V3 (nRF52x boards)
+
+'
 variables _i2sFrequencies _i2sSampleRate _i2sHalfPeriod
 
   spec ' ' 'i2s_start' 'start i2s sample rate _ #BR# bit clock pin _ word clock pin _ #BR# data in pin _ data out pin _ : #BR# use PDM _ : buffer size _ samples' 'num num num num num bool num' 16000 1 2 -1 -1 false 512
@@ -10,6 +22,10 @@ variables _i2sFrequencies _i2sSampleRate _i2sHalfPeriod
   space
   spec 'r' 'i2s_readSamples' 'i2s read _ samples from channel _' 'num menu.i2s_channel' 256 'both'
   spec ' ' 'i2s_writeSamples' 'i2s write sample list _' 'str' 'aList'
+  space
+  spec ' ' '[sound:beginGPIOAudio]' 'start audio output sample rate _ pin _' 'num num' 16000 0
+  spec ' ' '[sound:endGPIOAudio]' 'stop audio output'
+  spec ' ' '[sound:gpioAudioWrite]' 'write audio sample list _' 'str' 'aList'
   space
   spec ' ' 'i2s_playMIDIKey' 'i2s play midi key _' 'num' 60
   spec ' ' 'i2s_stopTone' 'i2s stop tone'
