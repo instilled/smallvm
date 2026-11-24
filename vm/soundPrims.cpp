@@ -21,19 +21,28 @@
 #include "mem.h"
 #include "interp.h"
 
-// I2S Primitives
+#define I2S_BUFFER_SIZE 512 // in samples; min = 8; max = 1023 (ESP32 DMA descriptor limit)
+
+// Audio streaming support (I2S input/output and GPIO output)
+#if defined(ESP32)
+
+#define HAS_I2S 1
 
 #if defined(NEZHA_ESP32)
 
-#define HAS_I2S 1
-#define DEFAULT_BUFFER_SIZE 256 // referenced but not actually used
-
 #include <NezhaMicroBlocks.h> // nezha_microblocks library (lib_deps)
 
+static int i2sRunning = true; // always running on Nezha
+static int i2sInputPin = -1;
+static int i2sOutputPin = -1;
+static int i2SBitClockPin = -1;
+static int i2SWordClockPin = -1;
+
 static void stopI2S() {} // noop on Nezha
+
 static void startI2S(
-	int sampleRate, int bufferSize, int isPDM,
-	int bitClockPin, int wordClockPin, int inputPin, int outputPin) {}  // noop on Nezha
+	int sampleRate, int isPDM, int bitClockPin, int wordClockPin,
+	int inputPin, int outputPin) {}  // noop on Nezha
 
 static int i2sReadBytes(uint8_t *buffer, int maxBytes) {
 	// Read I2S input data into the given buffer and return the number of bytes read.
@@ -65,32 +74,84 @@ static int i2sWriteBytes(const uint8_t *buffer, int byteCount) {
 	return nezhaMB_WriteSpeaker((uint8_t *) buffer, byteCount);
 }
 
-#elif defined(ESP32)
+#else // non-Nezha ESP32
+
+#define HAS_SECONDARY_I2S (defined(ESP32_ORIGINAL) || defined(ESP32_S3))
+#define HAS_DAC (defined(ESP32_ORIGINAL) || defined(ESP32_S2))
 
 #include <driver/i2s.h>
-#include <driver/dac_common.h>
+#if HAS_DAC
+	#include <driver/dac_common.h>
+	#include <hal/dac_types.h>
+#endif
 
-#define HAS_I2S 1
-#define DEFAULT_BUFFER_SIZE 512 // in samples; min = 8; max = 1023 (DMA descriptor limit)
+// NOTE: I2S_NUM_0 is used by the microphone primitive in sensorPrims.cpp.
+// However, only I2S_NUM_0 supports I2S_MODE_PDM so we have to use it for input here.
+// TODO: Make the microphone code use this I2S code to avoid an I2S device conflict.
 
-// NOTE: I2S_PORT 0 is also used by the microphone primitive in sensorPrims.cpp.
-// However, only I2S_NUM_0 supports I2S_MODE_PDM so we have to use it here.
-// TODO: Make the microphone code use this code to avoid an I2S device conflict.
-#define I2S_PORT I2S_NUM_0
 
 static int i2sRunning = false;
+static int secondaryI2SRunning = false;
+
+static int i2sInputPin = -1;
+static int i2sOutputPin = -1;
+static int i2SBitClockPin = -1;
+static int i2SWordClockPin = -1;
 
 static void stopI2S() {
 	if (i2sRunning) {
-		i2s_stop(I2S_PORT);
-		i2s_driver_uninstall(I2S_PORT);
+		i2s_stop(I2S_NUM_0);
+		i2s_driver_uninstall(I2S_NUM_0);
 		i2sRunning = false;
 	}
+	#if HAS_SECONDARY_I2S
+		if (secondaryI2SRunning) {
+			i2s_stop(I2S_NUM_1);
+			i2s_driver_uninstall(I2S_NUM_1);
+			secondaryI2SRunning = false;
+		}
+	#endif
 }
 
+#if HAS_SECONDARY_I2S
+
+	static void startSecondaryI2SForOutput(
+		int sampleRate, int bitClockPin, int wordClockPin,int outputPin) {
+		// Start secondary I2S device for output only on ESP32 or ESP32-S3.
+
+		int mode = I2S_MODE_MASTER | I2S_MODE_TX;
+
+		// configure I2S driver
+		const i2s_config_t i2s_config = {
+			.mode = i2s_mode_t(mode),
+			.sample_rate = (uint32_t) sampleRate,
+			.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT,
+			.channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT, // I2S device always captures stereo
+			.communication_format = I2S_COMM_FORMAT_STAND_I2S,
+			.intr_alloc_flags = 0,
+			.dma_buf_count = 3, // minimum is 3
+			.dma_buf_len = I2S_BUFFER_SIZE,
+			.use_apll = false,
+			.tx_desc_auto_clear = true,
+		};
+		i2s_driver_install(I2S_NUM_1, &i2s_config, 0, NULL);
+		i2s_pin_config_t pin_config = {
+			.bck_io_num = bitClockPin,
+			.ws_io_num = wordClockPin,
+			.data_out_num = outputPin
+		};
+		i2s_set_pin(I2S_NUM_1, &pin_config);
+
+		// start secondary I2S driver
+		i2s_start(I2S_NUM_1);
+		secondaryI2SRunning = true;
+	}
+
+#endif // HAS_SECONDARY_I2S
+
 static void startI2S(
-	int sampleRate, int bufferSize, int isPDM,
-	int bitClockPin, int wordClockPin, int inputPin, int outputPin) {
+	int sampleRate, int isPDM, int bitClockPin, int wordClockPin,
+	int inputPin, int outputPin) {
 
 	if (i2sRunning) stopI2S(); // if running, stop the I2S driver
 
@@ -108,21 +169,21 @@ static void startI2S(
 		.communication_format = I2S_COMM_FORMAT_STAND_I2S,
 		.intr_alloc_flags = 0,
 		.dma_buf_count = 3, // minimum is 3
-		.dma_buf_len = bufferSize,
+		.dma_buf_len = I2S_BUFFER_SIZE,
 		.use_apll = false,
 		.tx_desc_auto_clear = true,
 	};
-	i2s_driver_install(I2S_PORT, &i2s_config, 0, NULL);
+	i2s_driver_install(I2S_NUM_0, &i2s_config, 0, NULL);
 	i2s_pin_config_t pin_config = {
 		.bck_io_num = bitClockPin,
 		.ws_io_num = wordClockPin,
 		.data_out_num = outputPin,
 		.data_in_num = inputPin
 	};
-	i2s_set_pin(I2S_PORT, &pin_config);
+	i2s_set_pin(I2S_NUM_0, &pin_config);
 
 	// start I2S driver
-	i2s_start(I2S_PORT);
+	i2s_start(I2S_NUM_0);
 	i2sRunning = true;
 }
 
@@ -140,16 +201,26 @@ static int i2sWriteBytes(const uint8_t *buffer, int byteCount) {
 
 	if (!i2sRunning) return 0;
 	size_t bytesWritten = 0;
+
+	#if HAS_SECONDARY_I2S
+		if (secondaryI2SRunning) {
+			i2s_write(I2S_NUM_1, buffer, byteCount, &bytesWritten, 0);
+			return bytesWritten;
+		}
+	#endif
+
 	esp_err_t err = i2s_write(I2S_NUM_0, buffer, byteCount, &bytesWritten, 0);
 	return bytesWritten;
 }
+
+#endif // Non-Nezha ESP32 I2S support
 
 // ---------------------------------------------------------------------------------------
 // GPIO audio output (DAC or PWM)
 //
 // A hardware timer interrupt at the sampling rate outputs 16-bit samples to a GPIO pin.
 // If the pin is a DAC pin, it uses the hardware DAC. Otherwise, it uses fast PWM (78125 Hz)
-// to simulate a DAC and a speaker or a simple low-pass filter turns the PWM signal into audio.
+// to simulate a DAC. The speaker or a simple low-pass filter turns the PWM signal into audio.
 // ---------------------------------------------------------------------------------------
 
 #define AUDIO_BUF_SIZE 1024 // samples; must be a power of 2
@@ -193,11 +264,16 @@ static void IRAM_ATTR onPWMAudioTimer() {
 	}
 	portEXIT_CRITICAL_ISR(&pwmMux);
 
-	if (pwmLEDCChannel >= 0) {
-		ledcWrite(pwmLEDCChannel, sample);
-	} else if (pwmDACChannel >= 0) {
-		dac_output_voltage((dac_channel_t) pwmDACChannel, sample);
-	}
+	#if HAS_DAC
+		// write to the DAC if there is one on the output pin
+		if (pwmDACChannel >= 0) {
+			dac_output_voltage((dac_channel_t) pwmDACChannel, sample);
+			return;
+		}
+	#endif
+
+	// use PWM if chip has no DAC support or the output pin is not a DAC pin
+	if (pwmLEDCChannel >= 0) ledcWrite(pwmLEDCChannel, sample);
 }
 
 static inline int pwmQueueFree() {
@@ -245,17 +321,22 @@ static int startPWMAudio(int sampleRate, int pin) {
  	gpio_reset_pin((gpio_num_t) pin); // release any DAC/analog function of the pin
 
 	pwmDACChannel = -1; // -1 means no DAC
-	#if defined(ESP32_ORIGINAL)
-		if ((25 == pin) || (26 == pin)) pwmDACChannel = pin - 25;
-	#elif defined(ESP32_S2)
-		if ((17 == pin) || (18 == pin)) pwmDACChannel = pin - 17;
+
+	#if HAS_DAC
+		#if defined(ESP32_ORIGINAL)
+			if ((25 == pin) || (26 == pin)) pwmDACChannel = pin - 25;
+		#elif defined(ESP32_S2)
+			if ((17 == pin) || (18 == pin)) pwmDACChannel = pin - 17;
+		#endif
+
+		if (pwmDACChannel >= 0) {
+			// use the hardware DAC
+			dac_cw_generator_disable();
+			dac_output_enable((dac_channel_t) pwmDACChannel);
+		}
 	#endif
 
-	if (pwmDACChannel >= 0) {
-		// use the hardware DAC
-		dac_cw_generator_disable();
-		dac_output_enable((dac_channel_t) pwmDACChannel);
-	} else {
+	if (pwmDACChannel < 0) {
 		// use PWM
 		if (pwmPin >= 0) pinDetach(pwmPin); // detach old pwmPin, if any
 		if (!ledcChannelForPin(pin)) analogAttach(pin); // allocate an LEDC channel
@@ -296,7 +377,6 @@ static int startPWMAudio(int sampleRate, int pin) {
 #include <I2S.h>
 
 #define HAS_I2S 1
-#define DEFAULT_BUFFER_SIZE 512 // buffer size in samples
 
 I2S i2s(INPUT_PULLUP); // bidirectional capable mode
 static int i2sRunning = false;
@@ -309,8 +389,8 @@ static void stopI2S() {
 }
 
 static void startI2S(
-	int sampleRate, int bufferSize, int isPDM,
-	int bitClockPin, int wordClockPin, int inputPin, int outputPin) {
+	int sampleRate, int isPDM, int bitClockPin, int wordClockPin,
+	int inputPin, int outputPin) {
 
 	// sanity checks
 	if ((inputPin < 0) && (outputPin < 0)) return;
@@ -321,7 +401,7 @@ static void startI2S(
 	if (sampleRate < 8000) sampleRate = 8000;
 	i2s.setFrequency(sampleRate);
 	i2s.setBitsPerSample(16);
-	i2s.setBuffers(3, bufferSize);
+	i2s.setBuffers(3, I2S_BUFFER_SIZE);
 	i2s.setBCLK(bitClockPin); // note: word clock pin is always bitClockPin + 1
 	if (inputPin < 0) {
 		i2s.setDATA(outputPin);
@@ -354,6 +434,85 @@ static int i2sWriteBytes(const uint8_t *buffer, int byteCount) {
 
 static int i2sSampleRate = 0;
 
+static OBJ primI2SBeginInput(int argCount, OBJ *args) {
+	// Start I2S input with the given sample rate and pins.
+	// args[0]: sample rate
+	// args[1]: input pin (DATA / SD)
+	// args[2]  true if device uses PDM (pulse density modulation
+	// args[3]: bit clock (BCK / SCK / CLK)
+	// args[4]: left/right word clock (LRCK / WS) (not used by PDM microphones)
+	// Note: PDM decoding is available on ESP32 only
+
+	if (argCount < 5) return fail(notEnoughArguments);
+	if (!(isInt(args[0]) && isInt(args[1]) && isInt(args[3]) && isInt(args[4]))) {
+		return fail(needsIntegerError);
+	}
+	int sampleRate = obj2int(args[0]);
+	int inputPin = mapDigitalPinNum(obj2int(args[1]));
+	int isPDM = (args[2] == trueObj);
+	int clockPin = mapDigitalPinNum(obj2int(args[3]));
+	int wordClockPin = mapDigitalPinNum(obj2int(args[4]));
+	if (inputOnlyPin(clockPin) || inputOnlyPin(wordClockPin)) {
+		outputString("Pin is input only");
+		return fail(badPinError);
+	}
+
+	// TO DO!
+	return falseObj;
+}
+
+static OBJ primI2SBeginOutput(int argCount, OBJ *args) {
+	// Start I2S output with the given sample rate and pins.
+	// args[0]: sample rate
+	// args[1]: output pin (DATA / SD)
+	// args[2]: bit clock (BCK / SCK / CLK)
+	// args[3]: left/right word clock (LRCK / WS)
+
+	if (argCount < 4) return fail(notEnoughArguments);
+	if (!(isInt(args[0]) && isInt(args[1]) && isInt(args[2]) && isInt(args[3]))) {
+		return fail(needsIntegerError);
+	}
+	int sampleRate = obj2int(args[0]);
+	int outputPin = mapDigitalPinNum(obj2int(args[1]));
+	int clockPin = mapDigitalPinNum(obj2int(args[2]));
+	int wordClockPin = mapDigitalPinNum(obj2int(args[3]));
+	if (inputOnlyPin(clockPin) || inputOnlyPin(wordClockPin)) {
+		outputString("Pin is input only");
+		return fail(badPinError);
+	}
+
+/*
+cases for starting output:
+ - i2s not running: start i2s for output on I2S_NUM_0 (could be shared for PDM input later)
+ - i2s output already open: stop i2s, then restart (possible pin change)
+ - i2s input already open, same clock pins: stop i2s, then restart I2S_NUM_0 in duplex mode
+ - i2s input already open, different clock pins:
+ 	- on ESP32 and S3: start i2s for output on I2S_NUM_1
+ 	- on other chips: stop i2s and restart for output only
+
+cases for starting input:
+ - i2s not running: start i2s for input on I2S_NUM_0
+ - i2s input already open: stop i2s, then restart (possible pin change)
+ - i2s output already open, same clock pins: stop i2s, then restart I2S_NUM_0 duplex mode
+ - i2s output already open, different clock pins:
+ 	- on ESP32 and S3: start i2s for output on I2S_NUM_1
+ 	- on other chips: stop i2s and restart for input only
+
+In general: always stop i2s, then start in either duplex or as separate devices
+cases:
+  nothing open; i.e. opening first direction
+  reopening current direction, other direction pin == -1
+  opening second direction, same clock pins
+  opening second direction, different clock pins
+*/
+
+	// TO DO!
+	// startI2S(sampleRate, isPDM, clockPin, wordClockPin, inputPin, outputPin);
+
+	// TO DO!
+	return falseObj;
+}
+
 static OBJ primI2SBegin(int argCount, OBJ *args) {
 	// I2S needs two clock pins pins and either an input pin, and output pin, or both.
 	// args[0]: sample rate
@@ -379,7 +538,7 @@ static OBJ primI2SBegin(int argCount, OBJ *args) {
 	int inputPin = mapDigitalPinNum(obj2int(args[3]));
 	int outputPin = mapDigitalPinNum(obj2int(args[4]));
 	int isPDM = (argCount > 5) && args[5] == trueObj;
-	int bufferSize = ((argCount > 6) && isInt(args[6])) ? obj2int(args[6]) : DEFAULT_BUFFER_SIZE;
+	int bufferSize = ((argCount > 6) && isInt(args[6])) ? obj2int(args[6]) : I2S_BUFFER_SIZE;
 
 	if (inputOnlyPin(clockPin) || inputOnlyPin(wordClockPin)) {
 		outputString("Pin is input only");
@@ -390,7 +549,7 @@ static OBJ primI2SBegin(int argCount, OBJ *args) {
 	if (bufferSize < 8) bufferSize = 8; // minimum on ESP32
 	if (bufferSize > 1023) bufferSize = 1023; // limit on ESP32
 
-	startI2S(sampleRate, bufferSize, isPDM, clockPin, wordClockPin, inputPin, outputPin);
+	startI2S(sampleRate, isPDM, clockPin, wordClockPin, inputPin, outputPin);
 	i2sSampleRate = sampleRate;
 	return falseObj;
 }
@@ -400,7 +559,7 @@ static OBJ primI2SEnd(int argCount, OBJ *args) {
 	return falseObj;
 }
 
-static OBJ primI2SRead(int argCount, OBJ *args) {
+static OBJ primI2SReadSamples(int argCount, OBJ *args) {
 	// Read samples into the given list and set the list size to the number of samples read.
 	// The result is always a monophonic list of 16-bit integers.
 	// The optional second argument allows the caller to select the stereo channel
@@ -444,7 +603,7 @@ static OBJ primI2SRead(int argCount, OBJ *args) {
 #define I2S_OUT_BUF_SAMPLES 128 // number of samples in temporary output buffer
 
 
-static OBJ primAudioWrite(int argCount, OBJ *args) {
+static OBJ primWriteSamples(int argCount, OBJ *args) {
 	// Write samples from the given list to the I2S output device and return the
 	// number of samples written.
 	// args[0] - list of samples to write
@@ -491,7 +650,7 @@ static OBJ primAudioWrite(int argCount, OBJ *args) {
 	return zeroObj; // no audio output is running
 }
 
-static OBJ primGPIOAudioBegin(int argCount, OBJ *args) {
+static OBJ primGPIOOutputBegin(int argCount, OBJ *args) {
 	// Start audio output through a GPIO pin (via DAC, if possible, or PWM)
 	// args[0]: sample rate
 	// args[1]: audio output pin
@@ -510,7 +669,7 @@ static OBJ primGPIOAudioBegin(int argCount, OBJ *args) {
 	return falseObj;
 }
 
-static OBJ primGPIOAudioEnd(int argCount, OBJ *args) {
+static OBJ primGPIOOutputEnd(int argCount, OBJ *args) {
 	stopPWMAudio();
 	return falseObj;
 }
@@ -590,14 +749,15 @@ static OBJ primI2SDACDebug(int argCount, OBJ *args) {
 
 #else
 
-static OBJ primI2SBegin(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
+static OBJ primI2SBeginInput(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
+static OBJ primI2SBeginOutput(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
 static OBJ primI2SEnd(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
 
-static OBJ primGPIOAudioBegin(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
-static OBJ primGPIOAudioEnd(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
+static OBJ primGPIOOutputBegin(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
+static OBJ primGPIOOutputEnd(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
 
-static OBJ primI2SRead(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
-static OBJ primAudioWrite(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
+static OBJ primI2SReadSamples(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
+static OBJ primWriteSamples(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
 
 static OBJ primI2SDACWrite(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
 static OBJ primI2SDACDebug(int argCount, OBJ *args) { return fail(primitiveNotImplemented); }
@@ -1006,14 +1166,15 @@ static OBJ primGoertzel(int argCount, OBJ *args) {
 // Primitives
 
 static PrimEntry entries[] = {
-	{"i2sBegin", primI2SBegin},
+	{"i2sBeginInput", primI2SBeginInput},
+	{"i2sBeginOutput", primI2SBeginOutput},
 	{"i2sEnd", primI2SEnd},
 
-	{"gpioAudioBegin", primGPIOAudioBegin},
-	{"gpioAudioEnd", primGPIOAudioEnd},
+	{"gpioOutputBegin", primGPIOOutputBegin},
+	{"gpioOutputEnd", primGPIOOutputEnd},
 
-	{"i2sRead", primI2SRead},
-	{"audioWrite", primAudioWrite},
+	{"i2sReadSamples", primI2SReadSamples},
+	{"writeSamples", primWriteSamples},
 
 	// experimental!
 	{"i2sDACWrite", primI2SDACWrite},

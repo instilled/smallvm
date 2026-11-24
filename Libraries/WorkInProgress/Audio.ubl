@@ -105,10 +105,10 @@ PDM microphone input is supported only on ESP32 boards.'
   '[sound:i2sBeginInput]' sampleRate inputPin usePDM bitClockPin wordClockPin
 }
 
-to audio_start_output sampleRate inputPin bitClockPin wordClockPin {
+to audio_start_output sampleRate outputPin bitClockPin wordClockPin {
   comment 'Start I2S output using the given pins.'
   _audioSampleRate = sampleRate
-  '[sound:i2sBeginOutput]' sampleRate inputPin bitClockPin wordClockPin
+  '[sound:i2sBeginOutput]' sampleRate outputPin bitClockPin wordClockPin
 }
 
 to audio_stop {
