@@ -938,7 +938,7 @@ class MB_Module {
 		result.push('\n');
 
 		let by = this.author;
-		if (this.needsQuotes(by)) by = "'" + by + "'";
+		if (this.needsQuotes(by) || by.includes("'")) by = printString(by);
 		result.push('author ' + by + '\n');
 
 		result.push(this.arrayToDeclaration(this.version, 'version'));
