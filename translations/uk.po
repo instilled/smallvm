@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2025-02-03 16:24+0200\n"
-"PO-Revision-Date: 2026-11-22 20:51+0000\n"
+"PO-Revision-Date: 2026-11-24 12:56+0000\n"
 "Last-Translator: Andriy Utkin <andriy@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/microblocks/"
 "ide/uk/>\n"
@@ -990,11 +990,11 @@ msgstr ""
 
 #. BirdBrain Technologies Hummingbird kit library block
 msgid "humm;Sound"
-msgstr ""
+msgstr "Звук"
 
 #. BirdBrain Technologies Hummingbird kit library block
 msgid "humm;Other"
-msgstr ""
+msgstr "Інше"
 
 #. BirdBrain Technologies Finch library label
 msgid "Finch Beak Red _ Green _ Blue _"
