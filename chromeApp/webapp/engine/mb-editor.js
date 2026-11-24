@@ -1546,7 +1546,8 @@ class MB_Editor {
 
 		const url = await this.prompt(localized('Library URL?'), 'https://');
 		if (!url) return;
-		if (!(url.endsWith('.ubl') || url.endsWith('.ubp')) || (url.lastIndexOf('/') < 10)) {
+		const path = url.split(/[?#]/)[0]; // a query or a line anchor does not change the file
+		if (!(path.endsWith('.ubl') || path.endsWith('.ubp')) || (path.lastIndexOf('/') < 10)) {
 			this.inform(localized('Invalid URL'));
 			return;
 		}
@@ -1587,7 +1588,7 @@ class MB_Editor {
 
 		const prefix = ['https://codeberg.org/', 'http://codeberg.org/'].find((p) => fullUrl.startsWith(p));
 		if (!prefix) return null;
-		const parts = fullUrl.slice(prefix.length).split('?')[0].split('/');
+		const parts = fullUrl.slice(prefix.length).split(/[?#]/)[0].split('/');
 		if (parts.length < 6) return null;
 		const [owner, repo, route, refKind, ref] = parts;
 		if (!['src', 'raw'].includes(route)) return null;
