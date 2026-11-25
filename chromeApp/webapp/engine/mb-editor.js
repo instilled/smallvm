@@ -1551,10 +1551,14 @@ class MB_Editor {
 			return;
 		}
 		IDE.spinner.show('Fetching...');
-		if (!(await this.importLibraryFromUrl(url))) return;
-		if (picker) picker.removeFromOwner(); // can be removed when the DOM window is finalized
-		await this.withBoardTurn(() => this.codeManager.saveAllChunksAfterLoad()); // a connected board takes the new chunks
-		IDE.spinner.hide();
+		try {
+			// A fetch that fails shows its message and answers at once, so the spinner goes as the message appears.
+			if (!(await this.importLibraryFromUrl(url))) return;
+			if (picker) picker.removeFromOwner(); // can be removed when the DOM window is finalized
+			await this.withBoardTurn(() => this.codeManager.saveAllChunksAfterLoad()); // a connected board takes the new chunks
+		} finally {
+			IDE.spinner.hide();
+		}
 		return url;
 	}
 
