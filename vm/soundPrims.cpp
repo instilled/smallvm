@@ -23,6 +23,8 @@
 
 #define I2S_BUFFER_SIZE 512 // in samples; min = 8; max = 1023 (ESP32 DMA descriptor limit)
 
+static int i2sSampleRate = 0;
+
 // Audio streaming support (I2S input/output and GPIO output)
 #if defined(ESP32)
 
@@ -35,8 +37,8 @@
 static int i2sRunning = true; // always running on Nezha
 static int i2sInputPin = -1;
 static int i2sOutputPin = -1;
-static int i2SBitClockPin = -1;
-static int i2SWordClockPin = -1;
+static int i2sBitClockPin = -1;
+static int i2sWordClockPin = -1;
 
 static void stopI2S() {} // noop on Nezha
 
@@ -89,14 +91,13 @@ static int i2sWriteBytes(const uint8_t *buffer, int byteCount) {
 // However, only I2S_NUM_0 supports I2S_MODE_PDM so we have to use it for input here.
 // TODO: Make the microphone code use this I2S code to avoid an I2S device conflict.
 
-
 static int i2sRunning = false;
 static int secondaryI2SRunning = false;
 
 static int i2sInputPin = -1;
 static int i2sOutputPin = -1;
-static int i2SBitClockPin = -1;
-static int i2SWordClockPin = -1;
+static int i2sBitClockPin = -1;
+static int i2sWordClockPin = -1;
 
 static void stopI2S() {
 	if (i2sRunning) {
@@ -111,6 +112,11 @@ static void stopI2S() {
 			secondaryI2SRunning = false;
 		}
 	#endif
+	i2sSampleRate = 0;
+	i2sInputPin = -1;
+	i2sOutputPin = -1;
+	i2sBitClockPin = -1;
+	i2sWordClockPin = -1;
 }
 
 #if HAS_SECONDARY_I2S
@@ -153,6 +159,60 @@ static void startI2S(
 	int sampleRate, int isPDM, int bitClockPin, int wordClockPin,
 	int inputPin, int outputPin) {
 
+	if (sampleRate < 10000) sampleRate = sampleRate; // minimum sample rates on ESP32 is 10000!
+
+	int useSecondaryI2S = false;
+	int secondaryBitClockPin = -1;
+	int secondaryWordClockPin = -1;
+
+/*
+Always stop i2s and restart, possibly in full duplex mode or using secondary I2S
+Cases:
+  neither input nor output was open yet (i2sRunning == false)
+  reopening the current direction (other direction pin == -1)
+  opening the other direction with the same clock pins; use full duplex
+  opening the other direction with different clock pins; use secondary I2S if available or fail
+*/
+
+	if (i2sRunning) {
+		if (((inputPin < 0) && (i2sInputPin < 0)) ||
+			((outputPin < 0) && (i2sOutputPin < 0))) {
+				// single direction; just restart on I2S_NUM_0 below
+		} else if ((bitClockPin == i2sBitClockPin) && (wordClockPin == i2sWordClockPin)) {
+			// full duplex case; use I2S_NUM_0 for both input and output
+			// retain the input/output pin for the existing direction unless overriden
+			if ((inputPin < 0) && (i2sInputPin >= 0)) inputPin = i2sInputPin;
+			if ((outputPin < 0) && (i2sOutputPin >= 0)) outputPin = i2sOutputPin;
+		} else {
+			// different bit clock or word clock pins and both input and output needed
+			// requires a secondary I2S (i.e. only ESP32 or ESP32-S3)
+			#if HAS_SECONDARY_I2S
+				useSecondaryI2S = true;
+			#else
+				// This chip does not have a secondary I2S device.
+				outputString("Bit clock and word clock pins must be the same for I2S input and output.");
+				return;
+			#endif
+
+			// retain the input/output pin for the existing direction unless overriden
+			if ((inputPin < 0) && (i2sInputPin >= 0)) {
+				// adding input; use existing clock pins for secondary I2S output
+				inputPin = i2sInputPin;
+				secondaryBitClockPin = i2sBitClockPin;
+				secondaryWordClockPin = i2sWordClockPin;
+			}
+			if ((outputPin < 0) && (i2sOutputPin >= 0)) {
+				// adding output; use new clock pins for secondary I2S output
+				// and current clock pins for primary I2S
+				outputPin = i2sOutputPin;
+				secondaryBitClockPin = bitClockPin;
+				secondaryWordClockPin = wordClockPin;
+				bitClockPin = i2sBitClockPin;
+				wordClockPin = i2sWordClockPin;
+			}
+		}
+	}
+
 	if (i2sRunning) stopI2S(); // if running, stop the I2S driver
 
 	int mode = I2S_MODE_MASTER;
@@ -177,13 +237,21 @@ static void startI2S(
 	i2s_pin_config_t pin_config = {
 		.bck_io_num = bitClockPin,
 		.ws_io_num = wordClockPin,
-		.data_out_num = outputPin,
+		.data_out_num = useSecondaryI2S ? -1 : outputPin,
 		.data_in_num = inputPin
 	};
 	i2s_set_pin(I2S_NUM_0, &pin_config);
 
 	// start I2S driver
 	i2s_start(I2S_NUM_0);
+
+	#if HAS_SECONDARY_I2S
+		if (useSecondaryI2S) {
+			startSecondaryI2SForOutput(sampleRate, bitClockPin, wordClockPin, outputPin);
+		}
+	#endif
+
+	i2sSampleRate = sampleRate;
 	i2sRunning = true;
 }
 
@@ -281,8 +349,10 @@ static inline int pwmQueueFree() {
 }
 
 static void pwmPush(uint16_t sample) {
-	// Add an unsigned 10-bit sample (0 to 1023) to the ring buffer.
-	// The caller must ensure that there is room.
+	// Add convert the 16-bit signed sample to an unsigned 10-bit sample (0 to 1023)
+	// and add it to the ring buffer. The caller must ensure that there is room.
+
+	sample = AUDIO_MID + (sample >> 6); // convert 16-bit signed to 10-bit unsigned
 
 	portENTER_CRITICAL(&pwmMux);
 	pwmBuf[pwmWritePtr] = sample;
@@ -428,11 +498,18 @@ static int i2sWriteBytes(const uint8_t *buffer, int byteCount) {
 	return i2s.write(buffer, byteCount);
 }
 
+// TODO: PWM Output not yet supported on RP2040
+// These are stubs:
+
+static int pwmRunning = false;
+static int pwmQueueFree() { return 0; }
+static void pwmPush(uint16_t sample) { }
+static int startPWMAudio(int sampleRate, int pin) { return false; }
+static void stopPWMAudio() { }
+
 #endif
 
 #if defined(HAS_I2S)
-
-static int i2sSampleRate = 0;
 
 static OBJ primI2SBeginInput(int argCount, OBJ *args) {
 	// Start I2S input with the given sample rate and pins.
@@ -458,6 +535,7 @@ static OBJ primI2SBeginInput(int argCount, OBJ *args) {
 	}
 
 	// TO DO!
+	startI2S(sampleRate, isPDM, clockPin, wordClockPin, inputPin, -1);
 	return falseObj;
 }
 
@@ -481,35 +559,8 @@ static OBJ primI2SBeginOutput(int argCount, OBJ *args) {
 		return fail(badPinError);
 	}
 
-/*
-cases for starting output:
- - i2s not running: start i2s for output on I2S_NUM_0 (could be shared for PDM input later)
- - i2s output already open: stop i2s, then restart (possible pin change)
- - i2s input already open, same clock pins: stop i2s, then restart I2S_NUM_0 in duplex mode
- - i2s input already open, different clock pins:
- 	- on ESP32 and S3: start i2s for output on I2S_NUM_1
- 	- on other chips: stop i2s and restart for output only
 
-cases for starting input:
- - i2s not running: start i2s for input on I2S_NUM_0
- - i2s input already open: stop i2s, then restart (possible pin change)
- - i2s output already open, same clock pins: stop i2s, then restart I2S_NUM_0 duplex mode
- - i2s output already open, different clock pins:
- 	- on ESP32 and S3: start i2s for output on I2S_NUM_1
- 	- on other chips: stop i2s and restart for input only
-
-In general: always stop i2s, then start in either duplex or as separate devices
-cases:
-  nothing open; i.e. opening first direction
-  reopening current direction, other direction pin == -1
-  opening second direction, same clock pins
-  opening second direction, different clock pins
-*/
-
-	// TO DO!
-	// startI2S(sampleRate, isPDM, clockPin, wordClockPin, inputPin, outputPin);
-
-	// TO DO!
+	startI2S(sampleRate, false, clockPin, wordClockPin, -1, outputPin);
 	return falseObj;
 }
 
@@ -643,7 +694,7 @@ static OBJ primWriteSamples(int argCount, OBJ *args) {
 			int sample = obj2int(FIELD(list, i + startIndex));
 			if (sample > 32767) sample = 32767;
 			if (sample < -32768) sample = -32768;
-			pwmPush(AUDIO_MID + (sample >> 6)); // convert 16-bit signed to 10-bit unsigned
+			pwmPush(sample);
 		}
 		return int2obj(sampleCount); // return the number of samples written
 	}
