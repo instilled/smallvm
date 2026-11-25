@@ -15,8 +15,8 @@ Support comming
 '
 variables _audioFrequencies _audioSampleRate _audioHalfPeriod
 
-  spec ' ' 'audio_start_input' 'start i2s input sample rate _ in pin _ use PDM _ #BR# bit clock pin _ word clock pin _' 'num num bool num num' 16000 1 false
-  spec ' ' 'audio_start_output' 'start i2s output sample rate _ out pin _ #BR# bit clock pin _ word clock pin _' 'num num num num' 16000 1
+  spec ' ' 'audio_start_input' 'start i2s input sample rate _ in pin _ use PDM _ #BR# bit clock pin _ word clock pin _' 'num num bool num num' 16000 6 false 5 4
+  spec ' ' 'audio_start_output' 'start i2s output sample rate _ out pin _ #BR# bit clock pin _ word clock pin _' 'num num num num' 16000 7 15 16
   spec ' ' 'audio_stop' 'stop i2s'
   space
   spec ' ' '[sound:gpioOutputBegin]' 'start gpio output sample rate _ out pin _' 'num num' 16000 0

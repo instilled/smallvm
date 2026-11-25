@@ -162,6 +162,7 @@ static void startI2S(
 	if (sampleRate < 10000) sampleRate = sampleRate; // minimum sample rates on ESP32 is 10000!
 
 	int useSecondaryI2S = false;
+	int secondaryOutputPin = -1;
 	int secondaryBitClockPin = -1;
 	int secondaryWordClockPin = -1;
 
@@ -175,38 +176,44 @@ Cases:
 */
 
 	if (i2sRunning) {
+		// I2S is already running. Figure out if we are starting simultaneous input
+		// and output and, if so, how support that -- if that is even possible --
+		// with the available I2S devices.
+
 		if (((inputPin < 0) && (i2sInputPin < 0)) ||
 			((outputPin < 0) && (i2sOutputPin < 0))) {
 				// single direction; just restart on I2S_NUM_0 below
 		} else if ((bitClockPin == i2sBitClockPin) && (wordClockPin == i2sWordClockPin)) {
-			// full duplex case; use I2S_NUM_0 for both input and output
+			// full duplex case: same clock pins so use I2S_NUM_0 for both input and output
 			// retain the input/output pin for the existing direction unless overriden
 			if ((inputPin < 0) && (i2sInputPin >= 0)) inputPin = i2sInputPin;
 			if ((outputPin < 0) && (i2sOutputPin >= 0)) outputPin = i2sOutputPin;
 		} else {
 			// different bit clock or word clock pins and both input and output needed
-			// requires a secondary I2S (i.e. only ESP32 or ESP32-S3)
+			// requires a secondary I2S (available only ESP32 or ESP32-S3)
 			#if HAS_SECONDARY_I2S
 				useSecondaryI2S = true;
 			#else
-				// This chip does not have a secondary I2S device.
-				outputString("Bit clock and word clock pins must be the same for I2S input and output.");
+				// This chip does not have a secondary I2S device. Do nothing.
+				outputString("Bit clock and word clock pins must be the same for simultaeous I2S input and output.");
 				return;
 			#endif
 
 			// retain the input/output pin for the existing direction unless overriden
-			if ((inputPin < 0) && (i2sInputPin >= 0)) {
+			if ((i2sOutputPin >= 0) && (outputPin < 0)) {
 				// adding input; use existing clock pins for secondary I2S output
-				inputPin = i2sInputPin;
+				secondaryOutputPin = i2sOutputPin;
 				secondaryBitClockPin = i2sBitClockPin;
 				secondaryWordClockPin = i2sWordClockPin;
 			}
-			if ((outputPin < 0) && (i2sOutputPin >= 0)) {
+			if ((i2sInputPin >= 0) && (inputPin < 0)) {
 				// adding output; use new clock pins for secondary I2S output
 				// and current clock pins for primary I2S
-				outputPin = i2sOutputPin;
+				secondaryOutputPin = outputPin;
 				secondaryBitClockPin = bitClockPin;
 				secondaryWordClockPin = wordClockPin;
+				inputPin = i2sInputPin; // keep existing input pin
+				outputPin = -1; // no output on primary I2S
 				bitClockPin = i2sBitClockPin;
 				wordClockPin = i2sWordClockPin;
 			}
@@ -247,11 +254,17 @@ Cases:
 
 	#if HAS_SECONDARY_I2S
 		if (useSecondaryI2S) {
-			startSecondaryI2SForOutput(sampleRate, bitClockPin, wordClockPin, outputPin);
+			startSecondaryI2SForOutput(sampleRate, secondaryBitClockPin, secondaryWordClockPin, secondaryOutputPin);
 		}
 	#endif
 
 	i2sSampleRate = sampleRate;
+
+	i2sInputPin = inputPin;
+	i2sOutputPin = outputPin;
+	i2sBitClockPin = bitClockPin;
+	i2sWordClockPin = wordClockPin;
+
 	i2sRunning = true;
 }
 
