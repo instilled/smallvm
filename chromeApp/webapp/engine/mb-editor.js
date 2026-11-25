@@ -1546,15 +1546,20 @@ class MB_Editor {
 
 		const url = await this.prompt(localized('Library URL?'), 'https://');
 		if (!url) return;
-		if (!(url.endsWith('.ubl') || url.endsWith('.ubp')) || (url.lastIndexOf('/') < 10)) {
+		const path = url.split(/[?#]/)[0]; // a query or a line anchor does not change the file
+		if (!(path.endsWith('.ubl') || path.endsWith('.ubp')) || (path.lastIndexOf('/') < 10)) {
 			this.inform(localized('Invalid URL'));
 			return;
 		}
 		IDE.spinner.show('Fetching...');
-		if (!(await this.importLibraryFromUrl(url))) return;
-		if (picker) picker.removeFromOwner(); // can be removed when the DOM window is finalized
-		await this.withBoardTurn(() => this.codeManager.saveAllChunksAfterLoad()); // a connected board takes the new chunks
-		IDE.spinner.hide();
+		try {
+			// A fetch that fails shows its message and answers at once, so the spinner goes as the message appears.
+			if (!(await this.importLibraryFromUrl(url))) return;
+			if (picker) picker.removeFromOwner(); // can be removed when the DOM window is finalized
+			await this.withBoardTurn(() => this.codeManager.saveAllChunksAfterLoad()); // a connected board takes the new chunks
+		} finally {
+			IDE.spinner.hide();
+		}
 		return url;
 	}
 
@@ -1567,7 +1572,7 @@ class MB_Editor {
 		};
 		let response = null, text = null;
 		try {
-			response = await fetch(MB_Editor.codebergFileURL(fullUrl) || fullUrl);
+			response = await fetch(MB_Editor.repositoryFileURL(fullUrl) || fullUrl);
 			if (response.ok) text = await response.text();
 		} catch (e) {
 			// A host that is down and one whose answer the browser will not let a page
@@ -1581,13 +1586,34 @@ class MB_Editor {
 		return null !== (await this.importLibraryFromString(text, fullUrl));
 	}
 
+	static repositoryFileURL(fullUrl) {
+		// The address a web page can read the file of a Codeberg or GitHub file link from, or null if it is neither.
+
+		return MB_Editor.codebergFileURL(fullUrl) || MB_Editor.githubFileURL(fullUrl);
+	}
+
+	static githubFileURL(fullUrl) {
+		// The raw address of a GitHub file link, or null if it is not one:
+		// github.com/OWNER/REPO/{blob|raw}/REF/PATH becomes raw.githubusercontent.com/OWNER/REPO/REF/PATH
+		// REF may hold slashes (refs/heads/main), so REF/PATH is passed on whole.
+
+		const prefix = ['https://github.com/', 'http://github.com/'].find((p) => fullUrl.startsWith(p));
+		if (!prefix) return null;
+		const parts = fullUrl.slice(prefix.length).split(/[?#]/)[0].split('/');
+		if (parts.length < 5) return null;
+		const [owner, repo, route] = parts;
+		if (!['blob', 'raw'].includes(route)) return null;
+		if (!parts[parts.length - 1]) return null; // a folder, not a file
+		return `https://raw.githubusercontent.com/${owner}/${repo}/${parts.slice(3).join('/')}`;
+	}
+
 	static codebergFileURL(fullUrl) {
 		// The API address of a Codeberg file link, or null if it is not one:
 		// OWNER/REPO/{src|raw}/{branch|commit|tag}/REF/PATH becomes api/v1/repos/OWNER/REPO/raw/PATH?ref=REF
 
 		const prefix = ['https://codeberg.org/', 'http://codeberg.org/'].find((p) => fullUrl.startsWith(p));
 		if (!prefix) return null;
-		const parts = fullUrl.slice(prefix.length).split('?')[0].split('/');
+		const parts = fullUrl.slice(prefix.length).split(/[?#]/)[0].split('/');
 		if (parts.length < 6) return null;
 		const [owner, repo, route, refKind, ref] = parts;
 		if (!['src', 'raw'].includes(route)) return null;
@@ -3240,8 +3266,8 @@ class MB_Editor {
 		try { fileName = decodeURIComponent(fileName); } catch (e) { /* not encoded: keep it as it is */ }
 		let data;
 		try {
-			// A web page cannot read a Codeberg file page, but can read its API address.
-			const response = await fetch(MB_Editor.codebergFileURL(path) || address);
+			// A web page cannot read a Codeberg or GitHub file page, but can read the file's own address.
+			const response = await fetch(MB_Editor.repositoryFileURL(path) || address);
 			if (!response.ok) throw new Error(response.status + ' ' + response.statusText);
 			data = MB_Editor.isTextFile(fileName)
 				? await response.text() : new Uint8Array(await response.arrayBuffer());
