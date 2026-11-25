@@ -1,6 +1,6 @@
 module Turtle Output
 author MicroBlocks
-version 1 5 
+version 1 6
 depends _TFT 
 description 'Draw with turtle geometry on boards with a TFT display, such as the M5Stack, M5Stick, Citilab ED1, (discontinued) IoT-Bus, or Boardie.
 
@@ -24,6 +24,7 @@ variables _turtleX _turtleY _turtleHeading _turtlePenIsDown _turtleColor
   spec ' ' 'pen down' 'pen down'
   spec ' ' 'pen up' 'pen up'
   spec ' ' 'set pen color to' 'set pen color to _' 'color' 16777215
+  spec 'r' 'pen color' 'pen color'
   spec ' ' 'setPenToRandomColor' 'set pen to random color'
   space
   spec ' ' 'go to x' 'go to x _ y _' 'auto auto' '10' '10'
@@ -95,6 +96,10 @@ to 'set pen color to' color {
   _turtleColor = color
 }
 
+to 'pen color' {
+  return _turtleColor
+}
+
 to setHeading a {
   _turtleHeading = ((a * 100) % 36000)
 }
@@ -130,4 +135,5 @@ to turtle_x {
 to turtle_y {
   return (_turtleY >> 14)
 }
+
 
