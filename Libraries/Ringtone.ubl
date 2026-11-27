@@ -3,7 +3,10 @@ author MicroBlocks
 version 1 3 
 depends _Tone 
 description 'Plays tunes in RTTTL (Ringtone Text Transfer Language) a language developed by Nokia to store ringtones.
-Also known as Nokring.'
+Also known as Nokring.
+
+Visit our [wiki](https://wiki.microblocks.fun/en/libraries "wiki") for more information.
+'
 variables '_RTTTL default duration' '_RTTTL default octave' '_RTTTL bpm' '_RTTTL song name' 
 
 	spec 'r' '_RTTTL parse control from' '_RTTTL parse control from _' 'str' ''
