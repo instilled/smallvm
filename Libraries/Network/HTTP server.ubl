@@ -3,7 +3,10 @@ author MicroBlocks
 version 1 3
 depends WiFi
 tags http network
-description 'Create an HTTP server in MicroBlocks. You can use this library to allow remote control for your Wifi-enabled board.'
+description 'Create an HTTP server in MicroBlocks. You can use this library to allow remote control for your Wifi-enabled board.
+
+Visit our [wiki](https://wiki.microblocks.fun/en/network_libraries/http-server "wiki") for more information.
+'
 
 	spec 'r' '[net:httpServerGetRequest]' 'HTTP server request : binary data _ : port _' 'bool num' false 8080
 	spec 'r' 'request method' 'method of request _' 'str' ''
