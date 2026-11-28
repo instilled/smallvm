@@ -1,7 +1,12 @@
 module 'BLE Scanner' Input
 author MicroBlocks
 version 1 0 
-description ''
+description 'BLE Scanner Library is a tool to monitor BLE device advertisements and gain access to BLE characteristics. Most useful of these is the device name. 
+
+BLE devices have either a short or a long name assigned, and they can be identified in the scan lists with those names.
+
+Visit our [wiki](https://wiki.microblocks.fun/en/network_libraries/ble-scanner "wiki") for more information.
+'
 variables _bleScan_data 
 
   spec 'r' 'bleScan_scanReceived' 'scan received'
