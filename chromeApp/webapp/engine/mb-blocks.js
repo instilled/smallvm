@@ -3685,7 +3685,8 @@ CommandBlockMorph.prototype.snap = function (hand) {
 		// adjust position of wrapping block
 		this.moveBy(target.point.subtract(cslot.slotAttachPoint()));
 
-		// wrap c-slot around target
+		// wrap c-slot around target, which is then no script's top block
+		target.element.removeHighlight();
 		cslot.nestedBlock(target.element);
 		if (before instanceof CommandBlockMorph) {
 			before.nextBlock(this);
@@ -3700,6 +3701,7 @@ CommandBlockMorph.prototype.snap = function (hand) {
 		);
 	}
 	this.fixBlockColor();
+	CommandBlockMorph.uber.snap.call(this); // redraws the script's halo, and takes mine off if I am no longer a top
 	if (this.snapSound) {
 		this.snapSound.play();
 	}
