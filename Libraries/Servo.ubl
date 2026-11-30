@@ -3,6 +3,8 @@ author MicroBlocks
 version 1 4 
 tags servo motor angle rotation position 
 description 'Control both positional (angle) and rotational servo motors.
+
+Visit our [wiki](https://wiki.microblocks.fun/en/libraries "wiki") for more information.
 '
 variables _servoPin _servoPulseWidth 
 

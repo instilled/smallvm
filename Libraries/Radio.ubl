@@ -2,7 +2,10 @@ module Radio Comm
 author MicroBlocks
 version 1 3 
 tags radio communication messaging network 
-description 'Send and receive messages between micro:bit boards via their built-in radio system.'
+description 'Send and receive messages between micro:bit and Calliope boards via their built-in radio system.
+
+Visit our [wiki](https://wiki.microblocks.fun/en/libraries "wiki") for more information.
+'
 
 	spec ' ' '[radio:sendInteger]' 'radio send number _' 'num' 123
 	spec ' ' '[radio:sendString]' 'radio send string _' 'str' 'Hello!'
