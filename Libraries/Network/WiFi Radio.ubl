@@ -10,6 +10,8 @@ A message can contain a string, a number, or both. Messages are received by all 
 This library is similar to the Radio library, but messages are sent via UDP over WiFi instead of the Nordic radio system. Since UDP supports larger packets, this library can send longer strings.
 
 This library can only communicate with other boards that support WiFi; it cannot interoperate with Nordic-based boards like the micro:bit.
+
+Visit our [wiki](https://wiki.microblocks.fun/en/network_libraries/wifi-radio "wiki") for more information.
 '
 variables _wifiRadio_broadcastAddr _wifiRadio_group _wifiRadio_lastNumber _wifiRadio_lastString 
 

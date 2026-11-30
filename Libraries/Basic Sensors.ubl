@@ -1,7 +1,8 @@
 module 'Basic Sensors' Input
 author MicroBlocks
 version 1 2
-description 'Provides blocks to read tilt in the three axes, acceleration, temperature and light level. Many boards come with this particular set of sensors, such as the micro:bit, the Circuit Playground Express, the Calliope or the Citilab ED1.'
+description 'Provides blocks to read tilt in the three axes, acceleration, temperature and light level. Many boards come with this particular set of sensors, such as the micro:bit, the Circuit Playground Express, the Calliope or the Citilab ED1.
+Visit our [wiki](https://wiki.microblocks.fun/en/libraries "wiki") for more information.'
 tags tilt acceleration light sensor
 choices accelerometerRange '1' '2' '4' '8'
 

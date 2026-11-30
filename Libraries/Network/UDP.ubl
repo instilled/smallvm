@@ -3,7 +3,10 @@ author MicroBlocks
 version 1 0 
 depends WiFi 
 tags udp network 
-description 'Blocks to send and receive UDP packets.'
+description 'Blocks to send and receive UDP packets.
+
+Visit our [wiki](https://wiki.microblocks.fun/en/network_libraries/udp "wiki") for more information.
+'
 
   spec ' ' '[net:udpStart]' 'UDP start port _' 'auto' 5000
   spec ' ' '[net:udpStop]' 'UDP stop'

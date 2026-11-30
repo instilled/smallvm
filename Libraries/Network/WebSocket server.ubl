@@ -3,7 +3,10 @@ author MicroBlocks
 version 1 1 
 depends WiFi 
 tags websockets network 
-description 'Blocks to build your own (very) simple websockets server. The websockets server runs on port 81.'
+description 'Blocks to build your own (very) simple websockets server. The websockets server runs on port 81.
+
+Visit our [wiki](https://wiki.microblocks.fun/en/network_libraries/websocket-server "wiki") for more information.
+'
 
 	spec ' ' 'start WebSocket server' 'start WebSocket server'
 	spec 'r' '[net:webSocketLastEvent]' 'last WebSocket event'
