@@ -1944,7 +1944,7 @@ OBJ primAnalogRead(int argCount, OBJ *args) {
 			-1, -1, -1, -1, -1, -1, -1, -1};
 	#endif
 
-	static int ledcChannelForPin(int pin) {
+	int ledcChannelForPin(int pin) {
 		// Return the LEDC channel used by the given pin or 0 if none.
 		// Note: LEDC channels 0-1 and 8-9 are reserved for Tone
 
@@ -1975,7 +1975,7 @@ OBJ primAnalogRead(int argCount, OBJ *args) {
 		}
 	}
 
-	static void pinDetach(int pin) {
+	void pinDetach(int pin) {
 		if (pin < 0) return;
 		int channel = ledcChannelForPin(pin);
 		if (channel) {

@@ -541,7 +541,9 @@ static OBJ primI2SBeginInput(int argCount, OBJ *args) {
 	int inputPin = mapDigitalPinNum(obj2int(args[1]));
 	int isPDM = (args[2] == trueObj);
 	int clockPin = mapDigitalPinNum(obj2int(args[3]));
+	if ((inputPin < 0) || (clockPin < 0)) return fail(badPinError);
 	int wordClockPin = mapDigitalPinNum(obj2int(args[4]));
+	if ((wordClockPin < 0) && !isPDM) return fail(badPinError);
 	if (inputOnlyPin(clockPin) || inputOnlyPin(wordClockPin)) {
 		outputString("Pin is input only");
 		return fail(badPinError);
@@ -567,54 +569,13 @@ static OBJ primI2SBeginOutput(int argCount, OBJ *args) {
 	int outputPin = mapDigitalPinNum(obj2int(args[1]));
 	int clockPin = mapDigitalPinNum(obj2int(args[2]));
 	int wordClockPin = mapDigitalPinNum(obj2int(args[3]));
-	if (inputOnlyPin(clockPin) || inputOnlyPin(wordClockPin)) {
+	if ((outputPin < 0) || (clockPin < 0) || (wordClockPin < 0)) return fail(badPinError);
+	if (inputOnlyPin(outputPin) || inputOnlyPin(clockPin) || inputOnlyPin(wordClockPin)) {
 		outputString("Pin is input only");
 		return fail(badPinError);
 	}
-
 
 	startI2S(sampleRate, false, clockPin, wordClockPin, -1, outputPin);
-	return falseObj;
-}
-
-static OBJ primI2SBegin(int argCount, OBJ *args) {
-	// I2S needs two clock pins pins and either an input pin, and output pin, or both.
-	// args[0]: sample rate
-	// args[1]: bit clock (BCK / SCK / CLK)
-	// args[2]: left/right word clock (LRCK / WS)
-	// args[3]: input pin (DATA / SD)
-	// args[4]: output pin (DATA / SD)
-	// args[5] (optional): true if device uses PDM (pulse density modulation
-	// Note: PDM decoding is available on ESP32 only
-	// args[6] (optional): buffer size in samples (range: 8-1023)
-
-	if (!isInt(args[0])) fail(needsIntegerError);
-
-	// optional pin args
-	if ((argCount > 4) &&
-		!(isInt(args[1]) && isInt(args[2]) && isInt(args[3]) && isInt(args[4]))) {
-			fail(needsIntegerError);
-	}
-
-	int sampleRate = obj2int(args[0]);
-	int clockPin = mapDigitalPinNum(obj2int(args[1]));
-	int wordClockPin = mapDigitalPinNum(obj2int(args[2]));
-	int inputPin = mapDigitalPinNum(obj2int(args[3]));
-	int outputPin = mapDigitalPinNum(obj2int(args[4]));
-	int isPDM = (argCount > 5) && args[5] == trueObj;
-	int bufferSize = ((argCount > 6) && isInt(args[6])) ? obj2int(args[6]) : I2S_BUFFER_SIZE;
-
-	if (inputOnlyPin(clockPin) || inputOnlyPin(wordClockPin)) {
-		outputString("Pin is input only");
-		return fail(badPinError);
-	}
-
-	if (sampleRate < 10000) sampleRate = sampleRate; // minimum sample rates on ESP32 is 10000!
-	if (bufferSize < 8) bufferSize = 8; // minimum on ESP32
-	if (bufferSize > 1023) bufferSize = 1023; // limit on ESP32
-
-	startI2S(sampleRate, isPDM, clockPin, wordClockPin, inputPin, outputPin);
-	i2sSampleRate = sampleRate;
 	return falseObj;
 }
 
