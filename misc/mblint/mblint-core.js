@@ -323,7 +323,7 @@
 			why: 'The loader keeps only the last one, so the first is dead.',
 			bad: 'to f { ... }\nto f { ... }', good: 'to f { ... }' },
 		{ id: 'MB005', severity: 'error', title: 'undeclared variable',
-			checks: "A variable that is not a parameter, a local or a 'variables' global. Error when it is read and never set. Warning when it is only updated with '+=', when it is set but not declared and looks like a global ('_' prefix, a case twin, or read elsewhere), or when it is a '_' global of a library not in 'depends'.",
+			checks: "A variable that is not a parameter, a local or a 'variables' global. Error when it is read and never set. Warning when it is only updated with '+=', when it is set but not declared and looks like a global ('_' prefix, a case twin, or read elsewhere), or when it is a '_' global of a library not in 'depends', read or set.",
 			why: 'An undeclared read is always 0. An undeclared set compiles as a local that restarts at 0 on every call, and a misspelt or mis-cased name is a different variable.',
 			bad: "variables _np_hasWhite\nto f { if _np_haswhite { ... } }", good: "variables _np_hasWhite\nto f { if _np_hasWhite { ... } }" },
 		{ id: 'MB006', severity: 'error', title: 'menu that is not declared',
@@ -633,14 +633,20 @@
 					const hint = near ? ` The declared global '${near}' differs only in case; names are case-sensitive.` : '';
 					const caseNote = near ? `; '${near}' differs only in case` : '';
 					// a leading '_' marks a library's own global, as in Rhythm's '_rhy_beat_duration'
-					const owner = (near || !name.startsWith('_')) ? null : globalOwner(index, name, mod);
-					if (owner && !isProject) {
-						if (r.read && !r.assigned) {
-							add('MB005', 'warning', r.line,
-								`'${name}' is a global of '${owner}', which this library does not depend on`,
-								`'${name}' in ${u.what} is a global of '${owner}', so it is only shared when '${owner}' is loaded too; otherwise it ` +
-								`reads as 0. Add '${owner}' to 'depends' if it is required.`);
-						}
+					const owner = (near || !name.startsWith('_') || isProject) ? null : globalOwner(index, name, mod);
+					if (owner && r.read && !r.assigned) {
+						add('MB005', 'warning', r.line,
+							`'${name}' is a global of '${owner}', which this library does not depend on`,
+							`'${name}' in ${u.what} is a global of '${owner}', so it is only shared when '${owner}' is loaded too; otherwise it ` +
+							`reads as 0. Add '${owner}' to 'depends' if it is required.`);
+					} else if (owner) {
+						// set here too: a local unless the owner happens to be loaded
+						add('MB005', 'warning', r.line, `'${name}' is set but not declared; it is a global of '${owner}'`,
+							`'${name}' in ${u.what} is set but not declared, so it compiles as a local that starts at 0 ` +
+							`on every call. It is a global of '${owner}', which this library does not depend on, so ` +
+							`it keeps its value only when '${owner}' is loaded too, and then shares it. Add it to 'variables' ` +
+							`to keep its value (it is still the same global as in '${owner}' when both are loaded), or add ` +
+							`'${owner}' to 'depends'.`);
 					} else if (r.read && !r.assigned) {
 						add('MB005', 'error', r.line, `'${name}' is undeclared${caseNote}`,
 							`'${name}' in ${u.what} is not a parameter, a local or a declared global, and ` +

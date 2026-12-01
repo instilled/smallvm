@@ -77,6 +77,14 @@ test("MB005: a '_' global of a library not in depends is a warning that names it
 	assert.match(got[0].message, /global of 'NeoPixel'/);
 });
 
+test("MB005: a '_' global of a library not in depends that is set here is a warning that names it", () => {
+	const got = only(lintText(mod("  spec 'r' 'fx_f' 'fx f'\nto fx_f {\n  _np_pin = 3\n  return _np_pin\n}\n")), 'MB005');
+	assert.equal(got.length, 1);
+	assert.equal(got[0].severity, 'warning');
+	assert.match(got[0].message, /^'_np_pin' is set but not declared; it is a global of 'NeoPixel'$/);
+	assert.match(got[0].detail, /Add it to 'variables' to keep its value \(it is still the same global as in 'NeoPixel'/);
+});
+
 test('MB005: a name only updated with += is a warning; = or local clears it', () => {
 	const inc = only(lintText(mod("  spec ' ' 'fx_f' 'fx f'\nto fx_f {\n  n += 1\n}\n")), 'MB005');
 	assert.equal(inc.length, 1);
