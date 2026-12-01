@@ -28,8 +28,8 @@ Use separate libraries to control:
 - OLED Graphic display (TFT or OLED Libs)
 - WIFI-ESP01 expansion board
 
-See https://www.robotistan.com,
-https://wiki.microblocks.fun/en/picobricks,
+See https://picobricks.com/
+Visit our [wiki](https://wiki.microblocks.fun/en/extension_libraries/picobricks-mb "wiki") for more information.
 https://github.com/Robotistan/picobricks-for-microbit-ext/tree/master
 '
 variables _pbmb_initialized _pbmb_pin_Button _pbmb_pin_Relay _pbmb_pin_Pot _pbmb_pin_LDR _pbmb_pin_Buzzer _pbmb_pin_RGB_LED _pbmb_pin_TX _pbmb_pin_RX _pbmb_motor_i2c _pbmb_touch_i2c _pbmb_pin_PIR _pbmb_pin_IRrecv i2cStat _pbmb_touched i2cBuffer _pbmb_kvTable _pbmb_lastKeyTouched _pbmb_current_config _pbmb_config_completed _pbmb_crcTable _pbmb_configNames _pbmb_configTable 
