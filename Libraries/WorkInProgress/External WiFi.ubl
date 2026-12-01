@@ -9,7 +9,7 @@ Same blocks as the WiFi library, including the hotspot channel (1 to 13) and IP 
 
 Wiring: board rx pin to the module tx, board tx pin to the module rx, and GND. Default pins: rx 16 and tx 17 on a Calliope mini (its WiFi module socket), rx 2 and tx 1 on other boards (on a micro:bit, P2 to module tx and P1 to module rx). Use "external WiFi module rx pin" for other pins. The module talks at 115200 baud.
 
-In advanced mode, "external WiFi AT" sends an AT command and reports the reply as a list of lines; commands such as AT+RST change the module behind the library''s back, and the next wifi connect sets it up again.
+In advanced mode, "external WiFi AT" sends an AT command and reports the reply as a list of lines; commands such as AT+RST change the module behind the library''s back, and the next wifi connect sets it up again. "wifi ping" reports the round trip time to a host in milliseconds, or -1 if the module is not connected or the host does not answer.
 
 Importing External WiFi replaces the WiFi library in a project, and importing WiFi switches back.
 
@@ -30,12 +30,15 @@ variables _extwifi_ready _extwifi_mac _extwifi_connected _extwifi_busy _extwifi_
   spec ' ' 'extwifi_set_rx_tx_pins' 'external WiFi module rx pin _ tx pin _' 'num num' 2 1
   advanced
   spec 'r' 'extwifi_at' 'external WiFi AT _ : timeout _ ms' 'str num' '+GMR' 1000
+  spec 'r' 'extwifi_ping' 'wifi ping _' 'str' 'microblocks.fun'
   spec 'r' '_extwifi_connected?' '_extwifi_connected?'
   spec 'r' '_extwifi_init' '_extwifi_init'
   spec ' ' '_extwifi_open' '_extwifi_open'
   spec 'r' '_extwifi_join' '_extwifi_join _ _' 'str str' '' ''
   spec 'r' '_extwifi_ip' '_extwifi_ip'
   spec 'r' '_extwifi_field' '_extwifi_field _ _' 'auto str' '' ''
+  spec 'r' '_extwifi_pingResult' '_extwifi_pingResult _' 'auto' ''
+  spec 'r' '_extwifi_isNumber' '_extwifi_isNumber _' 'str' ''
   spec ' ' '_extwifi_mdns' '_extwifi_mdns _' 'str' 'microblocks'
   spec ' ' '_extwifi_blink' '_extwifi_blink'
   spec ' ' '_extwifi_lock' '_extwifi_lock'
@@ -322,6 +325,45 @@ to extwifi_at cmd optionalTimeout {
   }
   '_extwifi_unlock'
   return lines
+}
+
+to extwifi_ping host {
+  comment 'Ping a host and report the round trip time in ms. Reports -1 when the module is not connected, or on timeout or error. Needs a wifi connection first.'
+  if (not ('_extwifi_connected?')) {
+    return -1
+  }
+  comment 'A bad host name can keep the module busy for about 13 seconds before it answers ERROR, so the timeout is generous. A reachable host answers in well under a second.'
+  local 'reply' (extwifi_at ('[data:join]' '+PING="' host '"') 15000)
+  return ('_extwifi_pingResult' reply)
+}
+
+to '_extwifi_pingResult' lines {
+  comment 'Report the ms from a ping reply, or -1. The time is on a line that starts with +, as +271 on an ESP8266 or +PING:271 on an ESP32. +timeout, +PING:TIMEOUT, ERROR and a missing reply all give -1.'
+  for line lines {
+    if (('[data:find]' '+' line) == 1) {
+      local 'n' ('[data:copyFromTo]' line 2)
+      if (('[data:find]' 'PING:' n) == 1) {
+        n = ('[data:copyFromTo]' n 6)
+      }
+      if ('_extwifi_isNumber' n) {
+        return (n * 1)
+      }
+    }
+  }
+  return -1
+}
+
+to '_extwifi_isNumber' s {
+  comment 'True when s is one or more digits and nothing else.'
+  if ((size s) == 0) {
+    return false
+  }
+  for i (size s) {
+    if (or (('[data:unicodeAt]' i s) < 48) (('[data:unicodeAt]' i s) > 57)) {
+      return false
+    }
+  }
+  return true
 }
 
 to extwifi_set_rx_tx_pins rx tx {
