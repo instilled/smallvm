@@ -286,15 +286,20 @@
 	}
 
 	function globalOwner(index, name, mod) {
-		// The library in the index that declares this global, other than mod itself.
+		// The libraries in the index that declare this global, other than mod itself, as
+		// text such as "'Tone' and 'AMRadioTone'", or null. AMRadioTone declares Tone's globals
+		// so the two share them, so naming only the first would name the wrong one.
 		if (!index.globals) {
 			index.globals = new Map();
 			for (const e of index.entries) for (const m of e.mods) for (const v of m.vars.keys()) {
-				if (!index.globals.has(v)) index.globals.set(v, m.name);
+				const owners = index.globals.get(v) || [];
+				if (!owners.includes(m.name)) owners.push(m.name);
+				index.globals.set(v, owners);
 			}
 		}
-		const owner = index.globals.get(name);
-		return (owner && owner !== mod.name) ? owner : null;
+		const owners = (index.globals.get(name) || []).filter((o) => o !== mod.name).map((o) => `'${o}'`);
+		if (!owners.length) return null;
+		return owners.length === 1 ? owners[0] : `${owners.slice(0, -1).join(', ')} and ${owners.at(-1)}`;
 	}
 
 	// ***** Rule table *****
@@ -640,17 +645,17 @@
 					const owner = (near || !name.startsWith('_') || isProject) ? null : globalOwner(index, name, mod);
 					if (owner && r.read && !r.assigned) {
 						add('MB005', 'warning', r.line,
-							`'${name}' is a global of '${owner}', which this library does not depend on`,
-							`'${name}' in ${u.what} is a global of '${owner}', so it is only shared when '${owner}' is loaded too; otherwise it ` +
-							`reads as 0. Add '${owner}' to 'depends' if it is required.`);
+							`'${name}' is a global of ${owner}, which this library does not depend on`,
+							`'${name}' in ${u.what} is a global of ${owner}, so it is only shared when ${owner} is loaded too; otherwise it ` +
+							`reads as 0. Add ${owner} to 'depends' if it is required.`);
 					} else if (owner) {
 						// set here too: a local unless the owner happens to be loaded
-						add('MB005', 'warning', r.line, `'${name}' is set but not declared; it is a global of '${owner}'`,
+						add('MB005', 'warning', r.line, `'${name}' is set but not declared; it is a global of ${owner}`,
 							`'${name}' in ${u.what} is set but not declared, so it compiles as a local that starts at 0 ` +
-							`on every call. It is a global of '${owner}', which this library does not depend on, so ` +
-							`it keeps its value only when '${owner}' is loaded too, and then shares it. Add it to 'variables' ` +
-							`to keep its value (it is still the same global as in '${owner}' when both are loaded), or add ` +
-							`'${owner}' to 'depends'.`);
+							`on every call. It is a global of ${owner}, which this library does not depend on, so ` +
+							`it keeps its value only when ${owner} is loaded too, and then shares it. Add it to 'variables' ` +
+							`to keep its value (it is still the same global as in ${owner} when both are loaded), or add ` +
+							`${owner} to 'depends'.`);
 					} else if (r.read && !r.assigned) {
 						add('MB005', 'error', r.line, `'${name}' is undeclared${caseNote}`,
 							`'${name}' in ${u.what} is not a parameter, a local or a declared global, and ` +

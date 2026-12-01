@@ -85,6 +85,12 @@ test("MB005: a '_' global of a library not in depends that is set here is a warn
 	assert.match(got[0].detail, /Add it to 'variables' to keep its value \(it is still the same global as in 'NeoPixel'/);
 });
 
+test("MB005: a '_' global that several libraries declare names each of them", () => {
+	const got = only(lintText(mod("  spec 'r' 'fx_f' 'fx f'\nto fx_f {\n  return _toneLoopOverhead\n}\n")), 'MB005');
+	assert.equal(got.length, 1);
+	assert.match(got[0].message, /is a global of 'AMRadioTone' and 'Tone', which/);
+});
+
 test('MB005: a name only updated with += is a warning; = or local clears it', () => {
 	const inc = only(lintText(mod("  spec ' ' 'fx_f' 'fx f'\nto fx_f {\n  n += 1\n}\n")), 'MB005');
 	assert.equal(inc.length, 1);
