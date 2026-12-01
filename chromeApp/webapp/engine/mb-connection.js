@@ -816,7 +816,11 @@ class MB_Connection {
 			}
 			if (out.length > 1) out.pop(); // remove trailing ', '
 			if (total > sentCount) {
-				out.push(' ... and ' + (total - sentCount) + ' more bytes');
+				if (total < 65535) {
+					out.push(' ... and ' + (total - sentCount) + ' more bytes');
+				} else {
+					out.push(' ... and over ' + (total - sentCount) + ' more bytes');
+				}
 			}
 			out.push(')');
 			return out.join('');

@@ -813,6 +813,7 @@ static void sendValueMessage(uint8 msgType, uint8 chunkOrVarIndex, OBJ value) {
 		char *dst = &data[1];
 		// total bytecount
 		int byteCount = BYTES(value);
+		if (byteCount > 65534) byteCount = 65535; // 65535 means over 65534
 		*dst++ = byteCount & 0xFF;
 		*dst++ = (byteCount >> 8) & 0xFF;
 		uint8 *bytes = (uint8 *) &FIELD(value, 0);
