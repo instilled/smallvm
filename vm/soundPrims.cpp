@@ -681,7 +681,7 @@ static OBJ primGPIOOutputBegin(int argCount, OBJ *args) {
 	// args[1]: audio output pin
 
 	if (argCount < 2) return fail(notEnoughArguments);
-	if (!isInt(args[0]) || !isInt(args[0])) fail(needsIntegerError);
+	if (!isInt(args[0]) || !isInt(args[1])) fail(needsIntegerError);
 
 	int sampleRate = obj2int(args[0]);
 	int gpioPin = mapDigitalPinNum(obj2int(args[1]));
