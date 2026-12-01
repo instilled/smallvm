@@ -49,6 +49,7 @@ Useful options (`--help` has the full list):
 | MB010 | info | computed broadcast or call name |
 | MB011 | error | depends names no library |
 | MB012 | error | spec and function disagree on inputs |
+| MB013 | warning | local with no `local` block |
 
 Some rules raise a finding at a lower severity when the case is milder; `--explain` says which.
 
