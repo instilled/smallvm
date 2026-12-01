@@ -1,6 +1,6 @@
 module 'External WiFi' Comm
 author MicroBlocks
-version 0 6 
+version 0 7 
 implements WiFi 
 tags communication network wifi 'esp-at' calliope 
 description 'Connect to a WiFi network through an external ESP-AT WiFi module on two serial pins, such as the Calliope WiFi module (ESP32-C3, ESP-AT 3.3). Use it on boards without WiFi, for example a micro:bit or Calliope mini.
@@ -8,6 +8,8 @@ description 'Connect to a WiFi network through an external ESP-AT WiFi module on
 Same blocks as the WiFi library, including the hotspot channel (1 to 13) and IP inputs. Used with External HTTP client, which has the same blocks as HTTP client, so projects written for WiFi and HTTP client (for example the SmartIoT library) work unchanged.
 
 Wiring: board rx pin to the module tx, board tx pin to the module rx, and GND. Default pins: rx 16 and tx 17 on a Calliope mini (its WiFi module socket), rx 2 and tx 1 on other boards (on a micro:bit, P2 to module tx and P1 to module rx). Use "external WiFi module rx pin" for other pins. The module talks at 115200 baud.
+
+In advanced mode, "external WiFi AT" sends an AT command and reports the reply as a list of lines; commands such as AT+RST change the module behind the library''s back, and the next wifi connect sets it up again. "wifi ping" reports the round trip time to a host in milliseconds, or -1 if the module is not connected or the host does not answer.
 
 Importing External WiFi replaces the WiFi library in a project, and importing WiFi switches back.
 
@@ -26,11 +28,17 @@ variables _extwifi_ready _extwifi_mac _extwifi_connected _extwifi_busy _extwifi_
   spec ' ' '[net:allowWiFiAndBLE]' 'allow WiFi while using BLE _' 'bool' true
   space
   spec ' ' 'extwifi_set_rx_tx_pins' 'external WiFi module rx pin _ tx pin _' 'num num' 2 1
+  advanced
+  spec 'r' 'extwifi_at' 'external WiFi AT _ : timeout _ ms' 'str num' '+GMR' 1000
+  spec 'r' 'extwifi_ping' 'wifi ping _' 'str' 'microblocks.fun'
   spec 'r' '_extwifi_connected?' '_extwifi_connected?'
   spec 'r' '_extwifi_init' '_extwifi_init'
+  spec ' ' '_extwifi_open' '_extwifi_open'
   spec 'r' '_extwifi_join' '_extwifi_join _ _' 'str str' '' ''
   spec 'r' '_extwifi_ip' '_extwifi_ip'
   spec 'r' '_extwifi_field' '_extwifi_field _ _' 'auto str' '' ''
+  spec 'r' '_extwifi_pingResult' '_extwifi_pingResult _' 'auto' ''
+  spec 'r' '_extwifi_isNumber' '_extwifi_isNumber _' 'str' ''
   spec ' ' '_extwifi_mdns' '_extwifi_mdns _' 'str' 'microblocks'
   spec ' ' '_extwifi_blink' '_extwifi_blink'
   spec ' ' '_extwifi_lock' '_extwifi_lock'
@@ -122,19 +130,9 @@ to '_extwifi_field' data key {
 
 to '_extwifi_init' {
   comment 'Open the serial link and reset the module. Reports true when the module answers.'
-  if (_extwifi_tx == 0) {
-    comment 'Default pins: the Calliope mini WiFi socket (17, 16), else pins 1 and 2'
-    if (('[data:find]' 'Calliope' (boardType)) > 0) {
-      _extwifi_tx = 17
-      _extwifi_rx = 16
-    } else {
-      _extwifi_tx = 1
-      _extwifi_rx = 2
-    }
-  }
   _extwifi_ready = false
   _extwifi_connected = false
-  '[serial:open]' 115200 _extwifi_rx _extwifi_tx
+  '_extwifi_open'
   local 'ok' false
   local 'junk' ('_extwifi_read_all' 100)
   repeat 3 {
@@ -215,6 +213,20 @@ to '_extwifi_mdns' name {
   ok = ('_extwifi_wait' 'OK' 2000)
 }
 
+to '_extwifi_open' {
+  if (_extwifi_tx == 0) {
+    comment 'Default pins: the Calliope mini WiFi socket (17, 16), else pins 1 and 2'
+    if (('[data:find]' 'Calliope' (boardType)) > 0) {
+      _extwifi_tx = 17
+      _extwifi_rx = 16
+    } else {
+      _extwifi_tx = 1
+      _extwifi_rx = 2
+    }
+  }
+  '[serial:open]' 115200 _extwifi_rx _extwifi_tx
+}
+
 to '_extwifi_read_all' timeout {
   comment 'Read until the serial line is quiet for timeout ms'
   local 'buffer' ''
@@ -269,6 +281,89 @@ to '_extwifi_wait' t timeout optionalFail {
     }
   }
   return false
+}
+
+to extwifi_at cmd optionalTimeout {
+  comment 'Send AT cmd and report the reply lines without the echo. Stops at OK, ERROR, FAIL or SEND FAIL, kept as the last line, or at the timeout. The module is not reset or set up.'
+  local 'timeout' (argOrDefault 2 1000)
+  '_extwifi_lock'
+  '_extwifi_open'
+  local 'junk' ('_extwifi_read_all' 20)
+  '_extwifi_send' cmd 0
+  local 'echo' ('[data:join]' 'AT' cmd)
+  local 'lf' ('[data:unicodeString]' 10)
+  local 'cr' ('[data:unicodeString]' 13)
+  local 'lines' ('[data:makeList]')
+  local 'rest' ''
+  local 'start' (millisOp)
+  repeatUntil ((millisSince start) > timeout) {
+    '_extwifi_still_busy'
+    local 'packet' ('[serial:read]')
+    if ((size packet) == 0) {
+      waitMillis 2
+    } else {
+      comment 'The last part has no line end yet'
+      local 'parts' ('[data:split]' ('[data:join]' rest packet) lf)
+      rest = (at 'last' parts)
+      '[data:delete]' 'last' parts
+      for part parts {
+        for line ('[data:split]' part cr) {
+          if (and ((size line) > 0) (line != echo)) {
+            '[data:addLast]' line lines
+            if (or (or (line == 'OK') (line == 'ERROR')) (or (line == 'FAIL') (line == 'SEND FAIL'))) {
+              '_extwifi_unlock'
+              return lines
+            }
+          }
+        }
+      }
+    }
+  }
+  comment 'Keep a line the timeout cut short'
+  for line ('[data:split]' rest cr) {
+    if (and ((size line) > 0) (line != echo)) {'[data:addLast]' line lines}
+  }
+  '_extwifi_unlock'
+  return lines
+}
+
+to extwifi_ping host {
+  comment 'Ping a host and report the round trip time in ms. Reports -1 when the module is not connected, or on timeout or error. Needs a wifi connection first.'
+  if (not ('_extwifi_connected?')) {
+    return -1
+  }
+  comment 'A bad host name can keep the module busy for about 13 seconds before it answers ERROR, so the timeout is generous. A reachable host answers in well under a second.'
+  local 'reply' (extwifi_at ('[data:join]' '+PING="' host '"') 15000)
+  return ('_extwifi_pingResult' reply)
+}
+
+to '_extwifi_pingResult' lines {
+  comment 'Report the ms from a ping reply, or -1. The time is on a line that starts with +, as +271 on an ESP8266 or +PING:271 on an ESP32. +timeout, +PING:TIMEOUT, ERROR and a missing reply all give -1.'
+  for line lines {
+    if (('[data:find]' '+' line) == 1) {
+      local 'n' ('[data:copyFromTo]' line 2)
+      if (('[data:find]' 'PING:' n) == 1) {
+        n = ('[data:copyFromTo]' n 6)
+      }
+      if ('_extwifi_isNumber' n) {
+        return (n * 1)
+      }
+    }
+  }
+  return -1
+}
+
+to '_extwifi_isNumber' s {
+  comment 'True when s is one or more digits and nothing else.'
+  if ((size s) == 0) {
+    return false
+  }
+  for i (size s) {
+    if (or (('[data:unicodeAt]' i s) < 48) (('[data:unicodeAt]' i s) > 57)) {
+      return false
+    }
+  }
+  return true
 }
 
 to extwifi_set_rx_tx_pins rx tx {
