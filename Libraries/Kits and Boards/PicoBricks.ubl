@@ -24,8 +24,8 @@ Use separate libraries to control:
 - Graphic display (OLED) or TFT
 - WIFI/Bluetooth expansion board
 
-See https://www.robotistan.com, 
-https://wiki.microblocks.fun/boards/pico
+See https://picobricks.com/ 
+Visit our [wiki](https://wiki.microblocks.fun/en/extension_libraries/picobricks "wiki") for more information.
 
 CHANGES:
 - switched to renamed DHT library: Temperature humidity (DHT11, DHT22)
