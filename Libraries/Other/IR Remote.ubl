@@ -7,6 +7,8 @@ description 'Sends and receives infrared remote control messages like the ones u
 Note: Transmitting IR does not work on ESP8266 boards.
 
 Receiving requires an IR receiver module, such as those built into the Circuit Playground Express and ED1 boards. Transmitting requires an IR transmitter LED, such as those built into the Circuit Playground Express and several M5 Stack products. Inexpensive IR LED transmitter and receivers are available for use with other boards.
+
+Visit our [wiki](https://wiki.microblocks.fun/en/extension_libraries/irremote "wiki") for more information.
 '
 variables _ir_pin _ir_pulse_times _ir_last_code _ir_last_device _ir_transmit_pin 
 

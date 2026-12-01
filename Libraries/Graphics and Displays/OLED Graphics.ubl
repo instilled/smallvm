@@ -33,6 +33,7 @@ Miroslav Klimos
 - added Zoom option for text
 - added support for 1.3in OLED (1106) - thanks to KwyjiboYue
 
+Visit our [wiki](https://wiki.microblocks.fun/en/extension_libraries/oled "wiki") for more information.
 '
 variables OLEDReady OLEDi2cAddr _GDBuffer _comMode _dcPin _delayGDUpd _displayType _eol _resetPin _textX _textY _dataPrefix _byteCount _imgData _imgWidth _imgHeight _ColumnOffset 
 
