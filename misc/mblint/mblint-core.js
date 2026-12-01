@@ -355,6 +355,10 @@
 			checks: "A spec with more input slots than the function has parameters (error), or fewer slots than parameters when the extra ones are used (warning).",
 			why: 'Extra slot values are thrown away; extra parameters are always 0 from the block.',
 			bad: "spec ' ' 'f' 'f _ _'\nto f a { ... }", good: "spec ' ' 'f' 'f _ _'\nto f a b { ... }" },
+		{ id: 'MB013', severity: 'warning', title: "local with no 'local' block",
+			checks: "A name set in a function or script that has no 'local' or 'for' for it there and is not a parameter or a global, when MB005 does not already report it. The 'local' block may come anywhere in the function, before or after the uses.",
+			why: 'It compiles as a local, so it works, but nothing says a local was meant: a misspelt or forgotten global looks exactly the same.',
+			bad: "to f p {\n  n = (p * 2)\n  return n\n}", good: "to f p {\n  local 'n' (p * 2)\n  return n\n}" },
 	];
 
 	// ***** Rules *****
@@ -582,8 +586,8 @@
 			}
 
 			// MB005 / MB010 per function and script
-			const units = mod.funcs.map((f) => ({ what: `function '${f.name}'`, params: f.params, body: f.body, line: f.line }))
-				.concat(mod.scripts.map((s) => ({ what: 'a script', params: [], body: s.body, line: s.line })));
+			const units = mod.funcs.map((f) => ({ what: `function '${f.name}'`, kind: 'function', params: f.params, body: f.body, line: f.line }))
+				.concat(mod.scripts.map((s) => ({ what: 'a script', kind: 'script', params: [], body: s.body, line: s.line })));
 			for (const u of units) {
 				if (!u.body) continue;
 				const refs = new Map(); // name -> {line, set, incremented, read, assigned}
@@ -661,6 +665,11 @@
 							`'${name}' in ${u.what} is set but not declared, so it compiles as a local ` +
 							'that starts at 0 on every call and is not kept or shared.' +
 							(hint || " Add it to 'variables' to keep it, or declare it with 'local'."));
+					} else {
+						add('MB013', 'warning', r.line, `'${name}' is set but has no 'local' block in this ${u.kind}`,
+							`'${name}' in ${u.what} is set but is not a parameter, a global or a 'local', so it compiles as a local ` +
+							'that starts at 0 on every call. That works, but a misspelt global looks the same. ' +
+							`Add a 'local' block for it anywhere in the ${u.kind}, or add it to 'variables' if it should keep its value.`);
 					}
 				}
 			}

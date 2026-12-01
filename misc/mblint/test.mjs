@@ -94,6 +94,18 @@ test('MB005: a name only updated with += is a warning; = or local clears it', ()
 	assert.equal(only(lintText(mod("  spec ' ' 'fx_f' 'fx f'\nto fx_f {\n  local 'n' 0\n  n += 1\n}\n")), 'MB005').length, 0);
 });
 
+test("MB013: a 'local' anywhere in the function or a 'for' clears it; MB005 cases are not repeated", () => {
+	const fn = (body) => only(lintText(mod("  spec ' ' 'fx_f' 'fx f'\nto fx_f {\n" + body + '}\n')), 'MB013');
+	assert.equal(fn('  n = 1\n  say n\n').length, 1);
+	assert.equal(fn('  n = 1\n  say n\n  local n 2\n').length, 0);
+	assert.equal(fn('  for n 3 {\n    n = (n * 2)\n  }\n').length, 0);
+	assert.equal(fn('  _n = 1\n  say _n\n').length, 0); // MB005
+	assert.equal(fn('  n += 1\n').length, 0); // MB005
+	const r = MBLint.RULES.find((x) => x.id === 'MB013');
+	assert.equal(only(lintText(mod(r.bad + '\n')), 'MB013').length, 1);
+	assert.deepEqual(only(lintText(mod(r.good + '\n')), 'MB013'), []);
+});
+
 test('MB007: the --explain example raises it, and its good version does not', () => {
 	const r = MBLint.RULES.find((x) => x.id === 'MB007');
 	assert.ok(only(lintText(mod(r.bad + '\n')), 'MB007').length === 1);
