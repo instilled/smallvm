@@ -19,7 +19,7 @@ variables _audioFrequencies _audioSampleRate _audioHalfPeriod
   spec ' ' 'audio_start_output' 'start i2s output sample rate _ out pin _ #BR# bit clock pin _ word clock pin _' 'num num num num' 16000 7 15 16
   spec ' ' 'audio_stop' 'stop i2s'
   space
-  spec ' ' '[sound:gpioOutputBegin]' 'start gpio output sample rate _ out pin _' 'num num' 16000 0
+  spec ' ' 'startGpioOutputSample' 'start gpio output sample rate _ out pin _' 'num num' 16000 0
   spec ' ' '[sound:gpioOutputEnd]' 'stop gpio output'
   space
   spec ' ' 'audio_writeSamples' 'write audio samples _' 'str' 'aList'
@@ -40,7 +40,6 @@ Assumes that I2S output has been started.'
   local 'sampleMicros' (1000000 / _audioSampleRate)
   local 'out' (newList 30)
   '[data:delete]' 'all' out
-  _audioHalfPeriod = 0
   local 'isHigh' (booleanConstant false)
   local 'usecsRemaining' _audioHalfPeriod
   forever {
@@ -128,5 +127,13 @@ to audio_writeSamples sampleList {
     local 'n' ('[sound:writeSamples]' sampleList (written + 1))
     written += n
   }
+}
+
+to startGpioOutputSample sampleRate outputPin {
+  comment 'Start audio output on a GPIO pin.
+Uses the built-in DAC on DAC pins (25 and 26 on ESP32), otherwise PWM.
+Input (I2S) is not affected.'
+  '[sound:gpioOutputBegin]' sampleRate outputPin
+  _audioSampleRate = sampleRate
 }
 
