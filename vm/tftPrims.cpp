@@ -1403,8 +1403,8 @@ void tftSetHugePixel(int x, int y, int state) {
 		}
 		return;
 	#elif defined(HAS_LED_MATRIX)
-		// do nothing on boards with built-in TFT display
-		return;
+		// do nothing on boards with a built-in LED matrix
+		if (!isSpringbotGold) return;
 	#endif
 	int minDimension, xInset = 0, yInset = 0;
 	if (tft->width() > tft->height()) {
@@ -1432,8 +1432,8 @@ void tftSetHugePixelBits(int bits) {
 		display.showMicroBitPixels(bits, 1, 1);
 		return;
 	#elif defined(HAS_LED_MATRIX)
-		// do nothing on boards with built-in TFT display
-		return;
+		// do nothing on boards with a built-in LED matrix
+		if (!isSpringbotGold) return;
 	#endif
 	if (0 == bits) {
 		tftClear();

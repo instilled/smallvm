@@ -776,6 +776,7 @@ static OBJ primLightLevel(int argCount, OBJ *args) {
 }
 
 OBJ primMBEnableDisplay(int argCount, OBJ *args) {
+	if (isSpringbotGold) return falseObj; // // does not have 5x5 LED display
 	if (argCount > 0) {
 		disableLEDDisplay = (trueObj != args[0]);
 		if (disableLEDDisplay) {
@@ -1686,6 +1687,7 @@ OBJ primMBDrawShape(int argCount, OBJ *args) {
 	#if !defined(HAS_LED_MATRIX)
 		primDeferUpdates(0, NULL);
 	#endif
+	if (isSpringbotGold) primDeferUpdates(0, NULL); // Gold has a built-in OLED display
 	int srcMask = 1;
 	for (int dstY = y; dstY < (y + 5); dstY++) {
 		for (int dstX = x; dstX < (x + 5); dstX++) {
@@ -1713,6 +1715,7 @@ OBJ primMBDrawShape(int argCount, OBJ *args) {
 	#if !defined(HAS_LED_MATRIX)
 		primResumeUpdates(0, NULL);
 	#endif
+	if (isSpringbotGold) primResumeUpdates(0, NULL); // Gold has a built-in OLED display
 	return falseObj;
 }
 
