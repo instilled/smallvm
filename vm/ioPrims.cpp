@@ -1796,6 +1796,8 @@ int mapDigitalPinNum(int pinNum) {
 			return pinNum - 100; // allows access to unmapped IO pins 0-39 as 100-139
 		} else if ((1 <= pinNum) && (pinNum <= 4)) {
 			return ed1DigitalPinMap[pinNum - 1];
+		} else {
+			return -1;
 		}
 	#endif
 	#if defined(ARDUINO_SAMD_ATMEL_SAMW25_XPRO) || defined(ARDUINO_ARCH_ESP32) || defined(ARDUINO_ARCH_RP2040)
