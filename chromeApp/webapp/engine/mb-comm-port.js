@@ -45,6 +45,7 @@ class MB_CommPort {
 		// WebBluetooth state
 		this.bleDevice = null;
 		this.bleRxChar = null;
+		this.bleTxChar = null; // the board's notifications arrive on this one
 		this.bleSendInProgress = false;
 
 		// Boardie state
@@ -215,6 +216,7 @@ class MB_CommPort {
 			this.bleRxChar = await bleService.getCharacteristic(MICROBLOCKS_RX_CHAR_UUID);
 			await txChar.startNotifications();
 			txChar.addEventListener('characteristicvaluechanged', this.bleHandleRead.bind(this));
+			this.bleTxChar = txChar;
 			this.bleSendInProgress = false;
 		} catch (e) {
 			console.log('BLE connection failed:', e);
@@ -223,14 +225,28 @@ class MB_CommPort {
 		}
 	}
 
-	bleDisconnect() {
-		if (this.bleDevice) this.bleDevice.gatt.disconnect();
+	async bleDisconnect() {
+		// Stop notifications before closing the link. Otherwise Chrome on Linux keeps
+		// delivering them to this characteristic after a reconnect, not to the new one.
+		const device = this.bleDevice;
+		const txChar = this.bleTxChar;
+		this.bleTxChar = null;
+		if (txChar) {
+			// Wait at most 500 ms, so a board that has stopped answering cannot hold the link open
+			// until a reconnect has started, when the disconnect below would cut the new link.
+			const stopped = txChar.stopNotifications().catch((e) => {
+				console.log('BLE stopNotifications failed:', e);
+			});
+			await Promise.race([stopped, waitMSecs(500)]);
+		}
+		if (device) device.gatt.disconnect();
 		// bleHandleDisconnected will fire and clean up state
 	}
 
 	bleHandleDisconnected() {
 		console.log('BLE disconnected');
 		this.bleRxChar = null;
+		this.bleTxChar = null;
 		this.bleSendInProgress = false;
 		this.bleDevice = null;
 	}
