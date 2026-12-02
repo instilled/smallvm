@@ -286,15 +286,20 @@
 	}
 
 	function globalOwner(index, name, mod) {
-		// The library in the index that declares this global, other than mod itself.
+		// The libraries in the index that declare this global, other than mod itself, as
+		// text such as "'Tone' and 'AMRadioTone'", or null. AMRadioTone declares Tone's globals
+		// so the two share them, so naming only the first would name the wrong one.
 		if (!index.globals) {
 			index.globals = new Map();
 			for (const e of index.entries) for (const m of e.mods) for (const v of m.vars.keys()) {
-				if (!index.globals.has(v)) index.globals.set(v, m.name);
+				const owners = index.globals.get(v) || [];
+				if (!owners.includes(m.name)) owners.push(m.name);
+				index.globals.set(v, owners);
 			}
 		}
-		const owner = index.globals.get(name);
-		return (owner && owner !== mod.name) ? owner : null;
+		const owners = (index.globals.get(name) || []).filter((o) => o !== mod.name).map((o) => `'${o}'`);
+		if (!owners.length) return null;
+		return owners.length === 1 ? owners[0] : `${owners.slice(0, -1).join(', ')} and ${owners.at(-1)}`;
 	}
 
 	// ***** Rule table *****
@@ -323,7 +328,7 @@
 			why: 'The loader keeps only the last one, so the first is dead.',
 			bad: 'to f { ... }\nto f { ... }', good: 'to f { ... }' },
 		{ id: 'MB005', severity: 'error', title: 'undeclared variable',
-			checks: "A variable that is not a parameter, a local or a 'variables' global. Error when it is read and never set. Warning when it is only updated with '+=', when it is set but not declared and looks like a global ('_' prefix, a case twin, or read elsewhere), or when it is a '_' global of a library not in 'depends'.",
+			checks: "A variable that is not a parameter, a local or a 'variables' global. Error when it is read and never set. Warning when it is only updated with '+=', when it is set but not declared and looks like a global ('_' prefix, a case twin, or read elsewhere), or when it is a '_' global of a library not in 'depends', read or set.",
 			why: 'An undeclared read is always 0. An undeclared set compiles as a local that restarts at 0 on every call, and a misspelt or mis-cased name is a different variable.',
 			bad: "variables _np_hasWhite\nto f { if _np_haswhite { ... } }", good: "variables _np_hasWhite\nto f { if _np_hasWhite { ... } }" },
 		{ id: 'MB006', severity: 'error', title: 'menu that is not declared',
@@ -355,6 +360,10 @@
 			checks: "A spec with more input slots than the function has parameters (error), or fewer slots than parameters when the extra ones are used (warning).",
 			why: 'Extra slot values are thrown away; extra parameters are always 0 from the block.',
 			bad: "spec ' ' 'f' 'f _ _'\nto f a { ... }", good: "spec ' ' 'f' 'f _ _'\nto f a b { ... }" },
+		{ id: 'MB013', severity: 'warning', title: "local with no 'local' block",
+			checks: "A name set in a function or script that has no 'local' or 'for' for it there and is not a parameter or a global, when MB005 does not already report it. The 'local' block may come anywhere in the function, before or after the uses.",
+			why: 'It compiles as a local, so it works, but nothing says a local was meant: a misspelt or forgotten global looks exactly the same.',
+			bad: "to f p {\n  n = (p * 2)\n  return n\n}", good: "to f p {\n  local 'n' (p * 2)\n  return n\n}" },
 	];
 
 	// ***** Rules *****
@@ -582,8 +591,8 @@
 			}
 
 			// MB005 / MB010 per function and script
-			const units = mod.funcs.map((f) => ({ what: `function '${f.name}'`, params: f.params, body: f.body, line: f.line }))
-				.concat(mod.scripts.map((s) => ({ what: 'a script', params: [], body: s.body, line: s.line })));
+			const units = mod.funcs.map((f) => ({ what: `function '${f.name}'`, kind: 'function', params: f.params, body: f.body, line: f.line }))
+				.concat(mod.scripts.map((s) => ({ what: 'a script', kind: 'script', params: [], body: s.body, line: s.line })));
 			for (const u of units) {
 				if (!u.body) continue;
 				const refs = new Map(); // name -> {line, set, incremented, read, assigned}
@@ -633,14 +642,20 @@
 					const hint = near ? ` The declared global '${near}' differs only in case; names are case-sensitive.` : '';
 					const caseNote = near ? `; '${near}' differs only in case` : '';
 					// a leading '_' marks a library's own global, as in Rhythm's '_rhy_beat_duration'
-					const owner = (near || !name.startsWith('_')) ? null : globalOwner(index, name, mod);
-					if (owner && !isProject) {
-						if (r.read && !r.assigned) {
-							add('MB005', 'warning', r.line,
-								`'${name}' is a global of '${owner}', which this library does not depend on`,
-								`'${name}' in ${u.what} is a global of '${owner}', so it is only shared when '${owner}' is loaded too; otherwise it ` +
-								`reads as 0. Add '${owner}' to 'depends' if it is required.`);
-						}
+					const owner = (near || !name.startsWith('_') || isProject) ? null : globalOwner(index, name, mod);
+					if (owner && r.read && !r.assigned) {
+						add('MB005', 'warning', r.line,
+							`'${name}' is a global of ${owner}, which this library does not depend on`,
+							`'${name}' in ${u.what} is a global of ${owner}, so it is only shared when ${owner} is loaded too; otherwise it ` +
+							`reads as 0. Add ${owner} to 'depends' if it is required.`);
+					} else if (owner) {
+						// set here too: a local unless the owner happens to be loaded
+						add('MB005', 'warning', r.line, `'${name}' is set but not declared; it is a global of ${owner}`,
+							`'${name}' in ${u.what} is set but not declared, so it compiles as a local that starts at 0 ` +
+							`on every call. It is a global of ${owner}, which this library does not depend on, so ` +
+							`it keeps its value only when ${owner} is loaded too, and then shares it. Add it to 'variables' ` +
+							`to keep its value (it is still the same global as in ${owner} when both are loaded), or add ` +
+							`${owner} to 'depends'.`);
 					} else if (r.read && !r.assigned) {
 						add('MB005', 'error', r.line, `'${name}' is undeclared${caseNote}`,
 							`'${name}' in ${u.what} is not a parameter, a local or a declared global, and ` +
@@ -655,6 +670,11 @@
 							`'${name}' in ${u.what} is set but not declared, so it compiles as a local ` +
 							'that starts at 0 on every call and is not kept or shared.' +
 							(hint || " Add it to 'variables' to keep it, or declare it with 'local'."));
+					} else {
+						add('MB013', 'warning', r.line, `'${name}' is set but has no 'local' block in this ${u.kind}`,
+							`'${name}' in ${u.what} is set but is not a parameter, a global or a 'local', so it compiles as a local ` +
+							'that starts at 0 on every call. That works, but a misspelt global looks the same. ' +
+							`Add a 'local' block for it anywhere in the ${u.kind}, or add it to 'variables' if it should keep its value.`);
 					}
 				}
 			}

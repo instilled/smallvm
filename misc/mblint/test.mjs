@@ -77,6 +77,20 @@ test("MB005: a '_' global of a library not in depends is a warning that names it
 	assert.match(got[0].message, /global of 'NeoPixel'/);
 });
 
+test("MB005: a '_' global of a library not in depends that is set here is a warning that names it", () => {
+	const got = only(lintText(mod("  spec 'r' 'fx_f' 'fx f'\nto fx_f {\n  _np_pin = 3\n  return _np_pin\n}\n")), 'MB005');
+	assert.equal(got.length, 1);
+	assert.equal(got[0].severity, 'warning');
+	assert.match(got[0].message, /^'_np_pin' is set but not declared; it is a global of 'NeoPixel'$/);
+	assert.match(got[0].detail, /Add it to 'variables' to keep its value \(it is still the same global as in 'NeoPixel'/);
+});
+
+test("MB005: a '_' global that several libraries declare names each of them", () => {
+	const got = only(lintText(mod("  spec 'r' 'fx_f' 'fx f'\nto fx_f {\n  return _toneLoopOverhead\n}\n")), 'MB005');
+	assert.equal(got.length, 1);
+	assert.match(got[0].message, /is a global of 'AMRadioTone' and 'Tone', which/);
+});
+
 test('MB005: a name only updated with += is a warning; = or local clears it', () => {
 	const inc = only(lintText(mod("  spec ' ' 'fx_f' 'fx f'\nto fx_f {\n  n += 1\n}\n")), 'MB005');
 	assert.equal(inc.length, 1);
@@ -84,6 +98,18 @@ test('MB005: a name only updated with += is a warning; = or local clears it', ()
 	assert.match(inc[0].message, /only updated with \+=, so it starts at 0 on every call/);
 	assert.equal(only(lintText(mod("  spec ' ' 'fx_f' 'fx f'\nto fx_f {\n  n = 0\n  n += 1\n}\n")), 'MB005').length, 0);
 	assert.equal(only(lintText(mod("  spec ' ' 'fx_f' 'fx f'\nto fx_f {\n  local 'n' 0\n  n += 1\n}\n")), 'MB005').length, 0);
+});
+
+test("MB013: a 'local' anywhere in the function or a 'for' clears it; MB005 cases are not repeated", () => {
+	const fn = (body) => only(lintText(mod("  spec ' ' 'fx_f' 'fx f'\nto fx_f {\n" + body + '}\n')), 'MB013');
+	assert.equal(fn('  n = 1\n  say n\n').length, 1);
+	assert.equal(fn('  n = 1\n  say n\n  local n 2\n').length, 0);
+	assert.equal(fn('  for n 3 {\n    n = (n * 2)\n  }\n').length, 0);
+	assert.equal(fn('  _n = 1\n  say _n\n').length, 0); // MB005
+	assert.equal(fn('  n += 1\n').length, 0); // MB005
+	const r = MBLint.RULES.find((x) => x.id === 'MB013');
+	assert.equal(only(lintText(mod(r.bad + '\n')), 'MB013').length, 1);
+	assert.deepEqual(only(lintText(mod(r.good + '\n')), 'MB013'), []);
 });
 
 test('MB007: the --explain example raises it, and its good version does not', () => {

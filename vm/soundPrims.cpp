@@ -159,7 +159,7 @@ static void startI2S(
 	int sampleRate, int isPDM, int bitClockPin, int wordClockPin,
 	int inputPin, int outputPin) {
 
-	if (sampleRate < 10000) sampleRate = sampleRate; // minimum sample rates on ESP32 is 10000!
+	if (sampleRate < 10000) sampleRate = 10000; // minimum sample rates on ESP32 is 10000!
 
 	int useSecondaryI2S = false;
 	int secondaryOutputPin = -1;
@@ -361,7 +361,7 @@ static inline int pwmQueueFree() {
 	return (pwmReadPtr - pwmWritePtr - 1) & AUDIO_BUF_MASK;
 }
 
-static void pwmPush(uint16_t sample) {
+static void pwmPush(int16_t sample) {
 	// Add convert the 16-bit signed sample to an unsigned 10-bit sample (0 to 1023)
 	// and add it to the ring buffer. The caller must ensure that there is room.
 
@@ -516,7 +516,7 @@ static int i2sWriteBytes(const uint8_t *buffer, int byteCount) {
 
 static int pwmRunning = false;
 static int pwmQueueFree() { return 0; }
-static void pwmPush(uint16_t sample) { }
+static void pwmPush(int16_t sample) { }
 static int startPWMAudio(int sampleRate, int pin) { return false; }
 static void stopPWMAudio() { }
 
@@ -682,11 +682,10 @@ static OBJ primGPIOOutputBegin(int argCount, OBJ *args) {
 
 	if (argCount < 2) return fail(notEnoughArguments);
 	if (!isInt(args[0]) || !isInt(args[1])) fail(needsIntegerError);
-
 	int sampleRate = obj2int(args[0]);
 	int gpioPin = mapDigitalPinNum(obj2int(args[1]));
 	if (gpioPin < 0) return fail(badPinError);
-	if (inputOnlyPin(gpioPin) || inputOnlyPin(gpioPin)) {
+	if (inputOnlyPin(gpioPin)) {
 		outputString("Pin is input only");
 		return fail(badPinError);
 	}

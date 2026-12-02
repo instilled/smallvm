@@ -6,6 +6,8 @@ choices foxbit_touchPin '0' '1' '2' '4' '6' '12' logo
 description 'Library for the KidsBits Foxbit.
 Changes:
 - add full LED panel scroll.
+
+Visit the [product page](https://www.keyestudio.com/products/keyestudio-foxbit-stem-education-esp32-development-board-wireless-communication-with-type-c-for-arduino-and-python "product page") for more information.
 '
 variables _fb_avg_current _fb_avg_loudness _np_pixels 
 
