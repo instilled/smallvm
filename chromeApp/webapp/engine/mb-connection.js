@@ -541,7 +541,7 @@ class MB_Connection {
 #define unspecifiedError		1	// Unknown error
 #define badChunkIndexError		2	// Unknown chunk index
 
-#define insufficientMemoryError 10	// Insufficient memory to allocate object
+#define insufficientMemoryError	10	// Insufficient memory to allocate object
 #define needsListError			11	// Needs a list
 #define needsBooleanError		12	// Needs a boolean
 #define needsIntegerError		13	// Needs an integer
@@ -553,12 +553,12 @@ class MB_Connection {
 #define byteArrayStoreError		19	// A ByteArray can only store integer values between 0 and 255
 #define hexRangeError			20	// Hexadecimal input must between between -40000000 and 3FFFFFFF
 #define i2cDeviceIDOutOfRange	21	// I2C device ID must be between 0 and 127
-#define i2cRegisterIDOutOfRange 22	// I2C register must be between 0 and 255
+#define i2cRegisterIDOutOfRange	22	// I2C register must be between 0 and 255
 #define i2cValueOutOfRange		23	// I2C value must be between 0 and 255
 #define notInFunction			24	// Attempt to access an argument outside of a function
 #define badForLoopArg			25	// for-loop argument must be a positive integer or list
 #define stackOverflow			26	// Insufficient stack space
-#define primitiveNotImplemented 27	// Primitive not implemented in this virtual machine
+#define primitiveNotImplemented	27	// Primitive not implemented in this virtual machine
 #define notEnoughArguments		28	// Not enough arguments passed to primitive
 #define waitTooLong				29	// The maximum wait time is 3600000 milliseconds (one hour)
 #define noWiFi					30	// This board does not support WiFi
@@ -578,7 +578,7 @@ class MB_Connection {
 #define cannotConvertToInteger	44	// Cannot convert that to an integer
 #define cannotConvertToBoolean	45	// Cannot convert that to a boolean
 #define cannotConvertToList		46	// Cannot convert that to a list
-#define cannotConvertToByteArray 47 // Cannot convert that to a byte array
+#define cannotConvertToByteArray 47	// Cannot convert that to a byte array
 #define unknownDatatype			48	// Unknown datatype
 #define invalidUnicodeValue		49	// Unicode values must be between 0 and 1114111 (0x10FFFF)
 #define cannotUseWithBLE		50	// Cannot use this feature when board is connected to IDE via Bluetooth
@@ -588,6 +588,7 @@ class MB_Connection {
 #define scriptTooLarge			54	// Script too large
 #define udpPortNotOpen			55	// UDP port not open
 #define cannotUseWhileIDEConnected 56 // This primitive cannot be used while connected to the IDE
+#define badPinError				57	// Pin is reserved, read-only, or not available on this board
 `;
 		for (const line of defsFromHeaderFile.split('\n')) {
 			const words = line.trim().split(/\s+/);
