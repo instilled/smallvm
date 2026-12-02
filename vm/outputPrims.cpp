@@ -427,7 +427,9 @@ void updateMicrobitDisplay() {
 	// An LED lights when the corresponding row is high and the column is low.
 
 	if (disableLEDDisplay) return;
-	if (isSpringbotGold) return; // does not have 5x5 LED display
+	#if defined(SPRINGBOT)
+		if (isSpringbotGold) return; // does not have 5x5 LED display
+	#endif
 	if (!microBitDisplayBits && !displaySnapshot) return; // display is off
 
 	if (0 == displayCycle) { // starting a new cycle
@@ -776,7 +778,9 @@ static OBJ primLightLevel(int argCount, OBJ *args) {
 }
 
 OBJ primMBEnableDisplay(int argCount, OBJ *args) {
-	if (isSpringbotGold) return falseObj; // // does not have 5x5 LED display
+	#if defined(SPRINGBOT)
+		if (isSpringbotGold) return falseObj; // // does not have 5x5 LED display
+	#endif
 	if (argCount > 0) {
 		disableLEDDisplay = (trueObj != args[0]);
 		if (disableLEDDisplay) {
@@ -1686,8 +1690,9 @@ OBJ primMBDrawShape(int argCount, OBJ *args) {
 
 	#if !defined(HAS_LED_MATRIX)
 		primDeferUpdates(0, NULL);
+	#elif defined(SPRINGBOT)
+		if (isSpringbotGold) primDeferUpdates(0, NULL); // Gold has a built-in OLED display
 	#endif
-	if (isSpringbotGold) primDeferUpdates(0, NULL); // Gold has a built-in OLED display
 	int srcMask = 1;
 	for (int dstY = y; dstY < (y + 5); dstY++) {
 		for (int dstX = x; dstX < (x + 5); dstX++) {
@@ -1714,8 +1719,9 @@ OBJ primMBDrawShape(int argCount, OBJ *args) {
 	}
 	#if !defined(HAS_LED_MATRIX)
 		primResumeUpdates(0, NULL);
+	#elif defined(SPRINGBOT)
+		if (isSpringbotGold) primResumeUpdates(0, NULL); // Gold has a built-in OLED display
 	#endif
-	if (isSpringbotGold) primResumeUpdates(0, NULL); // Gold has a built-in OLED display
 	return falseObj;
 }
 

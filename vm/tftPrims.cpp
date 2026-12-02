@@ -1402,9 +1402,11 @@ void tftSetHugePixel(int x, int y, int state) {
 			UPDATE_DISPLAY();
 		}
 		return;
+	#elif defined(SPRINGBOT)
+		if (!isSpringbotGold) return; // Green has an LED matrix; Gold simulates it on its OLED
 	#elif defined(HAS_LED_MATRIX)
 		// do nothing on boards with a built-in LED matrix
-		if (!isSpringbotGold) return;
+		return;
 	#endif
 	int minDimension, xInset = 0, yInset = 0;
 	if (tft->width() > tft->height()) {
@@ -1431,9 +1433,11 @@ void tftSetHugePixelBits(int bits) {
 		display.clearDisplayBuffer();
 		display.showMicroBitPixels(bits, 1, 1);
 		return;
+	#elif defined(SPRINGBOT)
+		if (!isSpringbotGold) return; // Green has an LED matrix; Gold simulates it on its OLED
 	#elif defined(HAS_LED_MATRIX)
 		// do nothing on boards with a built-in LED matrix
-		if (!isSpringbotGold) return;
+		return;
 	#endif
 	if (0 == bits) {
 		tftClear();
