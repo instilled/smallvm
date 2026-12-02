@@ -1,6 +1,6 @@
 module 'HTTP client' Comm
 author MicroBlocks
-version 1 14
+version 1 15
 depends WiFi
 tags http network get post put delete
 choices requestTypes GET POST PUT DELETE
@@ -25,11 +25,12 @@ description 'Send HTTP requests and get responses back. You can use this library
   spec 'r' '_readHTTPResponse' '_readHTTPResponse'
   spec 'r' '_http_expected_length' '_http_expected_length _' 'str' ''
   spec 'r' '_http_dechunk' '_http_dechunk _' 'str'
+  spec 'r' '_http_is_chunked' '_http_is_chunked _' 'str' ''
   spec 'r' '_httpResponseBody' '_httpResponseBody _' 'str' ''
 
 to '_httpResponseBody' response {
   if (response != '') {if (('_http_status' response) == 200) {
-    if (('[data:find]' 'Transfer-Encoding: chunked' response) > 0) {
+    if ('_http_is_chunked' response) {
       return ('_http_dechunk' response)
     } else {
       return ('[data:copyFromTo]' response ('_http_body_start' response))
@@ -45,21 +46,33 @@ to '_http_body_start' response {
 }
 
 to '_http_dechunk' response {
-  local 'crlf' ('[data:join]' ('[data:unicodeString]' 13) ('[data:unicodeString]' 10))
+  comment 'Chunk sizes count bytes, so work on a byte array'
+  response = ('[data:asByteArray]' ('[data:join]' '' response))
+  local 'crlf' ('_line_end')
   local 'result' ('[data:makeList]')
   local 'chunk_start' ('_http_body_start' response)
+  if (chunk_start < 5) {
+    return ''
+  }
   forever {
     local 'chunk_size_end' ('[data:find]' crlf response chunk_start)
-    local 'byte_count' 0
-    if (chunk_size_end != -1) {
-      byte_count = (hexToInt ('[data:copyFromTo]' response chunk_start chunk_size_end))
-    }
-    if (byte_count > 0) {
-      chunk_start = ((chunk_size_end + 2) + byte_count)
-      '[data:addLast]' ('[data:copyFromTo]' response (chunk_size_end + 2) chunk_start) result
-    } else {
+    if (chunk_size_end <= chunk_start) {
       return ('[data:joinStrings]' result)
     }
+    local 'size_text' ('[data:join]' '' ('[data:copyFromTo]' response chunk_start (chunk_size_end - 1)))
+    comment 'Ignore chunk extensions after a semicolon'
+    local 'semicolon' ('[data:find]' ';' size_text)
+    if (semicolon > 0) {
+      size_text = ('[data:copyFromTo]' size_text 1 (semicolon - 1))
+    }
+    local 'byte_count' (hexToInt size_text)
+    if (byte_count <= 0) {
+      return ('[data:joinStrings]' result)
+    }
+    local 'data_start' (chunk_size_end + 2)
+    '[data:addLast]' ('[data:copyFromTo]' response data_start ((data_start + byte_count) - 1)) result
+    comment 'Skip the data and the CR LF after it'
+    chunk_start = ((data_start + byte_count) + 2)
   }
 }
 
@@ -95,6 +108,14 @@ to '_http_header' header response {
 to '_http_header_text' response {
   local 'headersStart' (('[data:find]' ('_line_end') response) + 2)
   return ('[data:copyFromTo]' response headersStart (('_http_body_start' response) - 1))
+}
+
+to '_http_is_chunked' response {
+  local 'coding' ('_http_header' 'transfer-encoding' response)
+  if (not (isType coding 'string')) {
+    return (booleanConstant false)
+  }
+  return (('[data:find]' 'chunked' ('_lowercase' coding)) > 0)
 }
 
 to '_http_status' response {
@@ -133,7 +154,7 @@ to '_readHTTPResponse' {
       response = ('[data:join]' response chunk)
       lastChunkTime = (millisOp)
       local 'i' ('[data:find]' (v 'last chunk') response)
-      if (and (and (i > 0) (i == ((size response) - 6))) (('[data:find]' 'Transfer-Encoding: chunked' response) > 0)) {
+      if (and (and (i > 0) (i == ((size response) - 6))) ('_http_is_chunked' response)) {
         exitLoop
       }
       if (expectedLength == 0) {
