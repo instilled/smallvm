@@ -293,7 +293,7 @@ function specDefaultString(slotType, value) {
 	if (['auto', 'menu', 'str', 'cmt'].includes(type)) {
 		return (typeof value === 'string') ? printString(value) : gpString(value);
 	}
-	if (['bool', 'num', 'microbitDisplay'].includes(type)) return gpString(value);
+	if (['bool', 'num', 'microbitDisplay', 'color'].includes(type)) return gpString(value);
 	return 'nil';
 }
 
