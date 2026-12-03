@@ -695,7 +695,7 @@ static OBJ primHttpResponse(int argCount, OBJ *args) {
 	uint8_t buf[800];
 
 	int avail = activeHttpClient->available();
-	if (!avail) {
+	if (avail <= 0) { // WiFiClientSecure returns a negative error code once the connection has closed or failed
 		if (!activeHttpClient->connected()) {
 			activeHttpClient->stop();
 			activeHttpClient = &httpClient;
