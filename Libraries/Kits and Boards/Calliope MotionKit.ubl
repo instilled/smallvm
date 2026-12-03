@@ -1,6 +1,6 @@
 module 'Calliope MotionKit'
 author 'Ralf Krause, Michael Klein (kleinswelt)'
-version 1 12
+version 1 13
 choices mk2_line 'mk2;bright' 'mk2;dark'
 choices mk2_color red green blue yellow magenta cyan white black
 choices mk2_position left right
@@ -105,7 +105,7 @@ to mk2_clearNeoPixels {
 
 to mk2_distance {
   local 'buffer' (_mk2_i2cRead (hexToInt '28'))
-  distance = (((at 1 buffer) << 8) | (at 2 buffer))
+  local 'distance' (((at 1 buffer) << 8) | (at 2 buffer))
   if (distance > 399) {
     comment 'Return maximum value'
     distance = 400
