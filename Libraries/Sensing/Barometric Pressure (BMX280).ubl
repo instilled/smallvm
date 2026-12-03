@@ -1,9 +1,9 @@
 module 'Barometric Pressure (BMX280)' Input
 author 'José Garcia Yeste'
-version 1 4 
+version 1 5
 description 'Provides support for the BME280 and BMP280 barometric pressure sensors. These sensors measure temperature, pressure and, in the case of BME280, also humidity.
 '
-variables _bmxAddr _bme280coefficients _bmx280_baseAltitude _bmx280_basePressure 
+variables _bmxAddr _bme280coefficients _bmx280_baseAltitude _bmx280_basePressure
 
   spec 'r' 'bmx280 temperature' 'bmx280 temperature'
   spec 'r' 'bmx280 pressure' 'bmx280 pressure (Pa)'
@@ -36,7 +36,7 @@ to '_bme280 read humidity coefficients' {
 }
 
 to '_bmx280 setup' {
-  '_bmx280_initAddr'
+  _bmx280_initAddr
   _bme280coefficients = (newList 18)
   comment 'Read temperature coefficients'
   local 'reg' (hexToInt '88')
@@ -72,16 +72,16 @@ to '_bmx280 temperature' {
   return (v1 + v2)
 }
 
-to '_bmx280_altitudeMillimeters' {
+to _bmx280_altitudeMillimeters {
   if (_bmx280_basePressure == 0) {
     comment 'if base altitude not set, use zero (useful for relative measurments)'
     bmx280_setBaseAltitude 0
   }
-  mmChange = ('[misc:pressureToAltitude]' _bmx280_basePressure ('bmx280 pressure'))
+  local 'mmChange' ('[misc:pressureToAltitude]' _bmx280_basePressure ('bmx280 pressure'))
   return ((1000 * _bmx280_baseAltitude) + mmChange)
 }
 
-to '_bmx280_initAddr' {
+to _bmx280_initAddr {
   if (_bmxAddr != 0) {return}
   if ((i2cGet (hexToInt '76') 0) >= 0) {
     _bmxAddr = (hexToInt '76')
@@ -94,7 +94,7 @@ to '_bmx280_initAddr' {
 }
 
 to 'bme280 connected' {
-  '_bmx280_initAddr'
+  _bmx280_initAddr
   return ((i2cGet _bmxAddr (hexToInt 'D0')) == (hexToInt '60'))
 }
 
@@ -110,7 +110,7 @@ to 'bme280 humidity' {
 }
 
 to 'bmp280 connected' {
-  '_bmx280_initAddr'
+  _bmx280_initAddr
   local 'value' (i2cGet _bmxAddr (hexToInt 'D0'))
   return (and (value >= (hexToInt '56')) (value <= (hexToInt '58')))
 }
@@ -146,11 +146,11 @@ to 'bmx280 temperature' {
 }
 
 to bmx280_altitudeCentimeters {
-  return (('_bmx280_altitudeMillimeters') / 10)
+  return ((_bmx280_altitudeMillimeters) / 10)
 }
 
 to bmx280_altitudeFeet {
-  return (('_bmx280_altitudeMillimeters') / 305)
+  return ((_bmx280_altitudeMillimeters) / 305)
 }
 
 to bmx280_setBaseAltitude baseMeters {

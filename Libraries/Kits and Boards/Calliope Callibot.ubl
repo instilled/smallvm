@@ -1,6 +1,6 @@
 module 'Calliope Callibot'
 author 'Michael Klein (kleinswelt), Ralf Krause'
-version 1 6
+version 1 7
 choices callibot_RGBLed 'callibot;left front' 'callibot;right front' 'callibot;left back' 'callibot;right back' all
 choices callibot_servo 'callibot;S1' 'callibot;S2' both
 choices callibot_line 'callibot;bright' 'callibot;dark'
@@ -140,7 +140,7 @@ to callibot_clearNeoPixels {
 
 to callibot_distance {
   local 'buffer' (_callibot_i2cRead (hexToInt '21') 0 3)
-  distance = ((((at 2 buffer) << 8) | (at 3 buffer)) / 10)
+  local 'distance' ((((at 2 buffer) << 8) | (at 3 buffer)) / 10)
   if (distance > 399) {
     comment 'Return maximum value'
     distance = 400

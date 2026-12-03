@@ -1,14 +1,14 @@
 module 'Cutebot Pro' Output
 author MicroBlocks
-version 0 11 
-depends 'Distance (HC-SR04)' 'IR Remote' NeoPixel 
-choices wheelMenu 'cutebotwheel;left' 'cutebotwheel;right' 'cutebotwheel;both' 
-choices leftRightMenu 'cutebotwheel;left' 'cutebotwheel;right' 
-choices turnAngleMenu '45 degrees' '90 degrees' '135 degrees' '180 degrees' 
-choices directionMenu 'cutebot;forward' 'cutebot;backward' 
-choices lightMenu 'cutebotlight;left' 'cutebotlight;right' 'cutebotlight;both' 
-choices servoTypeMenu '180 degree' '270 degree' '360 degree' 
-choices turnTypeMenu 'cutebotturn;left' 'cutebotturn;right' 'cutebotturn;left-in-place' 'cutebotturn;right-in-place' 
+version 0 12
+depends 'Distance (HC-SR04)' 'IR Remote' NeoPixel
+choices wheelMenu 'cutebotwheel;left' 'cutebotwheel;right' 'cutebotwheel;both'
+choices leftRightMenu 'cutebotwheel;left' 'cutebotwheel;right'
+choices turnAngleMenu '45 degrees' '90 degrees' '135 degrees' '180 degrees'
+choices directionMenu 'cutebot;forward' 'cutebot;backward'
+choices lightMenu 'cutebotlight;left' 'cutebotlight;right' 'cutebotlight;both'
+choices servoTypeMenu '180 degree' '270 degree' '360 degree'
+choices turnTypeMenu 'cutebotturn;left' 'cutebotturn;right' 'cutebotturn;left-in-place' 'cutebotturn;right-in-place'
 description 'The ELECFREAKS Cutebot Pro features:
 - 2 x Encoder Motors
 - HC-SR04 Distance Sensor (pins 8 and 12)
@@ -58,7 +58,7 @@ I2C Commands:
 0x16 - read wheel counts
 0x17 (23) - PID turn by a specific angle (use one or both wheels)
 '
-variables _cbpro_leftCount _cbpro_rightCount _cppro_orientation 
+variables _cbpro_leftCount _cbpro_rightCount _cppro_orientation
 
   spec ' ' 'cbpro_setWheelSpeed' 'CBPro set wheel speed left _ right _ (-60 to 60 cm/s)' 'num num' 20 -20
   spec 'r' 'cbpro_wheelSpeed' 'CBPro speed of _ wheel (cm/s)' 'menu.leftRightMenu' 'cutebotwheel;left'
@@ -96,31 +96,31 @@ variables _cbpro_leftCount _cbpro_rightCount _cppro_orientation
   spec 'r' '_cbpro_readByte' '_cbpro_readByte'
   spec 'r' '_cbpro_wheelsMoving' '_cbpro_wheelsMoving'
 
-to '_cbpro_clearEncodersAndOrientation' {
+to _cbpro_clearEncodersAndOrientation {
   comment 'Clear wheel counts and orientation.'
-  '_cbpro_writeCmd' (hexToInt '0A') 3 0 0 0
+  _cbpro_writeCmd (hexToInt '0A') 3 0 0 0
   _cbpro_leftCount = 0
   _cbpro_rightCount = 0
   _cppro_orientation = 0
 }
 
-to '_cbpro_getOrientation' {
+to _cbpro_getOrientation {
   comment 'Get the approximate robot orientation based on the turns it has made.'
   return _cppro_orientation
 }
 
-to '_cbpro_readByte' {
+to _cbpro_readByte {
   local 'data' (newList 1 99)
   '[sensors:i2cRead]' 16 data
   return (at 1 data)
 }
 
-to '_cbpro_readEncoders' {
+to _cbpro_readEncoders {
   comment 'Read the wheel encoder counts into:
   _cbpro_leftCount
   _cbpro_rightCount
 negative means = reverse'
-  '_cbpro_writeCmd' (hexToInt '16') 0 0 0 0
+  _cbpro_writeCmd (hexToInt '16') 0 0 0 0
   local 'data' (newList 10 99)
   '[sensors:i2cRead]' 16 data
   _cbpro_leftCount = (((((at 1 data) << 24) | ((at 2 data) << 16)) | ((at 3 data) << 8)) | (at 4 data))
@@ -133,7 +133,7 @@ negative means = reverse'
   }
 }
 
-to '_cbpro_setWheelPower' wheels power {
+to _cbpro_setWheelPower wheels power {
   comment 'Set wheel power (-100 to 100) for one or both wheels.
 Note: This block does not adjust wheel power to maintain a set speed. It is included for experimentation.
 REVERSE: NEGATIVE values
@@ -152,15 +152,15 @@ move car.
     local 'dir' (ifExpression (power >= 0) 1 0)
     power = (maximum -100 (minimum power 100))
     power = ('[misc:rescale]' (absoluteValue power) 0 100 10 100)
-    '_cbpro_writeCmd' 1 wheels dir power 0
+    _cbpro_writeCmd 1 wheels dir power 0
   }
 }
 
-to '_cbpro_wheelsMoving' {
+to _cbpro_wheelsMoving {
   return (or ((cbpro_wheelSpeed 'cutebotwheel;left') > 0) ((cbpro_wheelSpeed 'cutebotwheel;right') > 0))
 }
 
-to '_cbpro_writeCmd' cmd arg1 arg2 arg3 arg4 {
+to _cbpro_writeCmd cmd arg1 arg2 arg3 arg4 {
   '[sensors:i2cWrite]' 16 ('[data:makeList]' (hexToInt '99') cmd arg1 arg2 arg3 arg4 (hexToInt '88'))
 }
 
@@ -173,25 +173,25 @@ Uses Distance HC-SR04 library'
 to cbpro_getTrackingOffset {
   comment 'Return the estimated offset of the four-way line sensor from
 the center of the black line. Range is -3000 to 3000.'
-  '_cbpro_writeCmd' (hexToInt '14') 0 0 0 0
-  local 'offsetLow' ('_cbpro_readByte')
-  '_cbpro_writeCmd' (hexToInt '14') 1 0 0 0
-  local 'offsetHigh' ('_cbpro_readByte')
+  _cbpro_writeCmd (hexToInt '14') 0 0 0 0
+  local 'offsetLow' (_cbpro_readByte)
+  _cbpro_writeCmd (hexToInt '14') 1 0 0 0
+  local 'offsetHigh' (_cbpro_readByte)
   local 'offset' ((offsetHigh << 8) | offsetLow)
   offset = ('[misc:rescale]' offset 0 6000 -3000 3000)
   return offset
 }
 
 to cbpro_getTrackingState {
-  '_cbpro_writeCmd' (hexToInt '12') 0 0 0 0
-  return ('_cbpro_readByte')
+  _cbpro_writeCmd (hexToInt '12') 0 0 0 0
+  return (_cbpro_readByte)
 }
 
 to cbpro_getVersion {
-  '_cbpro_writeCmd' (hexToInt '15') 0 0 0 0
-  local 'minor' ('_cbpro_readByte')
-  '_cbpro_writeCmd' (hexToInt '15') 1 0 0 0
-  local 'major' ('_cbpro_readByte')
+  _cbpro_writeCmd (hexToInt '15') 0 0 0 0
+  local 'minor' (_cbpro_readByte)
+  _cbpro_writeCmd (hexToInt '15') 1 0 0 0
+  local 'major' (_cbpro_readByte)
   if (minor > 10) {
     return ('[data:join]' 'v' ('[data:convertType]' major 'string') '.' ('[data:convertType]' (minor / 10) 'string') '.' ('[data:convertType]' (minor % 10) 'string'))
   } else {
@@ -224,26 +224,26 @@ Distance range: 0 - 255 cm'
   if (dist > 3) {
     dist = (dist - ((dist / 50) + 1))
   }
-  '_cbpro_writeCmd' (hexToInt '3') dir dist 0 0
+  _cbpro_writeCmd (hexToInt '3') dir dist 0 0
   comment 'Wait for motors to start and then stop'
-  waitUntil ('_cbpro_wheelsMoving')
-  waitUntil (not ('_cbpro_wheelsMoving'))
+  waitUntil (_cbpro_wheelsMoving)
+  waitUntil (not (_cbpro_wheelsMoving))
   comment 'Leave time for robot to stop moving'
   waitMillis 250
 }
 
 to cbpro_setHeadlight led color {
-  whichLEDs = (ifExpression ('cutebotlight;right' == led) 1 (ifExpression ('cutebotlight;left' == led) 2 3))
+  local 'whichLEDs' (ifExpression ('cutebotlight;right' == led) 1 (ifExpression ('cutebotlight;left' == led) 2 3))
   local 'r' ((color >> 16) & 255)
   local 'g' ((color >> 8) & 255)
   local 'b' (color & 255)
-  '_cbpro_writeCmd' (hexToInt '0F') whichLEDs r g b
+  _cbpro_writeCmd (hexToInt '0F') whichLEDs r g b
 }
 
 to cbpro_setMotorPower power {
   comment 'Set the external motor power (-100 to 100).'
   power = (maximum -100 (minimum power 100))
-  '_cbpro_writeCmd' (hexToInt '0B') (ifExpression (power >= 0) 1 0) (ifExpression (power >= 0) power (0 - power)) 0 0
+  _cbpro_writeCmd (hexToInt '0B') (ifExpression (power >= 0) 1 0) (ifExpression (power >= 0) power (0 - power)) 0 0
 }
 
 to cbpro_setNeopixels which_NeoPixel color {
@@ -256,14 +256,14 @@ to cbpro_setNeopixels which_NeoPixel color {
     atPut 1 _np_pixels color
     atPut 2 _np_pixels color
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to cbpro_setServoAngle servoType servoNum angle {
   local 'types' ('[data:makeList]' '180 degree' '270 degree' '360 degree')
   servoType = ('[data:find]' servoType types)
   local 'value' (ifExpression (servoType == 1) ('[misc:rescale]' angle 0 180 0 180) (ifExpression (servoType == 2) ('[misc:rescale]' angle 0 270 0 180) ('[misc:rescale]' angle 0 360 0 180)))
-  '_cbpro_writeCmd' (hexToInt '0D') servoNum value 0 0
+  _cbpro_writeCmd (hexToInt '0D') servoNum value 0 0
 }
 
 to cbpro_setServoSpeed servo speed {
@@ -286,7 +286,7 @@ NOTE: speed=0 is used internally to reset.'
     rightDir = 0
     rightSpeed = (minimum (absoluteValue rightSpeed) 255)
   }
-  '_cbpro_writeCmd' (hexToInt '2') leftDir leftSpeed rightDir rightSpeed
+  _cbpro_writeCmd (hexToInt '2') leftDir leftSpeed rightDir rightSpeed
 }
 
 to cbpro_stopAll {
@@ -302,7 +302,7 @@ to cbpro_stopAll {
 
 to cbpro_stopMotor {
   comment 'Stop the external motor.'
-  '_cbpro_writeCmd' (hexToInt '0C') 2 (hexToInt 'C8') 0 0
+  _cbpro_writeCmd (hexToInt '0C') 2 (hexToInt 'C8') 0 0
 }
 
 to cbpro_stopWheel wheel {
@@ -310,7 +310,7 @@ to cbpro_stopWheel wheel {
 #2: FWD=7  BWD=8  STOP=9
 #3: L=1 R=2 B=3'
   wheel = (ifExpression ('cutebotwheel;left' == wheel) 1 (ifExpression ('cutebotwheel;right' == wheel) 2 3))
-  '_cbpro_writeCmd' 9 wheel 0 0 0
+  _cbpro_writeCmd 9 wheel 0 0 0
 }
 
 to cbpro_trackingSensorState L2 L1 R1 R2 {
@@ -334,10 +334,10 @@ Min turn amount is 4.'
   }
   comment 'In-place turn'
   cbpro_setWheelSpeed 0 0
-  '_cbpro_writeCmd' 23 3 ((turnAmount >> 8) & (hexToInt 'FF')) ((turnAmount >> 0) & (hexToInt 'FF')) dir
+  _cbpro_writeCmd 23 3 ((turnAmount >> 8) & (hexToInt 'FF')) ((turnAmount >> 0) & (hexToInt 'FF')) dir
   comment 'Wait for motors to start and then stop'
-  waitUntil ('_cbpro_wheelsMoving')
-  waitUntil (not ('_cbpro_wheelsMoving'))
+  waitUntil (_cbpro_wheelsMoving)
+  waitUntil (not (_cbpro_wheelsMoving))
   comment 'Leave time for robot to stop moving'
   waitMillis 250
 }
@@ -345,7 +345,7 @@ Min turn amount is 4.'
 to cbpro_wheelSpeed wheel {
   comment 'Return the speed of the given wheel (cm/s).'
   wheel = (ifExpression ('cutebotwheel;left' == wheel) 1 2)
-  '_cbpro_writeCmd' 5 wheel 0 0 0
-  return ('_cbpro_readByte')
+  _cbpro_writeCmd 5 wheel 0 0 0
+  return (_cbpro_readByte)
 }
 

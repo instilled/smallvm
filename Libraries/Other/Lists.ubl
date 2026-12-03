@@ -1,7 +1,7 @@
 module Lists Data
 author 'per MicroBlocks'
-version 1 9 
-choices pick 'a few' some most 
+version 1 10
+choices pick 'a few' some most
 description 'Useful functions for working with lists.
 '
 
@@ -27,7 +27,7 @@ description 'Useful functions for working with lists.
   space
   spec ' ' '_list_mergeStep' '_mergeStep _ _ _ _ _' 'auto num num num auto' 'srcList' 1 2 3 'dstList'
 
-to '_list_mergeStep' src left right end dst {
+to _list_mergeStep src left right end dst {
   local 'i' left
   local 'j' right
   local 'k' left
@@ -69,8 +69,8 @@ but such circular list structures are rare in MicroBlocks.'
     return (booleanConstant false)
   }
   for i (size list1) {
-    item1 = (at i list1)
-    item2 = (at i list2)
+    local 'item1' (at i list1)
+    local 'item2' (at i list2)
     if (item1 != item2) {
       if (and (isType item1 'list') (isType item2 'list')) {
         if (not (list_equals item1 item2)) {return (booleanConstant false)}
@@ -105,7 +105,7 @@ to list_mergesort src {
   repeatUntil (width >= len) {
     local 'i' 1
     repeatUntil (i > len) {
-      '_list_mergeStep' src i (minimum (i + width) len) (minimum (i + ((2 * width) - 1)) len) (v 'work list')
+      _list_mergeStep src i (minimum (i + width) len) (minimum (i + ((2 * width) - 1)) len) (v 'work list')
       i += (2 * width)
     }
     comment 'Copy working list into the source list.'
