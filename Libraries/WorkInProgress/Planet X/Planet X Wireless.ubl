@@ -3,8 +3,6 @@ author 'Elecfreaks Team'
 version 2 5
 depends '_Planet X Support'
 tags wifi smartiot network http joystick i2c
-choices planetXJoystickAxis RX RY LX LY
-choices planetXJoystickButton '⬆' '⬇' '⬅' '➡' '▷' '☐' '𐤏' '⨉' L1 R1 L2 R2 SELECT START L3 R3
 description 'ESP8266 WiFi
 Set the J port and module baud rate before using WiFi or SmartIoT.
 

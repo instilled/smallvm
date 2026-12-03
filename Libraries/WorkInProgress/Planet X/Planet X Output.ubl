@@ -72,7 +72,6 @@ variables _planetX_tmClockPin _planetX_tmDataPin _planetX_tmBrightness _planetX_
   space
   spec ' ' 'planetX_matrixDraw' 'matrix display coordinate X _ Y _' 'num num' 0 0
   spec ' ' 'planetX_matrixEmoji' '5x5 matrix display emoji _' 'menu.planetXMatrixEmoji' 'smile'
-  spec ' ' 'planetX_matrixRefresh' 'refresh matrix display'
   spec ' ' 'planetX_matrixClear' 'clear matrix display'
   space
   spec ' ' '_planetX_ledBrightness' '_planetX_ledBrightness _ _ _' 'auto auto auto' 0 0 0
@@ -576,10 +575,6 @@ to planetX_matrixEmoji emoji {
   } else {
     _planetX_matrixShow5x5 10 0 17 14 0
   }
-}
-
-to planetX_matrixRefresh {
-  _planetX_matrixShow
 }
 
 to planetX_motorFanSwitch port on optionalSpeed {

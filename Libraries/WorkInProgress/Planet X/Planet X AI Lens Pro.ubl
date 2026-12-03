@@ -1,6 +1,6 @@
 module 'Planet X AI Lens Pro' Input
 author 'Elecfreaks Team'
-version 2 2
+version 2 3
 depends '_Planet X Support'
 choices planetXAILensProLineValueMenu angle distance
 choices planetXAILensProColorModeMenu 'learn mode' 'recognize mode'
@@ -49,7 +49,7 @@ Confidence values use integer percentages (0-100%)
 
 WIKI:
 https://wiki.elecfreaks.com/microbit/planetx-series/sensors/ai-lens-pro/'
-variables _planetX_aiLensPro_addr _planetX_aiLensPro_gap _planetX_aiLensPro_init_done _planetX_aiLensPro_online _planetX_aiLensPro_read_fail_count _planetX_aiLensPro_last_recovery_probe _planetX_aiLensPro_current_mode _planetX_aiLensPro_face_state _planetX_aiLensPro_face_id _planetX_aiLensPro_face_confidence _planetX_aiLensPro_face_blink _planetX_aiLensPro_face_mouth _planetX_aiLensPro_face_coord_valid _planetX_aiLensPro_face_left_x _planetX_aiLensPro_face_left_y _planetX_aiLensPro_face_right_x _planetX_aiLensPro_face_right_y _planetX_aiLensPro_face_label _planetX_aiLensPro_face_count _planetX_aiLensPro_self_status _planetX_aiLensPro_self_id _planetX_aiLensPro_self_confidence _planetX_aiLensPro_hand_status _planetX_aiLensPro_hand_id _planetX_aiLensPro_hand_confidence _planetX_aiLensPro_hand_x _planetX_aiLensPro_hand_y _planetX_aiLensPro_hand_width _planetX_aiLensPro_hand_height _planetX_aiLensPro_hand_label _planetX_aiLensPro_rhythm_status _planetX_aiLensPro_rhythm_bpm _planetX_aiLensPro_rhythm_beats _planetX_aiLensPro_rhythm_duration_ms _planetX_aiLensPro_recording_active _planetX_aiLensPro_recording_seconds _planetX_aiLensPro_wifi_state _planetX_aiLensPro_wifi_flags _planetX_aiLensPro_wifi_seq _planetX_aiLensPro_wifi_mailbox_type _planetX_aiLensPro_ball_count _planetX_aiLensPro_ball_red _planetX_aiLensPro_ball_blue _planetX_aiLensPro_ball_records _planetX_aiLensPro_ball_targets _planetX_aiLensPro_object_count _planetX_aiLensPro_object_records _planetX_aiLensPro_object_targets _planetX_aiLensPro_object_labels _planetX_aiLensPro_ocr_status _planetX_aiLensPro_ocr_confidence _planetX_aiLensPro_ocr_length _planetX_aiLensPro_ocr_text _planetX_aiLensPro_ocr_bytes _planetX_aiLensPro_tracking_records _planetX_aiLensPro_tracking_targets _planetX_aiLensPro_expression_count _planetX_aiLensPro_expression_records _planetX_aiLensPro_expression_targets _planetX_aiLensPro_expression_labels _planetX_aiLensPro_posture_records _planetX_aiLensPro_posture_targets _planetX_aiLensPro_posture_label _planetX_aiLensPro_color_mode _planetX_aiLensPro_color_records _planetX_aiLensPro_color_targets _planetX_aiLensPro_color_center_id _planetX_aiLensPro_color_r _planetX_aiLensPro_color_g _planetX_aiLensPro_color_b _planetX_aiLensPro_card_count _planetX_aiLensPro_card_records _planetX_aiLensPro_card_targets _planetX_aiLensPro_code_detected _planetX_aiLensPro_code_type _planetX_aiLensPro_code_length _planetX_aiLensPro_code_bytes _planetX_aiLensPro_code_content _planetX_aiLensPro_line_detected _planetX_aiLensPro_line_angle _planetX_aiLensPro_line_distance
+variables _planetX_aiLensPro_state
 
   spec ' ' 'planetX_aiLensPro_switch_to' 'switch function to _' 'menu.planetXAILensProModeMenu' 'main menu'
   spec ' ' 'planetX_aiLensPro_set_flashlight' 'set flashlight _ brightness _ %' 'menu.planetXOnOff num' 'on' 80
@@ -229,21 +229,118 @@ variables _planetX_aiLensPro_addr _planetX_aiLensPro_gap _planetX_aiLensPro_init
   spec 'r' '_planetX_aiLensPro_card_names_0' '_planetX_aiLensPro_card_names_0'
   spec 'r' '_planetX_aiLensPro_card_names_20' '_planetX_aiLensPro_card_names_20'
 
+  spec ' ' '_planetX_aiLensPro_ensure_state' '_planetX_aiLensPro_ensure_state'
+
+// Internal state slots, initialized to integer zero like the former globals.
+// Preserve slot order when extending this library; append new fields at the end.
+// 1: _planetX_aiLensPro_addr
+// 2: _planetX_aiLensPro_gap
+// 3: _planetX_aiLensPro_init_done
+// 4: _planetX_aiLensPro_online
+// 5: _planetX_aiLensPro_read_fail_count
+// 6: _planetX_aiLensPro_last_recovery_probe
+// 7: _planetX_aiLensPro_current_mode
+// 8: _planetX_aiLensPro_face_state
+// 9: _planetX_aiLensPro_face_id
+// 10: _planetX_aiLensPro_face_confidence
+// 11: _planetX_aiLensPro_face_blink
+// 12: _planetX_aiLensPro_face_mouth
+// 13: _planetX_aiLensPro_face_coord_valid
+// 14: _planetX_aiLensPro_face_left_x
+// 15: _planetX_aiLensPro_face_left_y
+// 16: _planetX_aiLensPro_face_right_x
+// 17: _planetX_aiLensPro_face_right_y
+// 18: _planetX_aiLensPro_face_label
+// 19: _planetX_aiLensPro_face_count
+// 20: _planetX_aiLensPro_self_status
+// 21: _planetX_aiLensPro_self_id
+// 22: _planetX_aiLensPro_self_confidence
+// 23: _planetX_aiLensPro_hand_status
+// 24: _planetX_aiLensPro_hand_id
+// 25: _planetX_aiLensPro_hand_confidence
+// 26: _planetX_aiLensPro_hand_x
+// 27: _planetX_aiLensPro_hand_y
+// 28: _planetX_aiLensPro_hand_width
+// 29: _planetX_aiLensPro_hand_height
+// 30: _planetX_aiLensPro_hand_label
+// 31: _planetX_aiLensPro_rhythm_status
+// 32: _planetX_aiLensPro_rhythm_bpm
+// 33: _planetX_aiLensPro_rhythm_beats
+// 34: _planetX_aiLensPro_rhythm_duration_ms
+// 35: _planetX_aiLensPro_recording_active
+// 36: _planetX_aiLensPro_recording_seconds
+// 37: _planetX_aiLensPro_wifi_state
+// 38: _planetX_aiLensPro_wifi_flags
+// 39: _planetX_aiLensPro_wifi_seq
+// 40: _planetX_aiLensPro_wifi_mailbox_type
+// 41: _planetX_aiLensPro_ball_count
+// 42: _planetX_aiLensPro_ball_red
+// 43: _planetX_aiLensPro_ball_blue
+// 44: _planetX_aiLensPro_ball_records
+// 45: _planetX_aiLensPro_ball_targets
+// 46: _planetX_aiLensPro_object_count
+// 47: _planetX_aiLensPro_object_records
+// 48: _planetX_aiLensPro_object_targets
+// 49: _planetX_aiLensPro_object_labels
+// 50: _planetX_aiLensPro_ocr_status
+// 51: _planetX_aiLensPro_ocr_confidence
+// 52: _planetX_aiLensPro_ocr_length
+// 53: _planetX_aiLensPro_ocr_text
+// 54: _planetX_aiLensPro_ocr_bytes
+// 55: _planetX_aiLensPro_tracking_records
+// 56: _planetX_aiLensPro_tracking_targets
+// 57: _planetX_aiLensPro_expression_count
+// 58: _planetX_aiLensPro_expression_records
+// 59: _planetX_aiLensPro_expression_targets
+// 60: _planetX_aiLensPro_expression_labels
+// 61: _planetX_aiLensPro_posture_records
+// 62: _planetX_aiLensPro_posture_targets
+// 63: _planetX_aiLensPro_posture_label
+// 64: _planetX_aiLensPro_color_mode
+// 65: _planetX_aiLensPro_color_records
+// 66: _planetX_aiLensPro_color_targets
+// 67: _planetX_aiLensPro_color_center_id
+// 68: _planetX_aiLensPro_color_r
+// 69: _planetX_aiLensPro_color_g
+// 70: _planetX_aiLensPro_color_b
+// 71: _planetX_aiLensPro_card_count
+// 72: _planetX_aiLensPro_card_records
+// 73: _planetX_aiLensPro_card_targets
+// 74: _planetX_aiLensPro_code_detected
+// 75: _planetX_aiLensPro_code_type
+// 76: _planetX_aiLensPro_code_length
+// 77: _planetX_aiLensPro_code_bytes
+// 78: _planetX_aiLensPro_code_content
+// 79: _planetX_aiLensPro_line_detected
+// 80: _planetX_aiLensPro_line_angle
+// 81: _planetX_aiLensPro_line_distance
+
+to _planetX_aiLensPro_ensure_state {
+  if (_planetX_aiLensPro_state == 0) {
+    _planetX_aiLensPro_state = (newList 81)
+  }
+}
+
 to _planetX_aiLensPro_ball_metric offset selection {
-  if (selection == 'largest') {return ((_planetX_aiLensPro_u16le _planetX_aiLensPro_ball_targets (offset + 7)) * (_planetX_aiLensPro_u16le _planetX_aiLensPro_ball_targets (offset + 9)))}
-  local 'dx' ((_planetX_aiLensPro_u16le _planetX_aiLensPro_ball_targets (offset + 3)) - 320)
-  local 'dy' ((_planetX_aiLensPro_u16le _planetX_aiLensPro_ball_targets (offset + 5)) - 240)
+  _planetX_aiLensPro_ensure_state
+  if (selection == 'largest') {
+    return ((_planetX_aiLensPro_u16le (at 45 _planetX_aiLensPro_state) (offset + 7)) * (_planetX_aiLensPro_u16le (at 45 _planetX_aiLensPro_state) (offset + 9)))
+  }
+  local 'dx' ((_planetX_aiLensPro_u16le (at 45 _planetX_aiLensPro_state) (offset + 3)) - 320)
+  local 'dy' ((_planetX_aiLensPro_u16le (at 45 _planetX_aiLensPro_state) (offset + 5)) - 240)
   return ((dx * dx) + (dy * dy))
 }
 
 to _planetX_aiLensPro_card_id name {
-  if (name == 'largest') {return 255}
-  name = ('[data:convertType]' name 'string')
-  local 'index' ('[data:find]' name (_planetX_aiLensPro_card_names_0))
+  if (name == 'largest') {
+    return 255
+  }
+  name = ([data:convertType] name 'string')
+  local 'index' ([data:find] name (_planetX_aiLensPro_card_names_0))
   if (index > 0) {
     return (index - 1)
   }
-  index = ('[data:find]' name (_planetX_aiLensPro_card_names_20))
+  index = ([data:find] name (_planetX_aiLensPro_card_names_20))
   if (index > 0) {
     return (index + 19)
   }
@@ -251,23 +348,26 @@ to _planetX_aiLensPro_card_id name {
 }
 
 to _planetX_aiLensPro_card_names_0 {
-  return ('[data:split]' '0|1|2|3|4|5|6|7|8|9|A|B|C|D|E|forward|turn around|left|right|stop' '|')
+  return ([data:split] '0|1|2|3|4|5|6|7|8|9|A|B|C|D|E|forward|turn around|left|right|stop' '|')
 }
 
 to _planetX_aiLensPro_card_names_20 {
-  return ('[data:split]' 'cat|dog|mouse|apple|pear|grapes|airplane|car|ship|pen|ruler|microbit|clock|cup|umbrella' '|')
+  return ([data:split] 'cat|dog|mouse|apple|pear|grapes|airplane|car|ship|pen|ruler|microbit|clock|cup|umbrella' '|')
 }
 
 to _planetX_aiLensPro_card_offset_by_id id {
-  if (id < 0) {return -1}
+  _planetX_aiLensPro_ensure_state
+  if (id < 0) {
+    return -1
+  }
   id = (id & 255)
   local 'best' -1
   local 'distance' 0
-  for i _planetX_aiLensPro_card_records {
+  for i (at 72 _planetX_aiLensPro_state) {
     local 'offset' ((i - 1) * 8)
-    if ((at (offset + 1) _planetX_aiLensPro_card_targets) == id) {
-      local 'dx' ((_planetX_aiLensPro_u16le _planetX_aiLensPro_card_targets (offset + 3)) - 320)
-      local 'dy' ((_planetX_aiLensPro_u16le _planetX_aiLensPro_card_targets (offset + 5)) - 240)
+    if ((at (offset + 1) (at 73 _planetX_aiLensPro_state)) == id) {
+      local 'dx' ((_planetX_aiLensPro_u16le (at 73 _planetX_aiLensPro_state) (offset + 3)) - 320)
+      local 'dy' ((_planetX_aiLensPro_u16le (at 73 _planetX_aiLensPro_state) (offset + 5)) - 240)
       local 'metric' ((dx * dx) + (dy * dy))
       if (or (best < 0) (metric < distance)) {
         best = offset
@@ -279,32 +379,36 @@ to _planetX_aiLensPro_card_offset_by_id id {
 }
 
 to _planetX_aiLensPro_clear_color_center {
-  _planetX_aiLensPro_color_center_id = 0
-  _planetX_aiLensPro_color_r = 0
-  _planetX_aiLensPro_color_g = 0
-  _planetX_aiLensPro_color_b = 0
+  _planetX_aiLensPro_ensure_state
+  atPut 67 _planetX_aiLensPro_state 0
+  atPut 68 _planetX_aiLensPro_state 0
+  atPut 69 _planetX_aiLensPro_state 0
+  atPut 70 _planetX_aiLensPro_state 0
   return true
 }
 
 to _planetX_aiLensPro_clear_posture_cache {
-  _planetX_aiLensPro_posture_records = 0
-  _planetX_aiLensPro_posture_targets = ('[data:newByteArray]' 0)
-  _planetX_aiLensPro_posture_label = ''
+  _planetX_aiLensPro_ensure_state
+  atPut 61 _planetX_aiLensPro_state 0
+  atPut 62 _planetX_aiLensPro_state ([data:newByteArray] 0)
+  atPut 63 _planetX_aiLensPro_state ''
 }
 
 to _planetX_aiLensPro_clear_tracking_cache {
-  _planetX_aiLensPro_tracking_records = 0
-  _planetX_aiLensPro_tracking_targets = ('[data:newByteArray]' 0)
+  _planetX_aiLensPro_ensure_state
+  atPut 55 _planetX_aiLensPro_state 0
+  atPut 56 _planetX_aiLensPro_state ([data:newByteArray] 0)
 }
 
 to _planetX_aiLensPro_color_offset_by_id id {
+  _planetX_aiLensPro_ensure_state
   id = (id | 0)
   if (or (id < 1) (id > 30)) {
     return -1
   }
-  for i _planetX_aiLensPro_color_records {
+  for i (at 65 _planetX_aiLensPro_state) {
     local 'offset' ((i - 1) * 14)
-    if ((_planetX_aiLensPro_u16le _planetX_aiLensPro_color_targets (offset + 1)) == id) {
+    if ((_planetX_aiLensPro_u16le (at 66 _planetX_aiLensPro_state) (offset + 1)) == id) {
       return offset
     }
   }
@@ -328,64 +432,71 @@ to _planetX_aiLensPro_crc8 data length {
 }
 
 to _planetX_aiLensPro_decode_string data start len {
-  if (or (len <= 0) ((start + len) > ((size data) + 1))) {return ''}
-  return ('[data:convertType]' ('[data:copyFromTo]' data start ((start + len) - 1)) 'string')
+  if (or (len <= 0) ((start + len) > ((size data) + 1))) {
+    return ''
+  }
+  return ([data:convertType] ([data:copyFromTo] data start ((start + len) - 1)) 'string')
 }
 
 to _planetX_aiLensPro_defaults {
-  if (_planetX_aiLensPro_addr == 0) {
-    _planetX_aiLensPro_addr = 96
-    _planetX_aiLensPro_gap = 2
-    _planetX_aiLensPro_current_mode = 1
+  _planetX_aiLensPro_ensure_state
+  if ((at 1 _planetX_aiLensPro_state) == 0) {
+    atPut 1 _planetX_aiLensPro_state 96
+    atPut 2 _planetX_aiLensPro_state 2
+    atPut 7 _planetX_aiLensPro_state 1
   }
-  if (not (isType _planetX_aiLensPro_face_label 'string')) {
-    _planetX_aiLensPro_face_label = ''
+  if (not (isType (at 18 _planetX_aiLensPro_state) 'string')) {
+    atPut 18 _planetX_aiLensPro_state ''
   }
-  if (not (isType _planetX_aiLensPro_hand_label 'string')) {
-    _planetX_aiLensPro_hand_label = ''
+  if (not (isType (at 30 _planetX_aiLensPro_state) 'string')) {
+    atPut 30 _planetX_aiLensPro_state ''
   }
-  if (not (isType _planetX_aiLensPro_ocr_text 'string')) {
-    _planetX_aiLensPro_ocr_text = ''
+  if (not (isType (at 53 _planetX_aiLensPro_state) 'string')) {
+    atPut 53 _planetX_aiLensPro_state ''
   }
 }
 
 to _planetX_aiLensPro_device_read command params readLen {
-  if (or (readLen <= 0) (readLen > 31)) {return ('[data:newByteArray]' 0)}
+  _planetX_aiLensPro_ensure_state
+  if (or (readLen <= 0) (readLen > 31)) {
+    return ([data:newByteArray] 0)
+  }
   local 'packet' (_planetX_aiLensPro_packet command params)
   if (not (_planetX_i2cAcquire)) {
-    return ('[data:newByteArray]' 0)
+    return ([data:newByteArray] 0)
   }
   _planetX_i2cSetClock
-  local 'raw' ('[data:newByteArray]' (readLen + 1) 0)
+  local 'raw' ([data:newByteArray] (readLen + 1) 0)
   local 'read' false
-  if ('[sensors:i2cExists]' _planetX_aiLensPro_addr) {
-    '[sensors:i2cWrite]' _planetX_aiLensPro_addr packet
-    if (_planetX_aiLensPro_gap > 0) {
-      waitMillis _planetX_aiLensPro_gap
+  if ([sensors:i2cExists] (at 1 _planetX_aiLensPro_state)) {
+    [sensors:i2cWrite] (at 1 _planetX_aiLensPro_state) packet
+    if ((at 2 _planetX_aiLensPro_state) > 0) {
+      waitMillis (at 2 _planetX_aiLensPro_state)
     }
-    read = (('[sensors:i2cRead]' _planetX_aiLensPro_addr raw) == (readLen + 1))
+    read = (([sensors:i2cRead] (at 1 _planetX_aiLensPro_state) raw) == (readLen + 1))
   }
   _planetX_i2cRelease
   if (not read) {
-    return ('[data:newByteArray]' 0)
+    return ([data:newByteArray] 0)
   }
   if ((_planetX_aiLensPro_crc8 raw readLen) != (at (readLen + 1) raw)) {
-    return ('[data:newByteArray]' 0)
+    return ([data:newByteArray] 0)
   }
-  return ('[data:copyFromTo]' raw 1 readLen)
+  return ([data:copyFromTo] raw 1 readLen)
 }
 
 to _planetX_aiLensPro_device_write command params {
+  _planetX_aiLensPro_ensure_state
   local 'packet' (_planetX_aiLensPro_packet command params)
   if (not (_planetX_i2cAcquire)) {
     return false
   }
   _planetX_i2cSetClock
-  local 'present' ('[sensors:i2cExists]' _planetX_aiLensPro_addr)
+  local 'present' ([sensors:i2cExists] (at 1 _planetX_aiLensPro_state))
   if present {
-    '[sensors:i2cWrite]' _planetX_aiLensPro_addr packet
-    if (_planetX_aiLensPro_gap > 0) {
-      waitMillis _planetX_aiLensPro_gap
+    [sensors:i2cWrite] (at 1 _planetX_aiLensPro_state) packet
+    if ((at 2 _planetX_aiLensPro_state) > 0) {
+      waitMillis (at 2 _planetX_aiLensPro_state)
     }
   }
   _planetX_i2cRelease
@@ -393,7 +504,7 @@ to _planetX_aiLensPro_device_write command params {
 }
 
 to _planetX_aiLensPro_expression_type_id expression {
-  local 'index' ('[data:find]' expression ('[data:split]' 'angry|disgust|fear|happy|sad|surprise|neutral' '|'))
+  local 'index' ([data:find] expression ([data:split] 'angry|disgust|fear|happy|sad|surprise|neutral' '|'))
   if (index < 1) {
     return 6
   }
@@ -409,17 +520,22 @@ to _planetX_aiLensPro_i16le bytes offset {
 }
 
 to _planetX_aiLensPro_is_space code {
-  if (and (code >= 9) (code <= 13)) {return true}
-  if (and (code >= 8192) (code <= 8202)) {return true}
-  return (('[data:find]' code ('[data:makeList]' 32 160 5760 8232 8233 8239 8287 12288 65279)) > 0)
+  if (and (code >= 9) (code <= 13)) {
+    return true
+  }
+  if (and (code >= 8192) (code <= 8202)) {
+    return true
+  }
+  return (([data:find] code ([data:makeList] 32 160 5760 8232 8233 8239 8287 12288 65279)) > 0)
 }
 
 to _planetX_aiLensPro_largest_card_offset {
+  _planetX_aiLensPro_ensure_state
   local 'best' -1
   local 'bestSize' -1
-  for i _planetX_aiLensPro_card_records {
+  for i (at 72 _planetX_aiLensPro_state) {
     local 'offset' ((i - 1) * 8)
-    local 'size' (_planetX_aiLensPro_u16le _planetX_aiLensPro_card_targets (offset + 7))
+    local 'size' (_planetX_aiLensPro_u16le (at 73 _planetX_aiLensPro_state) (offset + 7))
     if (size > bestSize) {
       best = offset
       bestSize = size
@@ -429,8 +545,9 @@ to _planetX_aiLensPro_largest_card_offset {
 }
 
 to _planetX_aiLensPro_mark_online {
-  _planetX_aiLensPro_online = true
-  _planetX_aiLensPro_read_fail_count = 0
+  _planetX_aiLensPro_ensure_state
+  atPut 4 _planetX_aiLensPro_state true
+  atPut 5 _planetX_aiLensPro_state 0
 }
 
 to _planetX_aiLensPro_mode_id mode {
@@ -450,43 +567,82 @@ to _planetX_aiLensPro_mode_id mode {
 }
 
 to _planetX_aiLensPro_mode_id_basic mode {
-  if (or (mode == 'main menu') (mode == '主菜单')) {return 1}
-  if (or (or (mode == 'face recognition') (mode == '人脸识别')) (mode == 'face recognize')) {return (hexToInt '10')}
-  if (or (or (mode == 'self learning') (mode == '自主学习')) (mode == 'self learn')) {return (hexToInt '11')}
-  if (or (or (mode == 'gesture recognition') (mode == '手势识别')) (mode == 'hand recognize')) {return (hexToInt '12')}
-  if (or (mode == 'remote file manager') (mode == '远程文件管理')) {return (hexToInt '13')}
-  if (or (or (mode == 'photo album') (mode == '相册')) (mode == 'photos')) {return (hexToInt '14')}
+  if (or (mode == 'main menu') (mode == '主菜单')) {
+    return 1
+  }
+  if (or (or (mode == 'face recognition') (mode == '人脸识别')) (mode == 'face recognize')) {
+    return (hexToInt '10')
+  }
+  if (or (or (mode == 'self learning') (mode == '自主学习')) (mode == 'self learn')) {
+    return (hexToInt '11')
+  }
+  if (or (or (mode == 'gesture recognition') (mode == '手势识别')) (mode == 'hand recognize')) {
+    return (hexToInt '12')
+  }
+  if (or (mode == 'remote file manager') (mode == '远程文件管理')) {
+    return (hexToInt '13')
+  }
+  if (or (or (mode == 'photo album') (mode == '相册')) (mode == 'photos')) {
+    return (hexToInt '14')
+  }
   return 0
 }
 
 to _planetX_aiLensPro_mode_id_extra mode {
-  if (or (mode == 'object tracking') (mode == '物体追踪')) {return (hexToInt '22')}
-  if (or (mode == 'expression recognition') (mode == '表情识别')) {return (hexToInt '23')}
-  if (or (mode == 'posture recognition') (mode == '人体姿态识别')) {return (hexToInt '24')}
-  if (or (mode == 'color recognition') (mode == '颜色识别')) {return (hexToInt '25')}
-  if (or (mode == 'card recognition') (mode == '卡片识别')) {return (hexToInt '26')}
-  if (or (mode == 'code recognition') (mode == '图码识别')) {return (hexToInt '27')}
+  if (or (mode == 'object tracking') (mode == '物体追踪')) {
+    return (hexToInt '22')
+  }
+  if (or (mode == 'expression recognition') (mode == '表情识别')) {
+    return (hexToInt '23')
+  }
+  if (or (mode == 'posture recognition') (mode == '人体姿态识别')) {
+    return (hexToInt '24')
+  }
+  if (or (mode == 'color recognition') (mode == '颜色识别')) {
+    return (hexToInt '25')
+  }
+  if (or (mode == 'card recognition') (mode == '卡片识别')) {
+    return (hexToInt '26')
+  }
+  if (or (mode == 'code recognition') (mode == '图码识别')) {
+    return (hexToInt '27')
+  }
   return 0
 }
 
 to _planetX_aiLensPro_mode_id_vision mode {
-  if (or (or (mode == 'take photo') (mode == '拍照')) (mode == 'camera')) {return (hexToInt '15')}
-  if (or (mode == 'settings') (mode == '设置')) {return (hexToInt '16')}
-  if (or (or (mode == 'rhythm recognition') (mode == '节奏识别')) (or (mode == 'sound touch') (mode == '声音触碰'))) {return (hexToInt '1B')}
-  if (or (mode == 'ball recognition') (mode == '球识别')) {return (hexToInt '1E')}
-  if (or (mode == 'object recognition') (mode == '物体识别')) {return (hexToInt '1F')}
-  if (or (mode == 'OCR') (mode == '文字识别')) {return (hexToInt '20')}
-  if (or (mode == 'line recognition') (mode == '巡线识别')) {return (hexToInt '21')}
+  if (or (or (mode == 'take photo') (mode == '拍照')) (mode == 'camera')) {
+    return (hexToInt '15')
+  }
+  if (or (mode == 'settings') (mode == '设置')) {
+    return (hexToInt '16')
+  }
+  if (or (or (mode == 'rhythm recognition') (mode == '节奏识别')) (or (mode == 'sound touch') (mode == '声音触碰'))) {
+    return (hexToInt '1B')
+  }
+  if (or (mode == 'ball recognition') (mode == '球识别')) {
+    return (hexToInt '1E')
+  }
+  if (or (mode == 'object recognition') (mode == '物体识别')) {
+    return (hexToInt '1F')
+  }
+  if (or (mode == 'OCR') (mode == '文字识别')) {
+    return (hexToInt '20')
+  }
+  if (or (mode == 'line recognition') (mode == '巡线识别')) {
+    return (hexToInt '21')
+  }
   return 0
 }
 
 to _planetX_aiLensPro_nearest_expression_index {
+  _planetX_aiLensPro_ensure_state
   local 'best' -1
   local 'distance' 0
-  for i _planetX_aiLensPro_expression_records {
+  for i (at 58 _planetX_aiLensPro_state) {
     local 'offset' ((i - 1) * 11)
-    local 'dx' ((_planetX_aiLensPro_u16le _planetX_aiLensPro_expression_targets (offset + 4)) - 320)
-    local 'dy' ((_planetX_aiLensPro_u16le _planetX_aiLensPro_expression_targets (offset + 6)) - 240)
+    local 'dx' ((_planetX_aiLensPro_u16le (at 59 _planetX_aiLensPro_state) (offset + 4)) - 320)
+    local 'dy' ((_planetX_aiLensPro_u16le (at 59 _planetX_aiLensPro_state) (offset + 6)) - 240)
     local 'metric' ((dx * dx) + (dy * dy))
     if (or (best < 0) (metric < distance)) {
       best = i
@@ -497,12 +653,13 @@ to _planetX_aiLensPro_nearest_expression_index {
 }
 
 to _planetX_aiLensPro_nearest_object_offset {
+  _planetX_aiLensPro_ensure_state
   local 'best' -1
   local 'distance' 0
-  for i _planetX_aiLensPro_object_records {
+  for i (at 47 _planetX_aiLensPro_state) {
     local 'offset' ((i - 1) * 10)
-    local 'dx' ((_planetX_aiLensPro_u16le _planetX_aiLensPro_object_targets (offset + 3)) - 320)
-    local 'dy' ((_planetX_aiLensPro_u16le _planetX_aiLensPro_object_targets (offset + 5)) - 240)
+    local 'dx' ((_planetX_aiLensPro_u16le (at 48 _planetX_aiLensPro_state) (offset + 3)) - 320)
+    local 'dy' ((_planetX_aiLensPro_u16le (at 48 _planetX_aiLensPro_state) (offset + 5)) - 240)
     local 'metric' ((dx * dx) + (dy * dy))
     if (or (best < 0) (metric < distance)) {
       best = offset
@@ -513,28 +670,31 @@ to _planetX_aiLensPro_nearest_object_offset {
 }
 
 to _planetX_aiLensPro_next_wifi_seq {
-  _planetX_aiLensPro_wifi_seq = ((_planetX_aiLensPro_wifi_seq + 1) & 255)
-  if (_planetX_aiLensPro_wifi_seq == 0) {
-    _planetX_aiLensPro_wifi_seq = 1
+  _planetX_aiLensPro_ensure_state
+  atPut 39 _planetX_aiLensPro_state (((at 39 _planetX_aiLensPro_state) + 1) & 255)
+  if ((at 39 _planetX_aiLensPro_state) == 0) {
+    atPut 39 _planetX_aiLensPro_state 1
   }
-  return _planetX_aiLensPro_wifi_seq
+  return (at 39 _planetX_aiLensPro_state)
 }
 
 to _planetX_aiLensPro_object_class_id name {
-  if (name == 'any recognizable object') {return 255}
-  local 'index' ('[data:find]' name (_planetX_aiLensPro_object_classes_0))
+  if (name == 'any recognizable object') {
+    return 255
+  }
+  local 'index' ([data:find] name (_planetX_aiLensPro_object_classes_0))
   if (index > 0) {
     return (index - 1)
   }
-  index = ('[data:find]' name (_planetX_aiLensPro_object_classes_20))
+  index = ([data:find] name (_planetX_aiLensPro_object_classes_20))
   if (index > 0) {
     return (index + 19)
   }
-  index = ('[data:find]' name (_planetX_aiLensPro_object_classes_40))
+  index = ([data:find] name (_planetX_aiLensPro_object_classes_40))
   if (index > 0) {
     return (index + 39)
   }
-  index = ('[data:find]' name (_planetX_aiLensPro_object_classes_60))
+  index = ([data:find] name (_planetX_aiLensPro_object_classes_60))
   if (index > 0) {
     return (index + 59)
   }
@@ -542,33 +702,36 @@ to _planetX_aiLensPro_object_class_id name {
 }
 
 to _planetX_aiLensPro_object_classes_0 {
-  return ('[data:split]' 'person|bicycle|car|motorcycle|airplane|bus|train|truck|boat|traffic light|fire hydrant|stop sign|parking meter|bench|bird|cat|dog|horse|sheep|cow' '|')
+  return ([data:split] 'person|bicycle|car|motorcycle|airplane|bus|train|truck|boat|traffic light|fire hydrant|stop sign|parking meter|bench|bird|cat|dog|horse|sheep|cow' '|')
 }
 
 to _planetX_aiLensPro_object_classes_20 {
-  return ('[data:split]' 'elephant|bear|zebra|giraffe|backpack|umbrella|handbag|tie|suitcase|frisbee|skis|snowboard|sports ball|kite|baseball bat|baseball glove|skateboard|surfboard|tennis racket|bottle' '|')
+  return ([data:split] 'elephant|bear|zebra|giraffe|backpack|umbrella|handbag|tie|suitcase|frisbee|skis|snowboard|sports ball|kite|baseball bat|baseball glove|skateboard|surfboard|tennis racket|bottle' '|')
 }
 
 to _planetX_aiLensPro_object_classes_40 {
-  return ('[data:split]' 'wine glass|cup|fork|knife|spoon|bowl|banana|apple|sandwich|orange|broccoli|carrot|hot dog|pizza|donut|cake|chair|couch|potted plant|bed' '|')
+  return ([data:split] 'wine glass|cup|fork|knife|spoon|bowl|banana|apple|sandwich|orange|broccoli|carrot|hot dog|pizza|donut|cake|chair|couch|potted plant|bed' '|')
 }
 
 to _planetX_aiLensPro_object_classes_60 {
-  return ('[data:split]' 'dining table|toilet|television|laptop|mouse|remote control|keyboard|cell phone|microwave|oven|toaster|sink|refrigerator|book|clock|vase|scissors|teddy bear|hair drier|toothbrush' '|')
+  return ([data:split] 'dining table|toilet|television|laptop|mouse|remote control|keyboard|cell phone|microwave|oven|toaster|sink|refrigerator|book|clock|vase|scissors|teddy bear|hair drier|toothbrush' '|')
 }
 
 to _planetX_aiLensPro_offline {
-  _planetX_aiLensPro_read_fail_count += 1
-  if (_planetX_aiLensPro_read_fail_count >= 3) {
-    _planetX_aiLensPro_online = false
+  _planetX_aiLensPro_ensure_state
+  atPut 5 _planetX_aiLensPro_state ((at 5 _planetX_aiLensPro_state) + 1)
+  if ((at 5 _planetX_aiLensPro_state) >= 3) {
+    atPut 4 _planetX_aiLensPro_state false
   }
 }
 
 to _planetX_aiLensPro_packet command params {
-  if (params == 0) {params = ('[data:newByteArray]' 0)}
-  params = ('[data:asByteArray]' params)
+  if (params == 0) {
+    params = ([data:newByteArray] 0)
+  }
+  params = ([data:asByteArray] params)
   local 'plen' (size params)
-  local 'packet' ('[data:newByteArray]' (plen + 4) 0)
+  local 'packet' ([data:newByteArray] (plen + 4) 0)
   atPut 1 packet (hexToInt 'AA')
   atPut 2 packet (command & 255)
   atPut 3 packet (plen & 255)
@@ -580,204 +743,245 @@ to _planetX_aiLensPro_packet command params {
 }
 
 to _planetX_aiLensPro_parse_ball raw {
+  _planetX_aiLensPro_ensure_state
   if ((size raw) < 2) {
-    _planetX_aiLensPro_ball_red = 0
-    _planetX_aiLensPro_ball_blue = 0
+    atPut 42 _planetX_aiLensPro_state 0
+    atPut 43 _planetX_aiLensPro_state 0
     return false
   }
-  _planetX_aiLensPro_ball_count = (at 1 raw)
+  atPut 41 _planetX_aiLensPro_state (at 1 raw)
   local 'flags' (at 2 raw)
-  _planetX_aiLensPro_ball_red = (flags & 64)
-  _planetX_aiLensPro_ball_blue = (flags & 128)
-  _planetX_aiLensPro_ball_records = (minimum (minimum 16 _planetX_aiLensPro_ball_count) (minimum (flags & 31) (((size raw) - 2) / 10)))
-  _planetX_aiLensPro_ball_targets = ('[data:copyFromTo]' raw 3 (2 + (_planetX_aiLensPro_ball_records * 10)))
+  atPut 42 _planetX_aiLensPro_state (flags & 64)
+  atPut 43 _planetX_aiLensPro_state (flags & 128)
+  atPut 44 _planetX_aiLensPro_state (minimum (minimum 16 (at 41 _planetX_aiLensPro_state)) (minimum (flags & 31) (((size raw) - 2) / 10)))
+  atPut 45 _planetX_aiLensPro_state ([data:copyFromTo] raw 3 (2 + ((at 44 _planetX_aiLensPro_state) * 10)))
   return true
 }
 
 to _planetX_aiLensPro_parse_cards raw {
-  if ((size raw) < 2) {return false}
-  _planetX_aiLensPro_card_count = (at 1 raw)
-  _planetX_aiLensPro_card_records = (minimum (minimum 16 _planetX_aiLensPro_card_count) (minimum (at 2 raw) (((size raw) - 2) / 8)))
-  _planetX_aiLensPro_card_targets = ('[data:copyFromTo]' raw 3 (2 + (_planetX_aiLensPro_card_records * 8)))
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 2) {
+    return false
+  }
+  atPut 71 _planetX_aiLensPro_state (at 1 raw)
+  atPut 72 _planetX_aiLensPro_state (minimum (minimum 16 (at 71 _planetX_aiLensPro_state)) (minimum (at 2 raw) (((size raw) - 2) / 8)))
+  atPut 73 _planetX_aiLensPro_state ([data:copyFromTo] raw 3 (2 + ((at 72 _planetX_aiLensPro_state) * 8)))
   return true
 }
 
 to _planetX_aiLensPro_parse_code raw {
-  if ((size raw) < 14) {return false}
-  _planetX_aiLensPro_code_detected = (at 1 raw)
-  _planetX_aiLensPro_code_type = (at 2 raw)
-  _planetX_aiLensPro_code_length = (minimum (at 13 raw) ((size raw) - 14))
-  _planetX_aiLensPro_code_bytes = ('[data:copyFromTo]' raw 15 (14 + _planetX_aiLensPro_code_length))
-  _planetX_aiLensPro_code_content = (_planetX_aiLensPro_decode_string raw 15 _planetX_aiLensPro_code_length)
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 14) {
+    return false
+  }
+  atPut 74 _planetX_aiLensPro_state (at 1 raw)
+  atPut 75 _planetX_aiLensPro_state (at 2 raw)
+  atPut 76 _planetX_aiLensPro_state (minimum (at 13 raw) ((size raw) - 14))
+  atPut 77 _planetX_aiLensPro_state ([data:copyFromTo] raw 15 (14 + (at 76 _planetX_aiLensPro_state)))
+  atPut 78 _planetX_aiLensPro_state (_planetX_aiLensPro_decode_string raw 15 (at 76 _planetX_aiLensPro_state))
   return true
 }
 
 to _planetX_aiLensPro_parse_color raw {
-  if ((size raw) < 1) {return false}
-  _planetX_aiLensPro_color_mode = (at 1 raw)
-  if (_planetX_aiLensPro_color_mode == 1) {
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 1) {
+    return false
+  }
+  atPut 64 _planetX_aiLensPro_state (at 1 raw)
+  if ((at 64 _planetX_aiLensPro_state) == 1) {
     return (_planetX_aiLensPro_parse_color_center raw)
   }
   if ((size raw) < 3) {
     return false
   }
-  _planetX_aiLensPro_color_mode = 0
+  atPut 64 _planetX_aiLensPro_state 0
   return (_planetX_aiLensPro_parse_color_learn raw)
 }
 
 to _planetX_aiLensPro_parse_color_center raw {
-  if ((size raw) < 7) {return false}
-  _planetX_aiLensPro_color_center_id = (at 2 raw)
-  _planetX_aiLensPro_color_r = (at 4 raw)
-  _planetX_aiLensPro_color_g = (at 5 raw)
-  _planetX_aiLensPro_color_b = (at 6 raw)
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 7) {
+    return false
+  }
+  atPut 67 _planetX_aiLensPro_state (at 2 raw)
+  atPut 68 _planetX_aiLensPro_state (at 4 raw)
+  atPut 69 _planetX_aiLensPro_state (at 5 raw)
+  atPut 70 _planetX_aiLensPro_state (at 6 raw)
   local 'len' (minimum 12 (at 7 raw))
   if ((7 + len) > (size raw)) {
     return false
   }
-  _planetX_aiLensPro_color_records = 0
-  _planetX_aiLensPro_color_targets = ('[data:newByteArray]' 0)
+  atPut 65 _planetX_aiLensPro_state 0
+  atPut 66 _planetX_aiLensPro_state ([data:newByteArray] 0)
   return true
 }
 
 to _planetX_aiLensPro_parse_color_learn raw {
+  _planetX_aiLensPro_ensure_state
   local 'count' (minimum 10 (minimum (at 2 raw) (at 3 raw)))
-  _planetX_aiLensPro_color_records = 0
-  _planetX_aiLensPro_color_targets = ('[data:newByteArray]' (count * 14) 0)
+  atPut 65 _planetX_aiLensPro_state 0
+  atPut 66 _planetX_aiLensPro_state ([data:newByteArray] (count * 14) 0)
   local 'offset' 4
   for i count {
-    if ((offset + 14) > (size raw)) {return (_planetX_aiLensPro_clear_color_center)}
+    if ((offset + 14) > (size raw)) {
+      return (_planetX_aiLensPro_clear_color_center)
+    }
     local 'len' (minimum 12 (at (offset + 14) raw))
     if ((offset + (14 + len)) > (size raw)) {
       return (_planetX_aiLensPro_clear_color_center)
     }
     for j 14 {
-      atPut (((i - 1) * 14) + j) _planetX_aiLensPro_color_targets (at ((offset - 1) + j) raw)
+      atPut (((i - 1) * 14) + j) (at 66 _planetX_aiLensPro_state) (at ((offset - 1) + j) raw)
     }
-    _planetX_aiLensPro_color_records += 1
+    atPut 65 _planetX_aiLensPro_state ((at 65 _planetX_aiLensPro_state) + 1)
     offset += (15 + len)
   }
   return (_planetX_aiLensPro_clear_color_center)
 }
 
 to _planetX_aiLensPro_parse_expression raw {
-  if ((size raw) < 2) {return false}
-  _planetX_aiLensPro_expression_count = (at 1 raw)
-  local 'count' (minimum 10 (minimum _planetX_aiLensPro_expression_count (at 2 raw)))
-  _planetX_aiLensPro_expression_records = 0
-  _planetX_aiLensPro_expression_targets = ('[data:newByteArray]' (count * 11) 0)
-  _planetX_aiLensPro_expression_labels = ('[data:makeList]')
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 2) {
+    return false
+  }
+  atPut 57 _planetX_aiLensPro_state (at 1 raw)
+  local 'count' (minimum 10 (minimum (at 57 _planetX_aiLensPro_state) (at 2 raw)))
+  atPut 58 _planetX_aiLensPro_state 0
+  atPut 59 _planetX_aiLensPro_state ([data:newByteArray] (count * 11) 0)
+  atPut 60 _planetX_aiLensPro_state ([data:makeList])
   local 'offset' 3
   for i count {
-    if ((offset + 11) > (size raw)) {return true}
+    if ((offset + 11) > (size raw)) {
+      return true
+    }
     local 'len' (minimum 12 (at (offset + 11) raw))
     if ((offset + (11 + len)) > (size raw)) {
       return true
     }
     for j 11 {
-      atPut (((i - 1) * 11) + j) _planetX_aiLensPro_expression_targets (at ((offset - 1) + j) raw)
+      atPut (((i - 1) * 11) + j) (at 59 _planetX_aiLensPro_state) (at ((offset - 1) + j) raw)
     }
-    '[data:addLast]' (_planetX_aiLensPro_decode_string raw (offset + 12) len) _planetX_aiLensPro_expression_labels
-    _planetX_aiLensPro_expression_records += 1
+    [data:addLast] (_planetX_aiLensPro_decode_string raw (offset + 12) len) (at 60 _planetX_aiLensPro_state)
+    atPut 58 _planetX_aiLensPro_state ((at 58 _planetX_aiLensPro_state) + 1)
     offset += (12 + len)
   }
   return true
 }
 
 to _planetX_aiLensPro_parse_face raw {
-  if ((size raw) < 15) {return false}
-  _planetX_aiLensPro_face_state = (at 1 raw)
-  _planetX_aiLensPro_face_id = (at 2 raw)
-  if (_planetX_aiLensPro_face_id == 255) {
-    _planetX_aiLensPro_face_id = 0
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 15) {
+    return false
   }
-  _planetX_aiLensPro_face_confidence = (minimum 100 (at 3 raw))
-  _planetX_aiLensPro_face_blink = (at 4 raw)
-  _planetX_aiLensPro_face_mouth = (at 5 raw)
+  atPut 8 _planetX_aiLensPro_state (at 1 raw)
+  atPut 9 _planetX_aiLensPro_state (at 2 raw)
+  if ((at 9 _planetX_aiLensPro_state) == 255) {
+    atPut 9 _planetX_aiLensPro_state 0
+  }
+  atPut 10 _planetX_aiLensPro_state (minimum 100 (at 3 raw))
+  atPut 11 _planetX_aiLensPro_state (at 4 raw)
+  atPut 12 _planetX_aiLensPro_state (at 5 raw)
   _planetX_aiLensPro_parse_face_box raw
   local 'labelLen' (at 15 raw)
-  _planetX_aiLensPro_face_label = (_planetX_aiLensPro_decode_string raw 16 labelLen)
+  atPut 18 _planetX_aiLensPro_state (_planetX_aiLensPro_decode_string raw 16 labelLen)
   local 'countOffset' (16 + labelLen)
   if ((size raw) >= countOffset) {
-    _planetX_aiLensPro_face_count = (at countOffset raw)
+    atPut 19 _planetX_aiLensPro_state (at countOffset raw)
   } else {
-    _planetX_aiLensPro_face_count = _planetX_aiLensPro_face_coord_valid
+    atPut 19 _planetX_aiLensPro_state (at 13 _planetX_aiLensPro_state)
   }
   return true
 }
 
 to _planetX_aiLensPro_parse_face_box raw {
+  _planetX_aiLensPro_ensure_state
   local 'leftX' (_planetX_aiLensPro_u16le raw 7)
   local 'leftY' (_planetX_aiLensPro_u16le raw 9)
   local 'rightX' (_planetX_aiLensPro_u16le raw 11)
   local 'rightY' (_planetX_aiLensPro_u16le raw 13)
-  _planetX_aiLensPro_face_coord_valid = 0
+  atPut 13 _planetX_aiLensPro_state 0
   if ((at 6 raw) == 0) {
     return
   }
   if (and (leftX == rightX) (leftY == rightY)) {
     return
   }
-  _planetX_aiLensPro_face_left_x = leftX
-  _planetX_aiLensPro_face_left_y = leftY
-  _planetX_aiLensPro_face_right_x = rightX
-  _planetX_aiLensPro_face_right_y = rightY
-  _planetX_aiLensPro_face_coord_valid = 1
+  atPut 14 _planetX_aiLensPro_state leftX
+  atPut 15 _planetX_aiLensPro_state leftY
+  atPut 16 _planetX_aiLensPro_state rightX
+  atPut 17 _planetX_aiLensPro_state rightY
+  atPut 13 _planetX_aiLensPro_state 1
 }
 
 to _planetX_aiLensPro_parse_hand raw {
-  if ((size raw) < 13) {return false}
-  _planetX_aiLensPro_hand_status = (at 1 raw)
-  _planetX_aiLensPro_hand_id = (at 2 raw)
-  _planetX_aiLensPro_hand_confidence = (minimum 100 (at 3 raw))
-  _planetX_aiLensPro_hand_x = (_planetX_aiLensPro_u16le raw 5)
-  _planetX_aiLensPro_hand_y = (_planetX_aiLensPro_u16le raw 7)
-  _planetX_aiLensPro_hand_width = (_planetX_aiLensPro_u16le raw 9)
-  _planetX_aiLensPro_hand_height = (_planetX_aiLensPro_u16le raw 11)
-  _planetX_aiLensPro_hand_label = (_planetX_aiLensPro_decode_string raw 14 (at 13 raw))
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 13) {
+    return false
+  }
+  atPut 23 _planetX_aiLensPro_state (at 1 raw)
+  atPut 24 _planetX_aiLensPro_state (at 2 raw)
+  atPut 25 _planetX_aiLensPro_state (minimum 100 (at 3 raw))
+  atPut 26 _planetX_aiLensPro_state (_planetX_aiLensPro_u16le raw 5)
+  atPut 27 _planetX_aiLensPro_state (_planetX_aiLensPro_u16le raw 7)
+  atPut 28 _planetX_aiLensPro_state (_planetX_aiLensPro_u16le raw 9)
+  atPut 29 _planetX_aiLensPro_state (_planetX_aiLensPro_u16le raw 11)
+  atPut 30 _planetX_aiLensPro_state (_planetX_aiLensPro_decode_string raw 14 (at 13 raw))
   return true
 }
 
 to _planetX_aiLensPro_parse_objects raw {
-  if ((size raw) < 2) {return false}
-  _planetX_aiLensPro_object_count = (at 1 raw)
-  local 'count' (minimum 8 (minimum _planetX_aiLensPro_object_count (at 2 raw)))
-  _planetX_aiLensPro_object_records = 0
-  _planetX_aiLensPro_object_targets = ('[data:newByteArray]' (count * 10) 0)
-  _planetX_aiLensPro_object_labels = ('[data:makeList]')
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 2) {
+    return false
+  }
+  atPut 46 _planetX_aiLensPro_state (at 1 raw)
+  local 'count' (minimum 8 (minimum (at 46 _planetX_aiLensPro_state) (at 2 raw)))
+  atPut 47 _planetX_aiLensPro_state 0
+  atPut 48 _planetX_aiLensPro_state ([data:newByteArray] (count * 10) 0)
+  atPut 49 _planetX_aiLensPro_state ([data:makeList])
   local 'offset' 3
   for i count {
-    if ((offset + 10) > (size raw)) {return true}
+    if ((offset + 10) > (size raw)) {
+      return true
+    }
     local 'len' (minimum 16 (at (offset + 10) raw))
     if ((offset + (10 + len)) > (size raw)) {
       return true
     }
     for j 10 {
-      atPut (((i - 1) * 10) + j) _planetX_aiLensPro_object_targets (at ((offset - 1) + j) raw)
+      atPut (((i - 1) * 10) + j) (at 48 _planetX_aiLensPro_state) (at ((offset - 1) + j) raw)
     }
-    '[data:addLast]' (_planetX_aiLensPro_decode_string raw (offset + 11) len) _planetX_aiLensPro_object_labels
-    _planetX_aiLensPro_object_records += 1
+    [data:addLast] (_planetX_aiLensPro_decode_string raw (offset + 11) len) (at 49 _planetX_aiLensPro_state)
+    atPut 47 _planetX_aiLensPro_state ((at 47 _planetX_aiLensPro_state) + 1)
     offset += (11 + len)
   }
   return true
 }
 
 to _planetX_aiLensPro_parse_ocr raw {
-  if ((size raw) < 3) {return false}
-  _planetX_aiLensPro_ocr_status = (at 1 raw)
-  _planetX_aiLensPro_ocr_confidence = (minimum 100 (at 2 raw))
-  local 'len' (minimum (at 3 raw) ((size raw) - 3))
-  _planetX_aiLensPro_ocr_bytes = ('[data:copyFromTo]' raw 4 (3 + len))
-  _planetX_aiLensPro_ocr_length = 0
-  for byte _planetX_aiLensPro_ocr_bytes {
-    if ((byte & 192) != 128) {_planetX_aiLensPro_ocr_length += 1}
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 3) {
+    return false
   }
-  _planetX_aiLensPro_ocr_text = (_planetX_aiLensPro_decode_string raw 4 len)
+  atPut 50 _planetX_aiLensPro_state (at 1 raw)
+  atPut 51 _planetX_aiLensPro_state (minimum 100 (at 2 raw))
+  local 'len' (minimum (at 3 raw) ((size raw) - 3))
+  atPut 54 _planetX_aiLensPro_state ([data:copyFromTo] raw 4 (3 + len))
+  atPut 52 _planetX_aiLensPro_state 0
+  for byte (at 54 _planetX_aiLensPro_state) {
+    if ((byte & 192) != 128) {
+      atPut 52 _planetX_aiLensPro_state ((at 52 _planetX_aiLensPro_state) + 1)
+    }
+  }
+  atPut 53 _planetX_aiLensPro_state (_planetX_aiLensPro_decode_string raw 4 len)
   return true
 }
 
 to _planetX_aiLensPro_parse_posture raw {
-  if ((size raw) < 4) {return false}
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 4) {
+    return false
+  }
   _planetX_aiLensPro_clear_posture_cache
   if ((at 1 raw) != 2) {
     return false
@@ -796,34 +1000,44 @@ to _planetX_aiLensPro_parse_posture raw {
   if ((84 + len) > (size raw)) {
     return true
   }
-  _planetX_aiLensPro_posture_targets = ('[data:copyFromTo]' raw 5 83)
-  _planetX_aiLensPro_posture_label = (_planetX_aiLensPro_decode_string raw 85 len)
-  _planetX_aiLensPro_posture_records = 1
+  atPut 62 _planetX_aiLensPro_state ([data:copyFromTo] raw 5 83)
+  atPut 63 _planetX_aiLensPro_state (_planetX_aiLensPro_decode_string raw 85 len)
+  atPut 61 _planetX_aiLensPro_state 1
   return true
 }
 
 to _planetX_aiLensPro_parse_self raw {
-  if ((size raw) < 4) {return false}
-  _planetX_aiLensPro_self_status = (at 1 raw)
-  _planetX_aiLensPro_self_id = (at 2 raw)
-  _planetX_aiLensPro_self_confidence = (minimum 100 (at 3 raw))
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 4) {
+    return false
+  }
+  atPut 20 _planetX_aiLensPro_state (at 1 raw)
+  atPut 21 _planetX_aiLensPro_state (at 2 raw)
+  atPut 22 _planetX_aiLensPro_state (minimum 100 (at 3 raw))
   return true
 }
 
 to _planetX_aiLensPro_parse_tracking raw {
-  if ((size raw) < 2) {return false}
-  _planetX_aiLensPro_tracking_records = (minimum 1 (minimum (at 2 raw) (((size raw) - 2) / 11)))
-  _planetX_aiLensPro_tracking_targets = ('[data:copyFromTo]' raw 3 (2 + (_planetX_aiLensPro_tracking_records * 11)))
+  _planetX_aiLensPro_ensure_state
+  if ((size raw) < 2) {
+    return false
+  }
+  atPut 55 _planetX_aiLensPro_state (minimum 1 (minimum (at 2 raw) (((size raw) - 2) / 11)))
+  atPut 56 _planetX_aiLensPro_state ([data:copyFromTo] raw 3 (2 + ((at 55 _planetX_aiLensPro_state) * 11)))
   return true
 }
 
 to _planetX_aiLensPro_posture_center_valid {
-  if (_planetX_aiLensPro_posture_records < 1) {return false}
+  _planetX_aiLensPro_ensure_state
+  if ((at 61 _planetX_aiLensPro_state) < 1) {
+    return false
+  }
   return (and ((_planetX_aiLensPro_posture_coord 4) >= 0) ((_planetX_aiLensPro_posture_coord 6) >= 0))
 }
 
 to _planetX_aiLensPro_posture_coord offset {
-  local 'value' (_planetX_aiLensPro_u16le _planetX_aiLensPro_posture_targets offset)
+  _planetX_aiLensPro_ensure_state
+  local 'value' (_planetX_aiLensPro_u16le (at 62 _planetX_aiLensPro_state) offset)
   if (value == 65535) {
     return -1
   }
@@ -831,35 +1045,35 @@ to _planetX_aiLensPro_posture_coord offset {
 }
 
 to _planetX_aiLensPro_posture_fields_0 {
-  return ('[data:split]' 'id|confidence (%)|center x|center y|width|height|nose x|nose y|left eye x|left eye y' '|')
+  return ([data:split] 'id|confidence (%)|center x|center y|width|height|nose x|nose y|left eye x|left eye y' '|')
 }
 
 to _planetX_aiLensPro_posture_fields_10 {
-  return ('[data:split]' 'right eye x|right eye y|left ear x|left ear y|right ear x|right ear y|left shoulder x|left shoulder y|right shoulder x|right shoulder y' '|')
+  return ([data:split] 'right eye x|right eye y|left ear x|left ear y|right ear x|right ear y|left shoulder x|left shoulder y|right shoulder x|right shoulder y' '|')
 }
 
 to _planetX_aiLensPro_posture_fields_20 {
-  return ('[data:split]' 'left elbow x|left elbow y|right elbow x|right elbow y|left wrist x|left wrist y|right wrist x|right wrist y|left buttock x|left buttock y' '|')
+  return ([data:split] 'left elbow x|left elbow y|right elbow x|right elbow y|left wrist x|left wrist y|right wrist x|right wrist y|left buttock x|left buttock y' '|')
 }
 
 to _planetX_aiLensPro_posture_fields_30 {
-  return ('[data:split]' 'right buttock x|right buttock y|left knee x|left knee y|right knee x|right knee y|left ankle x|left ankle y|right ankle x|right ankle y' '|')
+  return ([data:split] 'right buttock x|right buttock y|left knee x|left knee y|right knee x|right knee y|left ankle x|left ankle y|right ankle x|right ankle y' '|')
 }
 
 to _planetX_aiLensPro_posture_value_id name {
-  local 'index' ('[data:find]' name (_planetX_aiLensPro_posture_fields_0))
+  local 'index' ([data:find] name (_planetX_aiLensPro_posture_fields_0))
   if (index > 0) {
     return (index - 1)
   }
-  index = ('[data:find]' name (_planetX_aiLensPro_posture_fields_10))
+  index = ([data:find] name (_planetX_aiLensPro_posture_fields_10))
   if (index > 0) {
     return (index + 9)
   }
-  index = ('[data:find]' name (_planetX_aiLensPro_posture_fields_20))
+  index = ([data:find] name (_planetX_aiLensPro_posture_fields_20))
   if (index > 0) {
     return (index + 19)
   }
-  index = ('[data:find]' name (_planetX_aiLensPro_posture_fields_30))
+  index = ([data:find] name (_planetX_aiLensPro_posture_fields_30))
   if (index > 0) {
     return (index + 29)
   }
@@ -880,15 +1094,20 @@ to _planetX_aiLensPro_probe retry {
 }
 
 to _planetX_aiLensPro_probe_init {
-  if (_planetX_aiLensPro_probe_timeout 1000) {return true}
-  _planetX_aiLensPro_online = false
+  _planetX_aiLensPro_ensure_state
+  if (_planetX_aiLensPro_probe_timeout 1000) {
+    return true
+  }
+  atPut 4 _planetX_aiLensPro_state false
   return false
 }
 
 to _planetX_aiLensPro_probe_timeout timeoutMSecs {
   local 'start' (millisOp)
   repeatUntil (((millisOp) - start) >= (maximum 1 timeoutMSecs)) {
-    if (_planetX_aiLensPro_probe 1) {return (booleanConstant true)}
+    if (_planetX_aiLensPro_probe 1) {
+      return (booleanConstant true)
+    }
     waitMillis 20
   }
   return (booleanConstant false)
@@ -900,34 +1119,39 @@ to _planetX_aiLensPro_put_u16le bytes offset value {
 }
 
 to _planetX_aiLensPro_read_reg addr len {
-  local 'req' ('[data:makeList]' ((addr >> 8) & 255) (addr & 255) 0 (len & 255))
+  local 'req' ([data:makeList] ((addr >> 8) & 255) (addr & 255) 0 (len & 255))
   return (_planetX_aiLensPro_device_read (hexToInt '21') req len)
 }
 
 to _planetX_aiLensPro_read_reg_bytes addr totalLen {
-  if (totalLen <= 0) {return ('[data:newByteArray]' 0)}
-  local 'out' ('[data:newByteArray]' totalLen 0)
+  _planetX_aiLensPro_ensure_state
+  if (totalLen <= 0) {
+    return ([data:newByteArray] 0)
+  }
+  local 'out' ([data:newByteArray] totalLen 0)
   local 'offset' 0
   repeatUntil (offset >= totalLen) {
     local 'n' (minimum 10 (totalLen - offset))
     local 'part' (_planetX_aiLensPro_read_reg_retry (addr + offset) n 3)
     if ((size part) < n) {
-      if (offset == 0) {return ('[data:newByteArray]' 0)}
-      return ('[data:copyFromTo]' out 1 offset)
+      if (offset == 0) {
+        return ([data:newByteArray] 0)
+      }
+      return ([data:copyFromTo] out 1 offset)
     }
     for i n {
       atPut (offset + i) out (at i part)
     }
     offset += n
-    if (and (offset < totalLen) (_planetX_aiLensPro_gap > 0)) {
-      waitMillis _planetX_aiLensPro_gap
+    if (and (offset < totalLen) ((at 2 _planetX_aiLensPro_state) > 0)) {
+      waitMillis (at 2 _planetX_aiLensPro_state)
     }
   }
   return out
 }
 
 to _planetX_aiLensPro_read_reg_retry addr len retry {
-  local 'last' ('[data:newByteArray]' 0)
+  local 'last' ([data:newByteArray] 0)
   for i (maximum 1 retry) {
     local 'ret' (_planetX_aiLensPro_read_reg addr len)
     last = ret
@@ -940,7 +1164,10 @@ to _planetX_aiLensPro_read_reg_retry addr len retry {
 }
 
 to _planetX_aiLensPro_read_wifi_mailbox expectedType expectedSeq timeoutMS {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  _planetX_aiLensPro_ensure_state
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   local 'start' (millisOp)
   repeatUntil ((millisSince start) >= (maximum 50 timeoutMS)) {
     local 'head' (_planetX_aiLensPro_read_reg_retry 16 8 2)
@@ -948,10 +1175,10 @@ to _planetX_aiLensPro_read_wifi_mailbox expectedType expectedSeq timeoutMS {
       local 'len' (((at 7 head) << 8) | (at 8 head))
       local 'text' (_planetX_aiLensPro_read_reg_bytes 24 len)
       if ((size text) >= len) {
-        _planetX_aiLensPro_wifi_mailbox_type = (at 3 head)
-        _planetX_aiLensPro_wifi_state = (at 5 head)
-        _planetX_aiLensPro_wifi_flags = (at 6 head)
-        _planetX_aiLensPro_send_uart_command (hexToInt '43') ('[data:makeList]' (at 3 head) (at 4 head))
+        atPut 40 _planetX_aiLensPro_state (at 3 head)
+        atPut 37 _planetX_aiLensPro_state (at 5 head)
+        atPut 38 _planetX_aiLensPro_state (at 6 head)
+        _planetX_aiLensPro_send_uart_command (hexToInt '43') ([data:makeList] (at 3 head) (at 4 head))
         return true
       }
     }
@@ -961,36 +1188,39 @@ to _planetX_aiLensPro_read_wifi_mailbox expectedType expectedSeq timeoutMS {
 }
 
 to _planetX_aiLensPro_ready {
+  _planetX_aiLensPro_ensure_state
   _planetX_aiLensPro_defaults
-  if (not _planetX_aiLensPro_init_done) {
-    _planetX_aiLensPro_online = false
-    _planetX_aiLensPro_read_fail_count = 0
-    _planetX_aiLensPro_last_recovery_probe = ((millisOp) - 200)
-    _planetX_aiLensPro_init_done = true
+  if (not (at 3 _planetX_aiLensPro_state)) {
+    atPut 4 _planetX_aiLensPro_state false
+    atPut 5 _planetX_aiLensPro_state 0
+    atPut 6 _planetX_aiLensPro_state ((millisOp) - 200)
+    atPut 3 _planetX_aiLensPro_state true
     return (_planetX_aiLensPro_probe_init)
   }
-  if _planetX_aiLensPro_online {
+  if (at 4 _planetX_aiLensPro_state) {
     return true
   }
-  if ((millisSince _planetX_aiLensPro_last_recovery_probe) < 200) {
+  if ((millisSince (at 6 _planetX_aiLensPro_state)) < 200) {
     return false
   }
-  _planetX_aiLensPro_last_recovery_probe = (millisOp)
+  atPut 6 _planetX_aiLensPro_state (millisOp)
   return (_planetX_aiLensPro_probe 3)
 }
 
 to _planetX_aiLensPro_record_rhythm_task {
-  _planetX_aiLensPro_send_uart_command (hexToInt '38') ('[data:makeList]' 3)
-  waitMillis (_planetX_aiLensPro_recording_seconds * 1000)
-  _planetX_aiLensPro_send_uart_command (hexToInt '38') ('[data:makeList]' 2)
-  _planetX_aiLensPro_recording_active = false
+  _planetX_aiLensPro_ensure_state
+  _planetX_aiLensPro_send_uart_command (hexToInt '38') ([data:makeList] 3)
+  waitMillis ((at 36 _planetX_aiLensPro_state) * 1000)
+  _planetX_aiLensPro_send_uart_command (hexToInt '38') ([data:makeList] 2)
+  atPut 35 _planetX_aiLensPro_state false
 }
 
 to _planetX_aiLensPro_refresh_ball {
+  _planetX_aiLensPro_ensure_state
   local 'head' (_planetX_aiLensPro_read_reg_retry 100 2 2)
   if ((size head) < 2) {
-    _planetX_aiLensPro_ball_red = 0
-    _planetX_aiLensPro_ball_blue = 0
+    atPut 42 _planetX_aiLensPro_state 0
+    atPut 43 _planetX_aiLensPro_state 0
     return false
   }
   local 'count' (minimum 16 (minimum (at 1 head) ((at 2 head) & 31)))
@@ -1019,10 +1249,13 @@ to _planetX_aiLensPro_refresh_color {
 }
 
 to _planetX_aiLensPro_refresh_current_result {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  _planetX_aiLensPro_ensure_state
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   local 'mode' (_planetX_aiLensPro_try_read_mode 2)
   if (mode < 0) {
-    mode = _planetX_aiLensPro_current_mode
+    mode = (at 7 _planetX_aiLensPro_state)
   }
   if (mode == (hexToInt '10')) {
     return (_planetX_aiLensPro_refresh_face)
@@ -1096,13 +1329,14 @@ to _planetX_aiLensPro_refresh_hand {
 }
 
 to _planetX_aiLensPro_refresh_line {
+  _planetX_aiLensPro_ensure_state
   local 'raw' (_planetX_aiLensPro_read_reg_retry 100 20 2)
   if ((size raw) < 20) {
     return false
   }
-  _planetX_aiLensPro_line_detected = (at 1 raw)
-  _planetX_aiLensPro_line_distance = (_planetX_aiLensPro_i16le raw 15)
-  _planetX_aiLensPro_line_angle = (_planetX_aiLensPro_i16le raw 17)
+  atPut 79 _planetX_aiLensPro_state (at 1 raw)
+  atPut 81 _planetX_aiLensPro_state (_planetX_aiLensPro_i16le raw 15)
+  atPut 80 _planetX_aiLensPro_state (_planetX_aiLensPro_i16le raw 17)
   return true
 }
 
@@ -1123,14 +1357,15 @@ to _planetX_aiLensPro_refresh_posture {
 }
 
 to _planetX_aiLensPro_refresh_rhythm {
+  _planetX_aiLensPro_ensure_state
   local 'raw' (_planetX_aiLensPro_read_reg_retry 100 7 2)
   if ((size raw) < 7) {
     return false
   }
-  _planetX_aiLensPro_rhythm_status = (at 1 raw)
-  _planetX_aiLensPro_rhythm_bpm = (_planetX_aiLensPro_u16le raw 2)
-  _planetX_aiLensPro_rhythm_beats = (_planetX_aiLensPro_u16le raw 4)
-  _planetX_aiLensPro_rhythm_duration_ms = (100 * (_planetX_aiLensPro_u16le raw 6))
+  atPut 31 _planetX_aiLensPro_state (at 1 raw)
+  atPut 32 _planetX_aiLensPro_state (_planetX_aiLensPro_u16le raw 2)
+  atPut 33 _planetX_aiLensPro_state (_planetX_aiLensPro_u16le raw 4)
+  atPut 34 _planetX_aiLensPro_state (100 * (_planetX_aiLensPro_u16le raw 6))
   return true
 }
 
@@ -1158,16 +1393,18 @@ to _planetX_aiLensPro_refresh_tracking {
 }
 
 to _planetX_aiLensPro_refresh_wifi_status waitMS {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   local 'seq' (_planetX_aiLensPro_next_wifi_seq)
-  if (not (_planetX_aiLensPro_send_uart_command (hexToInt '42') ('[data:makeList]' seq))) {
+  if (not (_planetX_aiLensPro_send_uart_command (hexToInt '42') ([data:makeList] seq))) {
     return false
   }
   return (_planetX_aiLensPro_read_wifi_mailbox 17 seq waitMS)
 }
 
 to _planetX_aiLensPro_region_payload x1 y1 x2 y2 maxX maxY {
-  local 'payload' ('[data:newByteArray]' 9 0)
+  local 'payload' ([data:newByteArray] 9 0)
   atPut 1 payload 1
   _planetX_aiLensPro_put_u16le payload 2 (minimum maxX (maximum 0 (x1 | 0)))
   _planetX_aiLensPro_put_u16le payload 4 (minimum maxY (maximum 0 (y1 | 0)))
@@ -1177,9 +1414,10 @@ to _planetX_aiLensPro_region_payload x1 y1 x2 y2 maxX maxY {
 }
 
 to _planetX_aiLensPro_selected_ball_offset selection {
+  _planetX_aiLensPro_ensure_state
   local 'best' -1
   local 'bestMetric' 0
-  for i _planetX_aiLensPro_ball_records {
+  for i (at 44 _planetX_aiLensPro_state) {
     local 'offset' ((i - 1) * 10)
     local 'metric' (_planetX_aiLensPro_ball_metric offset selection)
     local 'better' (metric < bestMetric)
@@ -1199,8 +1437,8 @@ to _planetX_aiLensPro_send_uart_command command params {
 }
 
 to _planetX_aiLensPro_send_wifi_connect seq ssid password {
-  local 'ssidBytes' ('[data:asByteArray]' ssid)
-  local 'passBytes' ('[data:asByteArray]' password)
+  local 'ssidBytes' ([data:asByteArray] ssid)
+  local 'passBytes' ([data:asByteArray] password)
   local 'ssidLen' (size ssidBytes)
   local 'passLen' (size passBytes)
   if (or (ssidLen <= 0) (ssidLen > 127)) {
@@ -1209,7 +1447,7 @@ to _planetX_aiLensPro_send_wifi_connect seq ssid password {
   if (or (passLen > 119) ((ssidLen + passLen) > 246)) {
     return false
   }
-  local 'payload' ('[data:newByteArray]' (3 + (ssidLen + passLen)) 0)
+  local 'payload' ([data:newByteArray] (3 + (ssidLen + passLen)) 0)
   atPut 1 payload (seq & 255)
   atPut 2 payload ssidLen
   atPut 3 payload passLen
@@ -1223,18 +1461,21 @@ to _planetX_aiLensPro_send_wifi_connect seq ssid password {
 }
 
 to _planetX_aiLensPro_switch_mode target retryAfterFirst timeoutMSecs {
-  if (not (_planetX_aiLensPro_ready)) {return (booleanConstant false)}
+  _planetX_aiLensPro_ensure_state
+  if (not (_planetX_aiLensPro_ready)) {
+    return (booleanConstant false)
+  }
   local 'currentId' (_planetX_aiLensPro_try_read_mode 2)
   if (currentId == (target & 255)) {
-    _planetX_aiLensPro_current_mode = target
+    atPut 7 _planetX_aiLensPro_state target
     return (booleanConstant true)
   }
-  if (and (currentId < 0) ((_planetX_aiLensPro_current_mode & 255) == (target & 255))) {
+  if (and (currentId < 0) (((at 7 _planetX_aiLensPro_state) & 255) == (target & 255))) {
     return (booleanConstant true)
   }
   local 'attempts' (1 + (maximum 0 retryAfterFirst))
   for attempt attempts {
-    if (not (_planetX_aiLensPro_send_uart_command target ('[data:makeList]' 0))) {
+    if (not (_planetX_aiLensPro_send_uart_command target ([data:makeList] 0))) {
       _planetX_aiLensPro_offline
       return (booleanConstant false)
     }
@@ -1244,7 +1485,7 @@ to _planetX_aiLensPro_switch_mode target retryAfterFirst timeoutMSecs {
       waitMillis 20
       local 'id' (_planetX_aiLensPro_try_read_mode 1)
       if (id == (target & 255)) {
-        _planetX_aiLensPro_current_mode = target
+        atPut 7 _planetX_aiLensPro_state target
         return (booleanConstant true)
       }
       if (id < 0) {
@@ -1265,11 +1506,13 @@ to _planetX_aiLensPro_switch_mode target retryAfterFirst timeoutMSecs {
 }
 
 to _planetX_aiLensPro_trim_text text {
-  text = ('[data:convertType]' text 'string')
+  text = ([data:convertType] text 'string')
   local 'start' 1
   local 'end' (size text)
   repeatUntil (start > end) {
-    if (not (_planetX_aiLensPro_is_space ('[data:unicodeAt]' start text))) {return (_planetX_aiLensPro_trim_text_end text start end)}
+    if (not (_planetX_aiLensPro_is_space ([data:unicodeAt] start text))) {
+      return (_planetX_aiLensPro_trim_text_end text start end)
+    }
     start += 1
   }
   return ''
@@ -1277,14 +1520,18 @@ to _planetX_aiLensPro_trim_text text {
 
 to _planetX_aiLensPro_trim_text_end text start end {
   repeatUntil (end < start) {
-    if (not (_planetX_aiLensPro_is_space ('[data:unicodeAt]' end text))) {return ('[data:copyFromTo]' text start end)}
+    if (not (_planetX_aiLensPro_is_space ([data:unicodeAt] end text))) {
+      return ([data:copyFromTo] text start end)
+    }
     end = (end - 1)
   }
   return ''
 }
 
 to _planetX_aiLensPro_try_read_mode retry {
-  if (not (_planetX_aiLensPro_ready)) {return -1}
+  if (not (_planetX_aiLensPro_ready)) {
+    return -1
+  }
   local 'cur' (_planetX_aiLensPro_read_reg_retry 0 1 retry)
   if ((size cur) >= 1) {
     local 'id' ((at 1 cur) & 255)
@@ -1298,15 +1545,19 @@ to _planetX_aiLensPro_try_read_mode retry {
 }
 
 to _planetX_aiLensPro_u16le data offset {
-  if ((offset + 1) > (size data)) {return 0}
+  if ((offset + 1) > (size data)) {
+    return 0
+  }
   return (((at (offset + 1) data) << 8) | (at offset data))
 }
 
 to _planetX_aiLensPro_uart_frame command payload {
-  if (payload == 0) {payload = ('[data:newByteArray]' 0)}
-  payload = ('[data:asByteArray]' payload)
+  if (payload == 0) {
+    payload = ([data:newByteArray] 0)
+  }
+  payload = ([data:asByteArray] payload)
   local 'len' (size payload)
-  local 'frame' ('[data:newByteArray]' (4 + len) 0)
+  local 'frame' ([data:newByteArray] (4 + len) 0)
   atPut 1 frame (hexToInt 'FF')
   atPut 2 frame (hexToInt 'F9')
   atPut 3 frame (command & 255)
@@ -1318,6 +1569,7 @@ to _planetX_aiLensPro_uart_frame command payload {
 }
 
 to _planetX_aiLensPro_update_mode appId {
+  _planetX_aiLensPro_ensure_state
   local 'id' (appId & 255)
   local 'supported' (or (id == 1) (id == (hexToInt '1B')))
   supported = (or supported (and (id >= (hexToInt '10')) (id <= (hexToInt '16'))))
@@ -1325,40 +1577,57 @@ to _planetX_aiLensPro_update_mode appId {
   if (not supported) {
     return false
   }
-  _planetX_aiLensPro_current_mode = id
+  atPut 7 _planetX_aiLensPro_state id
   return true
 }
 
 to _planetX_aiLensPro_utf8_bytes_match bytes text {
-  local 'expected' ('[data:asByteArray]' text)
+  local 'expected' ([data:asByteArray] text)
   if ((size expected) != (size bytes)) {
     return false
   }
   for i (size bytes) {
-    if ((at i bytes) != (at i expected)) {return false}
+    if ((at i bytes) != (at i expected)) {
+      return false
+    }
   }
   return true
 }
 
 to _planetX_aiLensPro_valid_wifi_status state flags textLen {
-  if (or (state < 0) (state > 5)) {return false}
-  if ((flags & 240) != 0) {return false}
-  if (or (textLen < 0) (textLen > 72)) {return false}
-  if (and (state == 2) ((flags & 4) != 0)) {return false}
-  if (and (state == 3) ((flags & 2) == 0)) {return false}
-  if (and (state == 4) ((flags & 7) != 7)) {return false}
-  if (and (state == 5) ((flags & 4) != 0)) {return false}
+  if (or (state < 0) (state > 5)) {
+    return false
+  }
+  if ((flags & 240) != 0) {
+    return false
+  }
+  if (or (textLen < 0) (textLen > 72)) {
+    return false
+  }
+  if (and (state == 2) ((flags & 4) != 0)) {
+    return false
+  }
+  if (and (state == 3) ((flags & 2) == 0)) {
+    return false
+  }
+  if (and (state == 4) ((flags & 7) != 7)) {
+    return false
+  }
+  if (and (state == 5) ((flags & 4) != 0)) {
+    return false
+  }
   return true
 }
 
 to _planetX_aiLensPro_wait_wifi_ready timeoutMS {
+  _planetX_aiLensPro_ensure_state
   local 'start' (millisOp)
   repeatUntil ((millisSince start) >= (maximum 1000 timeoutMS)) {
     _planetX_aiLensPro_refresh_wifi_status 600
     if (_planetX_aiLensPro_wifi_public_ready) {
       return true
     }
-    if (_planetX_aiLensPro_wifi_state == 5) {
+    if ((at 37 _planetX_aiLensPro_state) == 5) {
       return false
     }
     waitMillis 400
@@ -1367,11 +1636,16 @@ to _planetX_aiLensPro_wait_wifi_ready timeoutMS {
 }
 
 to _planetX_aiLensPro_wait_wifi_receipt seq {
+  _planetX_aiLensPro_ensure_state
   local 'start' (millisOp)
   repeatUntil ((millisSince start) >= 3500) {
     if (_planetX_aiLensPro_read_wifi_mailbox -1 seq 650) {
-      if (_planetX_aiLensPro_wifi_mailbox_type == 18) {return true}
-      if (_planetX_aiLensPro_wifi_mailbox_type == 19) {return false}
+      if ((at 40 _planetX_aiLensPro_state) == 18) {
+        return true
+      }
+      if ((at 40 _planetX_aiLensPro_state) == 19) {
+        return false
+      }
     } else {
       waitMillis 80
     }
@@ -1380,8 +1654,12 @@ to _planetX_aiLensPro_wait_wifi_receipt seq {
 }
 
 to _planetX_aiLensPro_wifi_header_matches head expectedType expectedSeq {
-  if ((size head) < 8) {return false}
-  if (or ((at 1 head) != 165) ((at 2 head) != 1)) {return false}
+  if ((size head) < 8) {
+    return false
+  }
+  if (or ((at 1 head) != 165) ((at 2 head) != 1)) {
+    return false
+  }
   local 'type' (at 3 head)
   if (and (type != 17) (and (type != 18) (type != 19))) {
     return false
@@ -1396,116 +1674,163 @@ to _planetX_aiLensPro_wifi_header_matches head expectedType expectedSeq {
 }
 
 to _planetX_aiLensPro_wifi_public_ready {
-  return (and (_planetX_aiLensPro_wifi_state == 4) ((_planetX_aiLensPro_wifi_flags & 4) != 0))
+  _planetX_aiLensPro_ensure_state
+  return (and ((at 37 _planetX_aiLensPro_state) == 4) (((at 38 _planetX_aiLensPro_state) & 4) != 0))
 }
 
 to _planetX_aiLensPro_write_uart_frame frame {
-  if (or (frame == 0) ((size frame) <= 0)) {return (booleanConstant false)}
-  frame = ('[data:asByteArray]' frame)
+  if (or (frame == 0) ((size frame) <= 0)) {
+    return (booleanConstant false)
+  }
+  frame = ([data:asByteArray] frame)
   if ((size frame) > 253) {
     return (booleanConstant false)
   }
-  local 'params' ('[data:newByteArray]' ((size frame) + 2) 0)
+  local 'params' ([data:newByteArray] ((size frame) + 2) 0)
   atPut 1 params 0
   atPut 2 params ((size frame) & 255)
   for i (size frame) {
     atPut (i + 2) params (at i frame)
   }
   for attempt 3 {
-    if (_planetX_aiLensPro_device_write (hexToInt '30') params) {return true}
+    if (_planetX_aiLensPro_device_write (hexToInt '30') params) {
+      return true
+    }
     waitMillis 2
   }
   return false
 }
 
 to planetX_aiLensPro_black_line_value data {
-  if (data == 'angle') {return _planetX_aiLensPro_line_angle}
-  return _planetX_aiLensPro_line_distance
+  _planetX_aiLensPro_ensure_state
+  if (data == 'angle') {
+    return (at 80 _planetX_aiLensPro_state)
+  }
+  return (at 81 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_center_expression_name {
+  _planetX_aiLensPro_ensure_state
   local 'index' (_planetX_aiLensPro_nearest_expression_index)
   if (index < 1) {
     return ''
   }
-  return (at index _planetX_aiLensPro_expression_labels)
+  return (at index (at 60 _planetX_aiLensPro_state))
 }
 
 to planetX_aiLensPro_center_face_value data {
-  if (or (data == 'confidence (%)') (data == 'confidence')) {return _planetX_aiLensPro_face_confidence}
-  if (data == 'blink count') {return _planetX_aiLensPro_face_blink}
-  if (data == 'mouth open count') {return _planetX_aiLensPro_face_mouth}
-  if (_planetX_aiLensPro_face_coord_valid == 0) {return 0}
-  if (data == 'x coordinate') {return ((_planetX_aiLensPro_face_left_x + _planetX_aiLensPro_face_right_x) >> 1)}
-  if (data == 'y coordinate') {return ((_planetX_aiLensPro_face_left_y + _planetX_aiLensPro_face_right_y) >> 1)}
-  if (data == 'width') {return (maximum 0 (_planetX_aiLensPro_face_right_x - _planetX_aiLensPro_face_left_x))}
-  return (maximum 0 (_planetX_aiLensPro_face_right_y - _planetX_aiLensPro_face_left_y))
+  _planetX_aiLensPro_ensure_state
+  if (or (data == 'confidence (%)') (data == 'confidence')) {
+    return (at 10 _planetX_aiLensPro_state)
+  }
+  if (data == 'blink count') {
+    return (at 11 _planetX_aiLensPro_state)
+  }
+  if (data == 'mouth open count') {
+    return (at 12 _planetX_aiLensPro_state)
+  }
+  if ((at 13 _planetX_aiLensPro_state) == 0) {
+    return 0
+  }
+  if (data == 'x coordinate') {
+    return (((at 14 _planetX_aiLensPro_state) + (at 16 _planetX_aiLensPro_state)) >> 1)
+  }
+  if (data == 'y coordinate') {
+    return (((at 15 _planetX_aiLensPro_state) + (at 17 _planetX_aiLensPro_state)) >> 1)
+  }
+  if (data == 'width') {
+    return (maximum 0 ((at 16 _planetX_aiLensPro_state) - (at 14 _planetX_aiLensPro_state)))
+  }
+  return (maximum 0 ((at 17 _planetX_aiLensPro_state) - (at 15 _planetX_aiLensPro_state)))
 }
 
 to planetX_aiLensPro_center_gesture_name {
+  _planetX_aiLensPro_ensure_state
   _planetX_aiLensPro_defaults
-  return _planetX_aiLensPro_hand_label
+  return (at 30 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_center_gesture_value data {
-  if (data == 'x coordinate') {return _planetX_aiLensPro_hand_x}
-  if (data == 'y coordinate') {return _planetX_aiLensPro_hand_y}
-  if (data == 'width') {return _planetX_aiLensPro_hand_width}
-  if (data == 'height') {return _planetX_aiLensPro_hand_height}
-  if (or (data == 'confidence (%)') (data == 'confidence')) {return _planetX_aiLensPro_hand_confidence}
-  return _planetX_aiLensPro_hand_id
+  _planetX_aiLensPro_ensure_state
+  if (data == 'x coordinate') {
+    return (at 26 _planetX_aiLensPro_state)
+  }
+  if (data == 'y coordinate') {
+    return (at 27 _planetX_aiLensPro_state)
+  }
+  if (data == 'width') {
+    return (at 28 _planetX_aiLensPro_state)
+  }
+  if (data == 'height') {
+    return (at 29 _planetX_aiLensPro_state)
+  }
+  if (or (data == 'confidence (%)') (data == 'confidence')) {
+    return (at 25 _planetX_aiLensPro_state)
+  }
+  return (at 24 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_center_object_name {
+  _planetX_aiLensPro_ensure_state
   local 'offset' (_planetX_aiLensPro_nearest_object_offset)
   if (offset < 0) {
     return ''
   }
-  return (at (1 + (offset / 10)) _planetX_aiLensPro_object_labels)
+  return (at (1 + (offset / 10)) (at 49 _planetX_aiLensPro_state))
 }
 
 to planetX_aiLensPro_center_object_value data {
+  _planetX_aiLensPro_ensure_state
   local 'offset' (_planetX_aiLensPro_nearest_object_offset)
   if (offset < 0) {
     return 0
   }
   if (data == 'x coordinate') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_object_targets (offset + 3))
+    return (_planetX_aiLensPro_u16le (at 48 _planetX_aiLensPro_state) (offset + 3))
   }
   if (data == 'y coordinate') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_object_targets (offset + 5))
+    return (_planetX_aiLensPro_u16le (at 48 _planetX_aiLensPro_state) (offset + 5))
   }
   if (data == 'width') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_object_targets (offset + 7))
+    return (_planetX_aiLensPro_u16le (at 48 _planetX_aiLensPro_state) (offset + 7))
   }
   if (data == 'height') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_object_targets (offset + 9))
+    return (_planetX_aiLensPro_u16le (at 48 _planetX_aiLensPro_state) (offset + 9))
   }
   if (or (data == 'confidence (%)') (data == 'confidence')) {
-    return (minimum 100 (at (offset + 2) _planetX_aiLensPro_object_targets))
+    return (minimum 100 (at (offset + 2) (at 48 _planetX_aiLensPro_state)))
   }
-  return (at (offset + 1) _planetX_aiLensPro_object_targets)
+  return (at (offset + 1) (at 48 _planetX_aiLensPro_state))
 }
 
 to planetX_aiLensPro_center_posture_is posture {
-  if (not (_planetX_aiLensPro_posture_center_valid)) {return false}
-  local 'id' ('[data:find]' posture ('[data:split]' 'standing|hand up|both hands up|squatting|bending|sitting|falling|kneeling|running' '|'))
-  return ((at 2 _planetX_aiLensPro_posture_targets) == id)
+  _planetX_aiLensPro_ensure_state
+  if (not (_planetX_aiLensPro_posture_center_valid)) {
+    return false
+  }
+  local 'id' ([data:find] posture ([data:split] 'standing|hand up|both hands up|squatting|bending|sitting|falling|kneeling|running' '|'))
+  return ((at 2 (at 62 _planetX_aiLensPro_state)) == id)
 }
 
 to planetX_aiLensPro_center_posture_name {
-  if (not (_planetX_aiLensPro_posture_center_valid)) {return ''}
-  return _planetX_aiLensPro_posture_label
+  _planetX_aiLensPro_ensure_state
+  if (not (_planetX_aiLensPro_posture_center_valid)) {
+    return ''
+  }
+  return (at 63 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_center_posture_value data {
-  if (not (_planetX_aiLensPro_posture_center_valid)) {return -1}
+  _planetX_aiLensPro_ensure_state
+  if (not (_planetX_aiLensPro_posture_center_valid)) {
+    return -1
+  }
   local 'id' (_planetX_aiLensPro_posture_value_id data)
   if (id == 0) {
-    return (at 1 _planetX_aiLensPro_posture_targets)
+    return (at 1 (at 62 _planetX_aiLensPro_state))
   }
   if (id == 1) {
-    return (minimum 100 (at 3 _planetX_aiLensPro_posture_targets))
+    return (minimum 100 (at 3 (at 62 _planetX_aiLensPro_state)))
   }
   if (and (id >= 2) (id <= 5)) {
     return (_planetX_aiLensPro_posture_coord (4 + ((id - 2) * 2)))
@@ -1517,36 +1842,48 @@ to planetX_aiLensPro_center_posture_value data {
 }
 
 to planetX_aiLensPro_clear_learned_object id {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   id = (id | 0)
   if (or (id < 0) (id > 30)) {
     return false
   }
-  return (_planetX_aiLensPro_send_uart_command (hexToInt '48') ('[data:makeList]' 2 id))
+  return (_planetX_aiLensPro_send_uart_command (hexToInt '48') ([data:makeList] 2 id))
 }
 
 to planetX_aiLensPro_connect_camera_wifi ssid password {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  _planetX_aiLensPro_ensure_state
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   ssid = (_planetX_aiLensPro_trim_text ssid)
   if ((size ssid) == 0) {
-    _planetX_aiLensPro_wifi_state = 5
-    _planetX_aiLensPro_wifi_flags = 0
+    atPut 37 _planetX_aiLensPro_state 5
+    atPut 38 _planetX_aiLensPro_state 0
     return false
   }
   local 'seq' (_planetX_aiLensPro_next_wifi_seq)
   for attempt 5 {
-    if (_planetX_aiLensPro_send_wifi_connect seq ssid password) {if (_planetX_aiLensPro_wait_wifi_receipt seq) {
-      return (_planetX_aiLensPro_wait_wifi_ready 60000)
-    }}
+    if (_planetX_aiLensPro_send_wifi_connect seq ssid password) {
+      if (_planetX_aiLensPro_wait_wifi_receipt seq) {
+        return (_planetX_aiLensPro_wait_wifi_ready 60000)
+      }
+    }
     waitMillis 120
   }
   return false
 }
 
 to planetX_aiLensPro_current_rhythm_value data {
-  if (data == 'bpm') {return _planetX_aiLensPro_rhythm_bpm}
-  if (data == 'beat count') {return _planetX_aiLensPro_rhythm_beats}
-  return _planetX_aiLensPro_rhythm_duration_ms
+  _planetX_aiLensPro_ensure_state
+  if (data == 'bpm') {
+    return (at 32 _planetX_aiLensPro_state)
+  }
+  if (data == 'beat count') {
+    return (at 33 _planetX_aiLensPro_state)
+  }
+  return (at 34 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_get_one_frame {
@@ -1555,69 +1892,100 @@ to planetX_aiLensPro_get_one_frame {
 }
 
 to planetX_aiLensPro_image_ball_count {
-  return _planetX_aiLensPro_ball_count
+  _planetX_aiLensPro_ensure_state
+  return (at 41 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_image_card_count {
-  return _planetX_aiLensPro_card_count
+  _planetX_aiLensPro_ensure_state
+  return (at 71 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_image_code {
-  if (planetX_aiLensPro_image_contains_code 'any code') {return _planetX_aiLensPro_code_content}
+  _planetX_aiLensPro_ensure_state
+  if (planetX_aiLensPro_image_contains_code 'any code') {
+    return (at 78 _planetX_aiLensPro_state)
+  }
   return ''
 }
 
 to planetX_aiLensPro_image_code_equals content {
-  if (not (planetX_aiLensPro_image_contains_code 'any code')) {return false}
-  return (_planetX_aiLensPro_utf8_bytes_match _planetX_aiLensPro_code_bytes content)
+  _planetX_aiLensPro_ensure_state
+  if (not (planetX_aiLensPro_image_contains_code 'any code')) {
+    return false
+  }
+  return (_planetX_aiLensPro_utf8_bytes_match (at 77 _planetX_aiLensPro_state) content)
 }
 
 to planetX_aiLensPro_image_color_is color {
-  local 'id' ('[data:find]' color ('[data:split]' 'red|green|blue|white|black|yellow' '|'))
-  return (and (_planetX_aiLensPro_color_mode == 1) (_planetX_aiLensPro_color_center_id == id))
+  _planetX_aiLensPro_ensure_state
+  local 'id' ([data:find] color ([data:split] 'red|green|blue|white|black|yellow' '|'))
+  return (and ((at 64 _planetX_aiLensPro_state) == 1) ((at 67 _planetX_aiLensPro_state) == id))
 }
 
 to planetX_aiLensPro_image_contains_ball color {
-  if (color == 'any') {return (_planetX_aiLensPro_ball_count > 0)}
-  if (color == 'red') {return (_planetX_aiLensPro_ball_red != 0)}
-  return (_planetX_aiLensPro_ball_blue != 0)
+  _planetX_aiLensPro_ensure_state
+  if (color == 'any') {
+    return ((at 41 _planetX_aiLensPro_state) > 0)
+  }
+  if (color == 'red') {
+    return ((at 42 _planetX_aiLensPro_state) != 0)
+  }
+  return ((at 43 _planetX_aiLensPro_state) != 0)
 }
 
 to planetX_aiLensPro_image_contains_black_line direction centerRange {
-  if (_planetX_aiLensPro_line_detected == 0) {return false}
+  _planetX_aiLensPro_ensure_state
+  if ((at 79 _planetX_aiLensPro_state) == 0) {
+    return false
+  }
   local 'range' (minimum 90 (maximum 0 (centerRange | 0)))
   if (direction == 'center') {
-    return (and (_planetX_aiLensPro_line_angle >= (0 - range)) (_planetX_aiLensPro_line_angle <= range))
+    return (and ((at 80 _planetX_aiLensPro_state) >= (0 - range)) ((at 80 _planetX_aiLensPro_state) <= range))
   }
   if (direction == 'left') {
-    return (_planetX_aiLensPro_line_angle < (0 - range))
+    return ((at 80 _planetX_aiLensPro_state) < (0 - range))
   }
-  return (_planetX_aiLensPro_line_angle > range)
+  return ((at 80 _planetX_aiLensPro_state) > range)
 }
 
 to planetX_aiLensPro_image_contains_code type {
-  if (or (_planetX_aiLensPro_code_detected == 0) (_planetX_aiLensPro_code_length == 0)) {return false}
-  if (type == 'any code') {return true}
-  local 'id' ('[data:find]' type ('[data:split]' 'QR code|barcode' '|'))
-  return (_planetX_aiLensPro_code_type == id)
+  _planetX_aiLensPro_ensure_state
+  if (or ((at 74 _planetX_aiLensPro_state) == 0) ((at 76 _planetX_aiLensPro_state) == 0)) {
+    return false
+  }
+  if (type == 'any code') {
+    return true
+  }
+  local 'id' ([data:find] type ([data:split] 'QR code|barcode' '|'))
+  return ((at 75 _planetX_aiLensPro_state) == id)
 }
 
 to planetX_aiLensPro_image_contains_expression expression {
-  if (expression == 'any') {return (_planetX_aiLensPro_expression_records > 0)}
+  _planetX_aiLensPro_ensure_state
+  if (expression == 'any') {
+    return ((at 58 _planetX_aiLensPro_state) > 0)
+  }
   local 'id' (_planetX_aiLensPro_expression_type_id expression)
-  for i _planetX_aiLensPro_expression_records {
-    if ((at (2 + ((i - 1) * 11)) _planetX_aiLensPro_expression_targets) == id) {return true}
+  for i (at 58 _planetX_aiLensPro_state) {
+    if ((at (2 + ((i - 1) * 11)) (at 59 _planetX_aiLensPro_state)) == id) {
+      return true
+    }
   }
   return false
 }
 
 to planetX_aiLensPro_image_contains_face {
-  return (_planetX_aiLensPro_face_coord_valid != 0)
+  _planetX_aiLensPro_ensure_state
+  return ((at 13 _planetX_aiLensPro_state) != 0)
 }
 
 to planetX_aiLensPro_image_contains_gesture name {
-  if (not (planetX_aiLensPro_image_contains_learned_gesture)) {return false}
-  return (_planetX_aiLensPro_hand_label == name)
+  _planetX_aiLensPro_ensure_state
+  if (not (planetX_aiLensPro_image_contains_learned_gesture)) {
+    return false
+  }
+  return ((at 30 _planetX_aiLensPro_state) == name)
 }
 
 to planetX_aiLensPro_image_contains_item_card card {
@@ -1625,19 +1993,22 @@ to planetX_aiLensPro_image_contains_item_card card {
 }
 
 to planetX_aiLensPro_image_contains_learned_color id {
-  return (and (_planetX_aiLensPro_color_mode == 0) ((_planetX_aiLensPro_color_offset_by_id id) >= 0))
+  _planetX_aiLensPro_ensure_state
+  return (and ((at 64 _planetX_aiLensPro_state) == 0) ((_planetX_aiLensPro_color_offset_by_id id) >= 0))
 }
 
 to planetX_aiLensPro_image_contains_learned_gesture {
-  return (and (_planetX_aiLensPro_hand_status != 0) (_planetX_aiLensPro_hand_id > 0))
+  _planetX_aiLensPro_ensure_state
+  return (and ((at 23 _planetX_aiLensPro_state) != 0) ((at 24 _planetX_aiLensPro_state) > 0))
 }
 
 to planetX_aiLensPro_image_contains_learned_object id {
+  _planetX_aiLensPro_ensure_state
   id = (id | 0)
   if (id == 0) {
-    return (and (_planetX_aiLensPro_self_status != 0) (_planetX_aiLensPro_self_id > 0))
+    return (and ((at 20 _planetX_aiLensPro_state) != 0) ((at 21 _planetX_aiLensPro_state) > 0))
   }
-  return (and (_planetX_aiLensPro_self_status != 0) (_planetX_aiLensPro_self_id == id))
+  return (and ((at 20 _planetX_aiLensPro_state) != 0) ((at 21 _planetX_aiLensPro_state) == id))
 }
 
 to planetX_aiLensPro_image_contains_letter_card card {
@@ -1649,23 +2020,28 @@ to planetX_aiLensPro_image_contains_number_card card {
 }
 
 to planetX_aiLensPro_image_contains_object objectClass {
+  _planetX_aiLensPro_ensure_state
   local 'id' (_planetX_aiLensPro_object_class_id objectClass)
   if (id == 255) {
-    return (_planetX_aiLensPro_object_records > 0)
+    return ((at 47 _planetX_aiLensPro_state) > 0)
   }
-  for i _planetX_aiLensPro_object_records {
-    if ((at (1 + ((i - 1) * 10)) _planetX_aiLensPro_object_targets) == id) {return true}
+  for i (at 47 _planetX_aiLensPro_state) {
+    if ((at (1 + ((i - 1) * 10)) (at 48 _planetX_aiLensPro_state)) == id) {
+      return true
+    }
   }
   return false
 }
 
 to planetX_aiLensPro_image_contains_posture {
-  return (_planetX_aiLensPro_posture_records > 0)
+  _planetX_aiLensPro_ensure_state
+  return ((at 61 _planetX_aiLensPro_state) > 0)
 }
 
 to planetX_aiLensPro_image_contains_text {
+  _planetX_aiLensPro_ensure_state
   _planetX_aiLensPro_defaults
-  return (and (_planetX_aiLensPro_ocr_status == 1) ((size _planetX_aiLensPro_ocr_text) > 0))
+  return (and ((at 50 _planetX_aiLensPro_state) == 1) ((size (at 53 _planetX_aiLensPro_state)) > 0))
 }
 
 to planetX_aiLensPro_image_contains_traffic_card card {
@@ -1673,36 +2049,53 @@ to planetX_aiLensPro_image_contains_traffic_card card {
 }
 
 to planetX_aiLensPro_image_expression_count {
-  return _planetX_aiLensPro_expression_count
+  _planetX_aiLensPro_ensure_state
+  return (at 57 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_image_face_count {
-  return _planetX_aiLensPro_face_count
+  _planetX_aiLensPro_ensure_state
+  return (at 19 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_image_object_count {
-  return _planetX_aiLensPro_object_count
+  _planetX_aiLensPro_ensure_state
+  return (at 46 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_image_rgb_value data {
-  if (data == 'r') {return _planetX_aiLensPro_color_r}
-  if (data == 'g') {return _planetX_aiLensPro_color_g}
-  return _planetX_aiLensPro_color_b
+  _planetX_aiLensPro_ensure_state
+  if (data == 'r') {
+    return (at 68 _planetX_aiLensPro_state)
+  }
+  if (data == 'g') {
+    return (at 69 _planetX_aiLensPro_state)
+  }
+  return (at 70 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_image_text {
-  if (planetX_aiLensPro_image_contains_text) {return _planetX_aiLensPro_ocr_text}
+  _planetX_aiLensPro_ensure_state
+  if (planetX_aiLensPro_image_contains_text) {
+    return (at 53 _planetX_aiLensPro_state)
+  }
   return ''
 }
 
 to planetX_aiLensPro_image_text_equals text {
-  if (not (planetX_aiLensPro_image_contains_text)) {return false}
-  return (_planetX_aiLensPro_utf8_bytes_match _planetX_aiLensPro_ocr_bytes text)
+  _planetX_aiLensPro_ensure_state
+  if (not (planetX_aiLensPro_image_contains_text)) {
+    return false
+  }
+  return (_planetX_aiLensPro_utf8_bytes_match (at 54 _planetX_aiLensPro_state) text)
 }
 
 to planetX_aiLensPro_image_text_value data {
-  if (or (data == 'confidence (%)') (data == 'confidence')) {return _planetX_aiLensPro_ocr_confidence}
-  return _planetX_aiLensPro_ocr_length
+  _planetX_aiLensPro_ensure_state
+  if (or (data == 'confidence (%)') (data == 'confidence')) {
+    return (at 51 _planetX_aiLensPro_state)
+  }
+  return (at 52 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_is_camera_wifi_connected {
@@ -1711,79 +2104,97 @@ to planetX_aiLensPro_is_camera_wifi_connected {
 }
 
 to planetX_aiLensPro_learn_center_object_as id {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   id = (id | 0)
   if (or (id < 1) (id > 30)) {
     return false
   }
-  return (_planetX_aiLensPro_send_uart_command (hexToInt '48') ('[data:makeList]' 1 id))
+  return (_planetX_aiLensPro_send_uart_command (hexToInt '48') ([data:makeList] 1 id))
 }
 
 to planetX_aiLensPro_learned_color_value id data {
+  _planetX_aiLensPro_ensure_state
   local 'offset' (_planetX_aiLensPro_color_offset_by_id id)
   if (offset < 0) {
     return 0
   }
   if (data == 'x coordinate') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_color_targets (offset + 4))
+    return (_planetX_aiLensPro_u16le (at 66 _planetX_aiLensPro_state) (offset + 4))
   }
   if (data == 'y coordinate') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_color_targets (offset + 6))
+    return (_planetX_aiLensPro_u16le (at 66 _planetX_aiLensPro_state) (offset + 6))
   }
   if (data == 'id') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_color_targets (offset + 1))
+    return (_planetX_aiLensPro_u16le (at 66 _planetX_aiLensPro_state) (offset + 1))
   }
   if (or (data == 'confidence (%)') (data == 'confidence')) {
-    return (minimum 100 (at (offset + 3) _planetX_aiLensPro_color_targets))
+    return (minimum 100 (at (offset + 3) (at 66 _planetX_aiLensPro_state)))
   }
   if (data == 'width') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_color_targets (offset + 8))
+    return (_planetX_aiLensPro_u16le (at 66 _planetX_aiLensPro_state) (offset + 8))
   }
   if (data == 'height') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_color_targets (offset + 10))
+    return (_planetX_aiLensPro_u16le (at 66 _planetX_aiLensPro_state) (offset + 10))
   }
   if (data == 'r') {
-    return (at (offset + 12) _planetX_aiLensPro_color_targets)
+    return (at (offset + 12) (at 66 _planetX_aiLensPro_state))
   }
   if (data == 'g') {
-    return (at (offset + 13) _planetX_aiLensPro_color_targets)
+    return (at (offset + 13) (at 66 _planetX_aiLensPro_state))
   }
-  return (at (offset + 14) _planetX_aiLensPro_color_targets)
+  return (at (offset + 14) (at 66 _planetX_aiLensPro_state))
 }
 
 to planetX_aiLensPro_learned_face_confidence {
-  if (and (_planetX_aiLensPro_face_state == 1) (_planetX_aiLensPro_face_id > 0)) {return _planetX_aiLensPro_face_confidence}
+  _planetX_aiLensPro_ensure_state
+  if (and ((at 8 _planetX_aiLensPro_state) == 1) ((at 9 _planetX_aiLensPro_state) > 0)) {
+    return (at 10 _planetX_aiLensPro_state)
+  }
   return 0
 }
 
 to planetX_aiLensPro_learned_face_name {
-  if (and (_planetX_aiLensPro_face_state == 1) (_planetX_aiLensPro_face_id > 0)) {return _planetX_aiLensPro_face_label}
+  _planetX_aiLensPro_ensure_state
+  if (and ((at 8 _planetX_aiLensPro_state) == 1) ((at 9 _planetX_aiLensPro_state) > 0)) {
+    return (at 18 _planetX_aiLensPro_state)
+  }
   return ''
 }
 
 to planetX_aiLensPro_learned_object_value data {
-  if (or (data == 'confidence (%)') (data == 'confidence')) {return _planetX_aiLensPro_self_confidence}
-  return _planetX_aiLensPro_self_id
+  _planetX_aiLensPro_ensure_state
+  if (or (data == 'confidence (%)') (data == 'confidence')) {
+    return (at 22 _planetX_aiLensPro_state)
+  }
+  return (at 21 _planetX_aiLensPro_state)
 }
 
 to planetX_aiLensPro_object_tracking_running {
-  return (_planetX_aiLensPro_tracking_records > 0)
+  _planetX_aiLensPro_ensure_state
+  return ((at 55 _planetX_aiLensPro_state) > 0)
 }
 
 to planetX_aiLensPro_object_tracking_target_lost {
-  if (_planetX_aiLensPro_tracking_records < 1) {return false}
-  return ((at 3 _planetX_aiLensPro_tracking_targets) != 0)
+  _planetX_aiLensPro_ensure_state
+  if ((at 55 _planetX_aiLensPro_state) < 1) {
+    return false
+  }
+  return ((at 3 (at 56 _planetX_aiLensPro_state)) != 0)
 }
 
 to planetX_aiLensPro_recognize_audio_path path {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   path = (_planetX_aiLensPro_trim_text path)
   if ((size path) == 0) {
     return false
   }
-  local 'body' ('[data:asByteArray]' path)
+  local 'body' ([data:asByteArray] path)
   local 'len' (minimum 248 (size body))
-  local 'payload' ('[data:newByteArray]' (len + 1) 0)
+  local 'payload' ([data:newByteArray] (len + 1) 0)
   atPut 1 payload len
   for i len {
     atPut (i + 1) payload (at i body)
@@ -1792,47 +2203,55 @@ to planetX_aiLensPro_recognize_audio_path path {
     return false
   }
   waitMillis 30
-  return (_planetX_aiLensPro_send_uart_command (hexToInt '3A') ('[data:makeList]' 1))
+  return (_planetX_aiLensPro_send_uart_command (hexToInt '3A') ([data:makeList] 1))
 }
 
 to planetX_aiLensPro_record_and_recognize_rhythm seconds {
-  if (or (not (_planetX_aiLensPro_ready)) _planetX_aiLensPro_recording_active) {return false}
+  _planetX_aiLensPro_ensure_state
+  if (or (not (_planetX_aiLensPro_ready)) (at 35 _planetX_aiLensPro_state)) {
+    return false
+  }
   seconds = (minimum 25 (maximum 0 (seconds | 0)))
   if (seconds == 0) {
     return false
   }
-  _planetX_aiLensPro_recording_seconds = seconds
-  _planetX_aiLensPro_recording_active = true
+  atPut 36 _planetX_aiLensPro_state seconds
+  atPut 35 _planetX_aiLensPro_state true
   sendBroadcast '_planetX_aiLensPro_record_rhythm_task'
 }
 
 to planetX_aiLensPro_reset_ocr_region {
-  if (not (_planetX_aiLensPro_ready)) {return false}
-  return (_planetX_aiLensPro_send_uart_command (hexToInt '45') ('[data:makeList]' 0))
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
+  return (_planetX_aiLensPro_send_uart_command (hexToInt '45') ([data:makeList] 0))
 }
 
 to planetX_aiLensPro_rhythm_recognition_succeeded {
-  return (_planetX_aiLensPro_rhythm_status == 1)
+  _planetX_aiLensPro_ensure_state
+  return ((at 31 _planetX_aiLensPro_state) == 1)
 }
 
 to planetX_aiLensPro_selected_ball_value selection data {
+  _planetX_aiLensPro_ensure_state
   local 'offset' (_planetX_aiLensPro_selected_ball_offset selection)
   if (offset < 0) {
     return 0
   }
   if (data == 'x coordinate') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_ball_targets (offset + 3))
+    return (_planetX_aiLensPro_u16le (at 45 _planetX_aiLensPro_state) (offset + 3))
   }
   if (data == 'y coordinate') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_ball_targets (offset + 5))
+    return (_planetX_aiLensPro_u16le (at 45 _planetX_aiLensPro_state) (offset + 5))
   }
   if (or (data == 'confidence (%)') (data == 'confidence')) {
-    return (minimum 100 (at (offset + 2) _planetX_aiLensPro_ball_targets))
+    return (minimum 100 (at (offset + 2) (at 45 _planetX_aiLensPro_state)))
   }
-  return (_planetX_aiLensPro_u16le _planetX_aiLensPro_ball_targets (offset + 9))
+  return (_planetX_aiLensPro_u16le (at 45 _planetX_aiLensPro_state) (offset + 9))
 }
 
 to planetX_aiLensPro_selected_card_value card data {
+  _planetX_aiLensPro_ensure_state
   local 'id' (_planetX_aiLensPro_card_id card)
   local 'offset' -1
   if (id == 255) {
@@ -1844,82 +2263,107 @@ to planetX_aiLensPro_selected_card_value card data {
     return 0
   }
   if (data == 'x coordinate') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_card_targets (offset + 3))
+    return (_planetX_aiLensPro_u16le (at 73 _planetX_aiLensPro_state) (offset + 3))
   }
   if (data == 'y coordinate') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_card_targets (offset + 5))
+    return (_planetX_aiLensPro_u16le (at 73 _planetX_aiLensPro_state) (offset + 5))
   }
   if (or (data == 'confidence (%)') (data == 'confidence')) {
-    return (minimum 100 (at (offset + 2) _planetX_aiLensPro_card_targets))
+    return (minimum 100 (at (offset + 2) (at 73 _planetX_aiLensPro_state)))
   }
   if (data == 'size') {
-    return (_planetX_aiLensPro_u16le _planetX_aiLensPro_card_targets (offset + 7))
+    return (_planetX_aiLensPro_u16le (at 73 _planetX_aiLensPro_state) (offset + 7))
   }
-  return (at (offset + 1) _planetX_aiLensPro_card_targets)
+  return (at (offset + 1) (at 73 _planetX_aiLensPro_state))
 }
 
 to planetX_aiLensPro_set_color_recognition_mode mode {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  _planetX_aiLensPro_ensure_state
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   local 'value' 0
   if (mode == 'recognize mode') {
     value = 1
   }
   local 'current' (_planetX_aiLensPro_try_read_mode 2)
   if (current < 0) {
-    current = _planetX_aiLensPro_current_mode
+    current = (at 7 _planetX_aiLensPro_state)
   }
   if (current != (hexToInt '25')) {
-    if (not (_planetX_aiLensPro_switch_mode (hexToInt '25') 2 6000)) {return false}
+    if (not (_planetX_aiLensPro_switch_mode (hexToInt '25') 2 6000)) {
+      return false
+    }
   }
-  if (not (_planetX_aiLensPro_send_uart_command (hexToInt '44') ('[data:makeList]' value))) {
+  if (not (_planetX_aiLensPro_send_uart_command (hexToInt '44') ([data:makeList] value))) {
     return false
   }
-  _planetX_aiLensPro_color_mode = value
+  atPut 64 _planetX_aiLensPro_state value
   waitMillis 30
   _planetX_aiLensPro_refresh_color
   return true
 }
 
 to planetX_aiLensPro_set_flashlight state brightness {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   brightness = (brightness | 0)
   if (or (or (state == 'off') (state == '关闭')) (brightness == 0)) {
-    return (_planetX_aiLensPro_send_uart_command (hexToInt '46') ('[data:makeList]' 0 0))
+    return (_planetX_aiLensPro_send_uart_command (hexToInt '46') ([data:makeList] 0 0))
   }
   brightness = (minimum 100 (maximum 5 brightness))
-  return (_planetX_aiLensPro_send_uart_command (hexToInt '46') ('[data:makeList]' 1 brightness))
+  return (_planetX_aiLensPro_send_uart_command (hexToInt '46') ([data:makeList] 1 brightness))
 }
 
 to planetX_aiLensPro_set_ocr_region x1 y1 x2 y2 {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   return (_planetX_aiLensPro_send_uart_command (hexToInt '45') (_planetX_aiLensPro_region_payload x1 y1 x2 y2 480 640))
 }
 
 to planetX_aiLensPro_start_object_tracking x1 y1 x2 y2 {
-  if (not (_planetX_aiLensPro_ready)) {return false}
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
   local 'payload' (_planetX_aiLensPro_region_payload x1 y1 x2 y2 640 480)
   _planetX_aiLensPro_clear_tracking_cache
   return (_planetX_aiLensPro_send_uart_command (hexToInt '47') payload)
 }
 
 to planetX_aiLensPro_stop_object_tracking {
-  if (not (_planetX_aiLensPro_ready)) {return false}
-  local 'result' (_planetX_aiLensPro_send_uart_command (hexToInt '47') ('[data:makeList]' 0))
+  if (not (_planetX_aiLensPro_ready)) {
+    return false
+  }
+  local 'result' (_planetX_aiLensPro_send_uart_command (hexToInt '47') ([data:makeList] 0))
   _planetX_aiLensPro_clear_tracking_cache
   return result
 }
 
 to planetX_aiLensPro_switch_to mode {
-  if (not (_planetX_aiLensPro_ready)) {return 0}
+  if (not (_planetX_aiLensPro_ready)) {
+    return 0
+  }
   return (_planetX_aiLensPro_switch_mode (_planetX_aiLensPro_mode_id mode) 3 6000)
 }
 
 to planetX_aiLensPro_tracking_target_value data {
-  if (_planetX_aiLensPro_tracking_records < 1) {return 0}
-  if (data == 'x coordinate') {return (_planetX_aiLensPro_u16le _planetX_aiLensPro_tracking_targets 4)}
-  if (data == 'y coordinate') {return (_planetX_aiLensPro_u16le _planetX_aiLensPro_tracking_targets 6)}
-  if (data == 'width') {return (_planetX_aiLensPro_u16le _planetX_aiLensPro_tracking_targets 8)}
-  if (data == 'height') {return (_planetX_aiLensPro_u16le _planetX_aiLensPro_tracking_targets 10)}
-  return (minimum 100 (at 2 _planetX_aiLensPro_tracking_targets))
+  _planetX_aiLensPro_ensure_state
+  if ((at 55 _planetX_aiLensPro_state) < 1) {
+    return 0
+  }
+  if (data == 'x coordinate') {
+    return (_planetX_aiLensPro_u16le (at 56 _planetX_aiLensPro_state) 4)
+  }
+  if (data == 'y coordinate') {
+    return (_planetX_aiLensPro_u16le (at 56 _planetX_aiLensPro_state) 6)
+  }
+  if (data == 'width') {
+    return (_planetX_aiLensPro_u16le (at 56 _planetX_aiLensPro_state) 8)
+  }
+  if (data == 'height') {
+    return (_planetX_aiLensPro_u16le (at 56 _planetX_aiLensPro_state) 10)
+  }
+  return (minimum 100 (at 2 (at 56 _planetX_aiLensPro_state)))
 }
-

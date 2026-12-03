@@ -1,7 +1,7 @@
 module 'Nezha ESP32' Output
 author 'Elecfreaks Team'
 version 1 5
-depends 'SmartIoT Space' _Microphone
+depends 'SmartIoT Space' _Microphone Widgets
 tags nezha esp32 onboard button rgb display sound gyro
 choices nezha32_portMenu J1 J2 J3 J4
 choices nezha32_pressReleaseMenu pressed released
@@ -33,7 +33,7 @@ variables _nezha32_buttonEdges _nezha32_buttonLoopStarted _nezha32_buttonLoopHea
   spec ' ' '[elfreaks_dev_sensor:yawReset]' 'reset gyroscope yaw'
   space
   space
-  spec 'r' '[elfreaks_dev_sensor:lightLevel]' 'Nezha light level(unit lux)'
+  spec 'r' '[elfreaks_dev_sensor:lightLevel]' 'Nezha light level (unit lux)'
   spec 'r' 'nezha32_noiseDb' 'Nezha loudness (dB)'
   space
   space
