@@ -3658,31 +3658,25 @@ MB_ResultBubbleMorph.prototype.init = function (value, isError, picturePx) {
 	// With picturePx, the bubble is drawn for a script picture at that many image pixels per block unit.
 	this.picturePx = picturePx || 0;
 	this.unit = picturePx || 1;
+	this.isError = !!isError;
 	const fill = isError ? new Color(255, 242, 242) : new Color(250, 250, 250);
 	const border = isError ? new Color(178, 0, 0) : new Color(140, 140, 140);
 	MB_ResultBubbleMorph.uber.init.call(this, value, fill, 5, 2 * this.unit, border, 0, false, true);
 };
 
 MB_ResultBubbleMorph.prototype.fixLayout = function () {
-	// Wrap at 175 screen pixels whatever the block size, and show at most 30 lines.
-	// A picture's lines are cut at 400 image pixels by pictureLines.
+	// Wrap a value at 350 screen pixels and an error at 300, whatever the block size,
+	// and show at most 30 lines. A picture's lines are cut at 400 image pixels.
 	if (this.contentsMorph) this.contentsMorph.destroy();
 	const u = this.unit;
 	const ppu = this.picturePx ? 1 : undefined; // a picture's units are its pixels
 	const textMorph = (s, width) => new TextMorph(s, 18 * u, null, false, false, 'center', width, 'Arial');
 	const probe = textMorph('', 0);
 	probe.measureCtx.font = probe.font();
+	const wrapWidth = this.picturePx ? 400 : (this.isError ? 300 : 350) / ZOOM;
 	let lines = [];
-	for (const paragraph of String(this.contents).split('\n')) {
-		if (this.picturePx) {
-			lines = lines.concat(pictureLines(paragraph, 400, (s) => probe.measureCtx.measureText(s).width));
-			continue;
-		}
-		// A wrapping TextMorph ends each line with a space, and adds an empty
-		// first line when the first word is wider than the bubble.
-		const wrapped = textMorph(paragraph, 175 / ZOOM).lines.map((s) => s.trimEnd());
-		if ((wrapped.length > 1) && ('' === wrapped[0])) wrapped.shift();
-		lines = lines.concat(wrapped);
+	for (const paragraph of String(this.contents).split(/\r\n|\n\r|\r|\n/)) { // CR, LF, CR-LF and LF-CR each end a line
+		lines = lines.concat(bubbleLines(paragraph, wrapWidth, (s) => probe.measureCtx.measureText(s).width));
 	}
 	if (lines.length > 30) lines = lines.slice(0, 30).concat(['...']);
 	const text = textMorph(lines.join('\n'), 0);
@@ -3699,10 +3693,10 @@ MB_ResultBubbleMorph.prototype.fixLayout = function () {
 	text.setPosition(this.position().add(new Point(11 * u, 7 * u)));
 };
 
-// A paragraph cut into a picture's lines: each runs on to the first space or
+// A paragraph cut into a bubble's lines: each runs on to the first space or
 // punctuation mark past the width and keeps it, so a line can be wider than the
-// width, and an empty paragraph has no line.
-function pictureLines(paragraph, width, measure) {
+// width, a word is never cut, and an empty paragraph has no line.
+function bubbleLines(paragraph, width, measure) {
 	const lines = [];
 	let start = 0;
 	for (let i = 0; i < paragraph.length; i++) {
