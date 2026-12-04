@@ -1,11 +1,11 @@
 module Rhythm Control
-author 'MicroBlocks'
-version 2 8 
+author MicroBlocks
+version 2 8
 description 'Keeps time according to a tempo and time signature. Useful to create musical patterns.
 
 Includes abstractions for note durations, bars and beats.
 '
-variables _rhy_tempo _rhy_bars _rhy_beat_duration _rhy_measures _rhy_reference_note _rhy_start_time 
+variables _rhy_tempo _rhy_bars _rhy_beat_duration _rhy_measures _rhy_reference_note _rhy_start_time
 
   spec ' ' 'rhy_set tempo' 'set tempo to _ bpm at _ / _ signature' 'num num num' 120 4 4
   spec ' ' 'rhy_set bars' 'set pattern to _ bars' 'num' 16

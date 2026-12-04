@@ -1,6 +1,6 @@
 module SDCard Data
 author MicroBlocks
-version 1 6 
+version 1 6
 description 'SDCard file system operations. Similar to the File library, but for SD Cards.
 The chip select pin defaults to the correct pin on most boards (i.e. the Arduino SS pin).
 '

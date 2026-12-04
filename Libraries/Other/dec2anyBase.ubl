@@ -1,8 +1,8 @@
 module dec2anyBase
 author 'Turgut Guneysu'
 version 1 4
+depends Strings
 choices BaseMenu '2' '8' '16' '32'
-depends 'Strings'
 description 'Converts DEC numbers into any Base system.
 eg: BIN (base=2) or OCT (base=8) or HEX (base=16)
 
@@ -32,7 +32,9 @@ to 'dec2any Base' base decNo padLength reversed {
   if (and (padLength > 0) ((size _output) < padLength)) {
     _output = ('[data:join]' ('[data:copyFromTo]' '00000000000000000000000000000000' 1 (padLength - (size _output))) _output)
   }
-  if reversed {_output = (string_reversed _output)}
+  if reversed {
+    _output = (string_reversed _output)
+  }
   return _output
 }
 

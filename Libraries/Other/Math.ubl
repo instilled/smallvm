@@ -21,10 +21,11 @@ to math_cos degreesX100 {
   return ((('[misc:sin]' (degreesX100 + 9000)) * 1000) >> 14)
 }
 
+to math_intSqrt n {
+  return ('[misc:sqrt]' n)
+}
+
 to math_sin degreesX100 {
   return ((('[misc:sin]' degreesX100) * 1000) >> 14)
 }
 
-to math_intSqrt n {
-  return ('[misc:sqrt]' n)
-}

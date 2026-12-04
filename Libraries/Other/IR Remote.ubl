@@ -1,7 +1,7 @@
 module 'IR Remote' Comm
 author MicroBlocks
-version 1 9 
-tags ir infrared remote 
+version 1 9
+tags ir infrared remote
 description 'Sends and receives infrared remote control messages like the ones used for TV sets or air conditioners. Currently supports only the NEC protocol, which is quite common but not the only IR protocol in use. An NEC message consists of a one byte device number and a one byte command.
 
 Note: Transmitting IR does not work on ESP8266 boards.
@@ -10,7 +10,7 @@ Receiving requires an IR receiver module, such as those built into the Circuit P
 
 Visit our [wiki](https://wiki.microblocks.fun/en/extension_libraries/irremote "wiki") for more information.
 '
-variables _ir_pin _ir_pulse_times _ir_last_code _ir_last_device _ir_transmit_pin 
+variables _ir_pin _ir_pulse_times _ir_last_code _ir_last_device _ir_transmit_pin
 
   spec ' ' 'attachIR' 'attach IR receiver to pin _' 'num' 0
   spec 'r' 'ir_code_received' 'IR code received?'
@@ -44,10 +44,10 @@ to IR_Transmit device command {
   '[io:playTone]' _ir_transmit_pin 0
   waitMicros 4500
   comment 'Send device and command and their inverses'
-  '_IR_SendByte' (device & 255)
-  '_IR_SendByte' ((device >> 8) & 255)
-  '_IR_SendByte' command
-  '_IR_SendByte' ('~' command)
+  _IR_SendByte (device & 255)
+  _IR_SendByte ((device >> 8) & 255)
+  _IR_SendByte command
+  _IR_SendByte ('~' command)
   comment 'Send stop bit'
   '[io:playTone]' _ir_transmit_pin 38000
   waitMicros 562
@@ -61,7 +61,7 @@ to IR_Transmit device command {
   }
 }
 
-to '_IR_SendByte' byte {
+to _IR_SendByte byte {
   local 'bit' 1
   repeat 8 {
     if (0 == (byte & bit)) {
@@ -79,7 +79,7 @@ to '_IR_SendByte' byte {
   }
 }
 
-to '_captureIRMessage' {
+to _captureIRMessage {
   if (_ir_pulse_times == 0) {
     _ir_pulse_times = (newList 100)
     if (_ir_pin == 0) {
@@ -104,7 +104,7 @@ to '_captureIRMessage' {
   }
 }
 
-to '_dumpIR' {
+to _dumpIR {
   comment 'Print raw pulse timings to the terminal.
 Can be used to analyze new protocols.'
   local 'i' 1
@@ -121,7 +121,7 @@ Can be used to analyze new protocols.'
   }
 }
 
-to '_getIRByte' position {
+to _getIRByte position {
   local 'result' 0
   local 'i' position
   local 'bit' 1
@@ -133,33 +133,33 @@ to '_getIRByte' position {
   return result
 }
 
-to '_got32Bits' {
+to _got32Bits {
   return (and ((at 67 _ir_pulse_times) != 0) ((at 68 _ir_pulse_times) == 0))
 }
 
-to '_receiveIRFromDevice' deviceID {
+to _receiveIRFromDevice deviceID {
   forever {
-    '_captureIRMessage'
-    if ('_got32Bits') {
-      local 'id_lowByte' ('_getIRByte' 4 nil)
-      local 'id_highByte' ('_getIRByte' 20 nil)
+    _captureIRMessage
+    if (_got32Bits) {
+      local 'id_lowByte' (_getIRByte 4 nil)
+      local 'id_highByte' (_getIRByte 20 nil)
       if (and (id_highByte == (deviceID >> 8)) (id_lowByte == (deviceID & 255))) {
-        return ('_getIRByte' 36 nil)
+        return (_getIRByte 36 nil)
       }
     }
   }
 }
 
-to '_testIR' {
+to _testIR {
   forever {
-    '_captureIRMessage'
-    if ('_got32Bits') {
+    _captureIRMessage
+    if (_got32Bits) {
       comment 'Four byte message format:
 <device low byte><device high byte><command><command, bit-inverted>'
-      local 'b1' ('_getIRByte' 4 nil)
-      local 'b2' ('_getIRByte' 20 nil)
-      local 'b3' ('_getIRByte' 36 nil)
-      local 'b4' ('_getIRByte' 52 nil)
+      local 'b1' (_getIRByte 4 nil)
+      local 'b2' (_getIRByte 20 nil)
+      local 'b3' (_getIRByte 36 nil)
+      local 'b4' (_getIRByte 52 nil)
       sayIt 'Device:' ((b2 << 8) | b1) 'code:' b3
     }
   }
@@ -204,12 +204,12 @@ to ir_last_code {
 
 to receiveIR {
   forever {
-    '_captureIRMessage'
-    if ('_got32Bits') {
-      local 'id_lowByte' ('_getIRByte' 4 nil)
-      local 'id_highByte' ('_getIRByte' 20 nil)
+    _captureIRMessage
+    if (_got32Bits) {
+      local 'id_lowByte' (_getIRByte 4 nil)
+      local 'id_highByte' (_getIRByte 20 nil)
       _ir_last_device = ((id_highByte << 8) | id_lowByte)
-      _ir_last_code = ('_getIRByte' 36 nil)
+      _ir_last_code = (_getIRByte 36 nil)
       atPut 'all' _ir_pulse_times 0
       return _ir_last_code
     }

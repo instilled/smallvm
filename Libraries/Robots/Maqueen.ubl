@@ -1,10 +1,10 @@
 module Maqueen Output
 author 'Turgut Guneysu'
-version 1 2 
-depends 'IR Remote' 
-choices LRBMenu left right both 
-choices DirMenu fwd bwd 
-choices PosMenu left right 
+version 1 2
+depends 'IR Remote'
+choices LRBMenu left right both
+choices DirMenu fwd bwd
+choices PosMenu left right
 description 'DFRobot Maqueen Car Kit Library
 Supports:
   micro:bit v1 and v2
@@ -34,17 +34,17 @@ Pin assignments:
 Note: HC-SR04 and SERVOs share pins 1 and 2.
 '
 
-	spec ' ' 'Maqueen motor' 'Maqueen motor _ dir _ speed(0-255) _' 'menu.LRBMenu menu.DirMenu auto' 'both' 'fwd' 128
-	spec ' ' 'Maqueen stop motors' 'Maqueen stop motors _' 'menu.LRBMenu' 'both'
-	space
-	spec ' ' 'Maqueen LED' 'Maqueen LED _ _' 'menu.LRBMenu bool' 'left' true
-	spec ' ' 'Maqueen beep' 'Maqueen beep _ ms' 'auto' 100
-	space
-	spec 'r' 'Maqueen line sensor' 'Maqueen line sensor _' 'menu.PosMenu' 'left'
-	spec 'r' 'Maqueen sees line on left' 'Maqueen sees line on left _ right _' 'bool bool' true true
-	space
-	spec 'r' 'Maqueen distance (cm)' 'Maqueen distance (cm)'
-	spec 'r' 'Maqueen IR keycode' 'Maqueen IR keycode'
+  spec ' ' 'Maqueen motor' 'Maqueen motor _ dir _ speed(0-255) _' 'menu.LRBMenu menu.DirMenu auto' 'both' 'fwd' 128
+  spec ' ' 'Maqueen stop motors' 'Maqueen stop motors _' 'menu.LRBMenu' 'both'
+  space
+  spec ' ' 'Maqueen LED' 'Maqueen LED _ _' 'menu.LRBMenu bool' 'left' true
+  spec ' ' 'Maqueen beep' 'Maqueen beep _ ms' 'auto' 100
+  space
+  spec 'r' 'Maqueen line sensor' 'Maqueen line sensor _' 'menu.PosMenu' 'left'
+  spec 'r' 'Maqueen sees line on left' 'Maqueen sees line on left _ right _' 'bool bool' true true
+  space
+  spec 'r' 'Maqueen distance (cm)' 'Maqueen distance (cm)'
+  spec 'r' 'Maqueen IR keycode' 'Maqueen IR keycode'
 
 to 'Maqueen IR keycode' {
   comment 'Wait for an IR message and return the key code.'

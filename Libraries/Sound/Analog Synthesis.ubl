@@ -1,13 +1,13 @@
 module 'Analog Synthesis' Operators
 author MicroBlocks
-version 2 4 
+version 2 4
 description 'Generate analog waves that you can output to a DAC or analog pin to produce sound.
 
 You can create your own instruments by adding waves together, and you can define envelopes for gates and trigger them at will, or create sound textures by mixing waves.
 
 Amplitude range: -32768 to 32767 (16 bits signed)
 '
-variables _asynth_trigger_active _asynth_trigger_times _asynth_frequencies _asynth_frequency_table _asynth_amplitudes _asynth_attacks _asynth_holds _asynth_releases _asynth_total_durations _asynth_ramp_starts _asynth_ramp_ends _asynth_ramp_frequencies _asynth_pin _asynth_resolution 
+variables _asynth_trigger_active _asynth_trigger_times _asynth_frequencies _asynth_frequency_table _asynth_amplitudes _asynth_attacks _asynth_holds _asynth_releases _asynth_total_durations _asynth_ramp_starts _asynth_ramp_ends _asynth_ramp_frequencies _asynth_pin _asynth_resolution
 
   spec ' ' 'asynth output' 'output _' 'num' 1024
   spec ' ' 'asynth config output' 'set output pin to _' 'num' 21
@@ -71,6 +71,22 @@ to '_asynth MIDI to freq' key {
   }
 }
 
+to '_asynth gate period' gate {
+  comment 'Period in usecs from the frequency in mHz, so low notes keep their fraction of a Hz.'
+  if ((at gate _asynth_ramp_starts) == -1) {
+    local 'mHz' (at gate _asynth_frequencies)
+    if (mHz < 1000) {
+      return 0
+    }
+    return (1000000000 / mHz)
+  }
+  local 'freq' ('asynth gate frequency' gate)
+  if (freq < 1) {
+    return 0
+  }
+  return (1000000 / freq)
+}
+
 to '_asynth init' {
   if (_asynth_trigger_times != 0) {return 0}
   _asynth_trigger_active = (newList 8 (booleanConstant false))
@@ -84,6 +100,31 @@ to '_asynth init' {
   _asynth_ramp_starts = (newList 8 -1)
   _asynth_ramp_ends = (newList 8)
   _asynth_ramp_frequencies = (newList 8)
+}
+
+to '_asynth noise period' ms amp {
+  if (amp < 1) {return 0}
+  return (ifExpression (((microsOp) % (ifExpression (ms < 1) 1000000 ms)) < 100) (random (0 - amp) amp) 0)
+}
+
+to '_asynth saw period' ms amp {
+  if (or (amp < 1) (ms < 1)) {return 0}
+  return ((((2 * amp) * ((microsOp) % ms)) / ms) - amp)
+}
+
+to '_asynth sin period' ms amp {
+  if (or (amp < 1) (ms < 1)) {return 0}
+  return (((2 * amp) * ('[misc:sin]' ((3600 * ((microsOp) % ms)) / (ms / 10)))) >> 15)
+}
+
+to '_asynth square period' ms amp {
+  if (or (amp < 1) (ms < 1)) {return 0}
+  return (ifExpression (((microsOp) % ms) > (ms / 2)) amp (0 - amp))
+}
+
+to '_asynth tri period' ms amp {
+  if (or (amp < 1) (ms < 1)) {return 0}
+  return ((((4 * amp) * (absoluteValue (((microsOp) % ms) - (ms / 2)))) / ms) - amp)
 }
 
 to 'asynth config output' pin {
@@ -155,18 +196,6 @@ to 'asynth gate frequency' gate {
   return freq
 }
 
-to '_asynth gate period' gate {
-  comment 'Period in usecs from the frequency in mHz, so low notes keep their fraction of a Hz.'
-  if ((at gate _asynth_ramp_starts) == -1) {
-    local 'mHz' (at gate _asynth_frequencies)
-    if (mHz < 1000) {return 0}
-    return (1000000000 / mHz)
-  }
-  local 'freq' ('asynth gate frequency' gate)
-  if (freq < 1) {return 0}
-  return (1000000 / freq)
-}
-
 to 'asynth kill MIDI key' gate {
   atPut gate _asynth_trigger_active (booleanConstant false)
   atPut gate _asynth_holds 0
@@ -175,11 +204,6 @@ to 'asynth kill MIDI key' gate {
 to 'asynth noise' freq amp {
   if (amp < 1) {return 0}
   return ('_asynth noise period' (1000000 / (maximum 1 freq)) amp)
-}
-
-to '_asynth noise period' ms amp {
-  if (amp < 1) {return 0}
-  return (ifExpression (((microsOp) % (ifExpression (ms < 1) 1000000 ms)) < 100) (random (0 - amp) amp) 0)
 }
 
 to 'asynth noise gate' gate {
@@ -207,11 +231,6 @@ to 'asynth saw' freq amp {
   return ('_asynth saw period' (1000000 / freq) amp)
 }
 
-to '_asynth saw period' ms amp {
-  if (or (amp < 1) (ms < 1)) {return 0}
-  return ((((2 * amp) * ((microsOp) % ms)) / ms) - amp)
-}
-
 to 'asynth saw gate' gate {
   '_asynth init'
   if (at gate _asynth_trigger_active) {
@@ -225,11 +244,6 @@ to 'asynth sin' freq amp {
   return ('_asynth sin period' (1000000 / freq) amp)
 }
 
-to '_asynth sin period' ms amp {
-  if (or (amp < 1) (ms < 1)) {return 0}
-  return (((2 * amp) * ('[misc:sin]' ((3600 * ((microsOp) % ms)) / (ms / 10)))) >> 15)
-}
-
 to 'asynth sin gate' gate {
   '_asynth init'
   if (at gate _asynth_trigger_active) {
@@ -241,11 +255,6 @@ to 'asynth sin gate' gate {
 to 'asynth square' freq amp {
   if (or (amp < 1) (freq < 1)) {return 0}
   return ('_asynth square period' (1000000 / freq) amp)
-}
-
-to '_asynth square period' ms amp {
-  if (or (amp < 1) (ms < 1)) {return 0}
-  return (ifExpression (((microsOp) % ms) > (ms / 2)) amp (0 - amp))
 }
 
 to 'asynth square gate' gate {
@@ -278,11 +287,6 @@ to 'asynth stop playing MIDI key' gate {
 to 'asynth tri' freq amp {
   if (or (amp < 1) (freq < 1)) {return 0}
   return ('_asynth tri period' (1000000 / freq) amp)
-}
-
-to '_asynth tri period' ms amp {
-  if (or (amp < 1) (ms < 1)) {return 0}
-  return ((((4 * amp) * (absoluteValue (((microsOp) % ms) - (ms / 2)))) / ms) - amp)
 }
 
 to 'asynth tri gate' gate {

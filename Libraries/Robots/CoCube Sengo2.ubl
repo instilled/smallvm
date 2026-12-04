@@ -1,14 +1,14 @@
 module 'CoCube Sengo2' Input
 author 'You Zhongrui, Liang Shuai'
-version 1 2 
-depends 'Robots/CoCube' _Servo '_Distance (VL53L0X)' 
-tags 'cocube robot' 
-choices sg2_result_Menu x y w h 
-choices sg2_rgb_Menu R G B 
-choices sg2AprilTagMenu '16H5' '25H9' '36H11' 
-choices sg2_algo_Menu 'Color Recog' 'Blob Detect' AprilTag 'Line Detect' 'Deep Learning' 'Card Recog' 'Face Recog' Obj20Class QRcode 'Motion Detect' 
-choices sg2_color_Menu black white red green blue yellow 
-choices sg2_line_menu x1 y1 x2 y2 degree 
+version 1 2
+depends 'Robots/CoCube' _Servo '_Distance (VL53L0X)'
+tags 'cocube robot'
+choices sg2_result_Menu x y w h
+choices sg2_rgb_Menu R G B
+choices sg2AprilTagMenu '16H5' '25H9' '36H11'
+choices sg2_algo_Menu 'Color Recog' 'Blob Detect' AprilTag 'Line Detect' 'Deep Learning' 'Card Recog' 'Face Recog' Obj20Class QRcode 'Motion Detect'
+choices sg2_color_Menu black white red green blue yellow
+choices sg2_line_menu x1 y1 x2 y2 degree
 description 'Sengo2 AI Camera Module for CoCube robot
 
 CoCube is a tabletop modular multi-robot platform for education and research.
@@ -19,7 +19,7 @@ sliang23@m.fudan.edu.cn
 v1.0 Basic functions 2025.04.27
 v1.1 Delete Sengo2 + CoCube Module function 2025.04.28
 '
-variables _sg2_i2c_address _sg2_algo_list _sg2_current_algo _cc_cam_init_flag _sg2_color_classes _sg2_card_classes _sg2_20class_classes 
+variables _sg2_i2c_address _sg2_algo_list _sg2_current_algo _cc_cam_init_flag _sg2_color_classes _sg2_card_classes _sg2_20class_classes
 
   spec ' ' 'Sengo2 init' 'Sengo2 init'
   spec ' ' 'Sengo2 change algorithm' 'Sengo2 change algorithm _' 'menu.sg2_algo_Menu' 'Color Recog'
@@ -66,7 +66,7 @@ to 'Sengo2 QRcode' {
   if ((i2cGet _sg2_i2c_address (hexToInt '34')) != 0) {
     i2cSet _sg2_i2c_address (hexToInt '20') 9
     i2cSet _sg2_i2c_address (hexToInt '35') 1
-    local 'qr_length' ('_sg2_read_reg_byte' (hexToInt '88'))
+    local 'qr_length' (_sg2_read_reg_byte (hexToInt '88'))
     local 'ret' ''
     for i qr_length {
       local 'result_id' (((i - 1) / 5) + 2)
@@ -82,7 +82,7 @@ to 'Sengo2 QRcode' {
 
 to 'Sengo2 change algorithm' mode {
   if (_cc_cam_init_flag == 0) {'Sengo2 init'}
-  '_sg2_reset_current_algo'
+  _sg2_reset_current_algo
   _sg2_current_algo = ('[data:find]' mode _sg2_algo_list)
   i2cSet _sg2_i2c_address (hexToInt '20') _sg2_current_algo
   i2cSet _sg2_i2c_address (hexToInt '21') 1
@@ -108,16 +108,16 @@ to 'Sengo2 get AprilTag' tag {
     i2cSet _sg2_i2c_address (hexToInt '20') 3
     i2cSet _sg2_i2c_address (hexToInt '35') 1
     if (tag == 'x') {
-      return ('_sg2_read_reg_byte' (hexToInt '80'))
+      return (_sg2_read_reg_byte (hexToInt '80'))
     }
     if (tag == 'y') {
-      return ('_sg2_read_reg_byte' (hexToInt '82'))
+      return (_sg2_read_reg_byte (hexToInt '82'))
     }
     if (tag == 'w') {
-      return ('_sg2_read_reg_byte' (hexToInt '84'))
+      return (_sg2_read_reg_byte (hexToInt '84'))
     }
     if (tag == 'h') {
-      return ('_sg2_read_reg_byte' (hexToInt '86'))
+      return (_sg2_read_reg_byte (hexToInt '86'))
     }
   }
 }
@@ -127,16 +127,16 @@ to 'Sengo2 get Obj20Class' tag {
     i2cSet _sg2_i2c_address (hexToInt '20') 8
     i2cSet _sg2_i2c_address (hexToInt '35') 1
     if (tag == 'x') {
-      return ('_sg2_read_reg_byte' (hexToInt '80'))
+      return (_sg2_read_reg_byte (hexToInt '80'))
     }
     if (tag == 'y') {
-      return ('_sg2_read_reg_byte' (hexToInt '82'))
+      return (_sg2_read_reg_byte (hexToInt '82'))
     }
     if (tag == 'w') {
-      return ('_sg2_read_reg_byte' (hexToInt '84'))
+      return (_sg2_read_reg_byte (hexToInt '84'))
     }
     if (tag == 'h') {
-      return ('_sg2_read_reg_byte' (hexToInt '86'))
+      return (_sg2_read_reg_byte (hexToInt '86'))
     }
   }
 }
@@ -146,19 +146,19 @@ to 'Sengo2 get QRcode' tag {
     i2cSet _sg2_i2c_address (hexToInt '20') 9
     i2cSet _sg2_i2c_address (hexToInt '35') 1
     if (tag == 'x') {
-      local 'ret' ('_sg2_read_reg_byte' (hexToInt '80'))
+      local 'ret' (_sg2_read_reg_byte (hexToInt '80'))
       return ret
     }
     if (tag == 'y') {
-      local 'ret' ('_sg2_read_reg_byte' (hexToInt '82'))
+      local 'ret' (_sg2_read_reg_byte (hexToInt '82'))
       return ret
     }
     if (tag == 'w') {
-      local 'ret' ('_sg2_read_reg_byte' (hexToInt '84'))
+      local 'ret' (_sg2_read_reg_byte (hexToInt '84'))
       return ret
     }
     if (tag == 'h') {
-      local 'ret' ('_sg2_read_reg_byte' (hexToInt '86'))
+      local 'ret' (_sg2_read_reg_byte (hexToInt '86'))
       return ret
     }
   }
@@ -169,16 +169,16 @@ to 'Sengo2 get blob' tag {
     i2cSet _sg2_i2c_address (hexToInt '20') 2
     i2cSet _sg2_i2c_address (hexToInt '35') 1
     if (tag == 'x') {
-      return ('_sg2_read_reg_byte' (hexToInt '80'))
+      return (_sg2_read_reg_byte (hexToInt '80'))
     }
     if (tag == 'y') {
-      return ('_sg2_read_reg_byte' (hexToInt '82'))
+      return (_sg2_read_reg_byte (hexToInt '82'))
     }
     if (tag == 'w') {
-      return ('_sg2_read_reg_byte' (hexToInt '84'))
+      return (_sg2_read_reg_byte (hexToInt '84'))
     }
     if (tag == 'h') {
-      return ('_sg2_read_reg_byte' (hexToInt '86'))
+      return (_sg2_read_reg_byte (hexToInt '86'))
     }
   }
 }
@@ -188,16 +188,16 @@ to 'Sengo2 get card' tag {
     i2cSet _sg2_i2c_address (hexToInt '20') 6
     i2cSet _sg2_i2c_address (hexToInt '35') 1
     if (tag == 'x') {
-      return ('_sg2_read_reg_byte' (hexToInt '80'))
+      return (_sg2_read_reg_byte (hexToInt '80'))
     }
     if (tag == 'y') {
-      return ('_sg2_read_reg_byte' (hexToInt '82'))
+      return (_sg2_read_reg_byte (hexToInt '82'))
     }
     if (tag == 'w') {
-      return ('_sg2_read_reg_byte' (hexToInt '84'))
+      return (_sg2_read_reg_byte (hexToInt '84'))
     }
     if (tag == 'h') {
-      return ('_sg2_read_reg_byte' (hexToInt '86'))
+      return (_sg2_read_reg_byte (hexToInt '86'))
     }
   }
 }
@@ -207,13 +207,13 @@ to 'Sengo2 get color RGB' tag {
     i2cSet _sg2_i2c_address (hexToInt '20') 1
     i2cSet _sg2_i2c_address (hexToInt '35') 1
     if (tag == 'R') {
-      return ('_sg2_read_reg_byte' (hexToInt '80'))
+      return (_sg2_read_reg_byte (hexToInt '80'))
     }
     if (tag == 'G') {
-      return ('_sg2_read_reg_byte' (hexToInt '82'))
+      return (_sg2_read_reg_byte (hexToInt '82'))
     }
     if (tag == 'B') {
-      return ('_sg2_read_reg_byte' (hexToInt '84'))
+      return (_sg2_read_reg_byte (hexToInt '84'))
     }
   }
 }
@@ -222,7 +222,7 @@ to 'Sengo2 get face ID' {
   if ((i2cGet _sg2_i2c_address (hexToInt '34')) != 0) {
     i2cSet _sg2_i2c_address (hexToInt '20') 7
     i2cSet _sg2_i2c_address (hexToInt '35') 1
-    return ('_sg2_read_reg_byte' (hexToInt '88'))
+    return (_sg2_read_reg_byte (hexToInt '88'))
   }
 }
 
@@ -230,7 +230,7 @@ to 'Sengo2 get learning ID' {
   if ((i2cGet _sg2_i2c_address (hexToInt '34')) != 0) {
     i2cSet _sg2_i2c_address (hexToInt '20') 5
     i2cSet _sg2_i2c_address (hexToInt '35') 1
-    return ('_sg2_read_reg_byte' (hexToInt '88'))
+    return (_sg2_read_reg_byte (hexToInt '88'))
   }
 }
 
@@ -239,19 +239,19 @@ to 'Sengo2 get line' tag {
     i2cSet _sg2_i2c_address (hexToInt '20') 4
     i2cSet _sg2_i2c_address (hexToInt '35') 1
     if (tag == 'x1') {
-      return ('_sg2_read_reg_byte' (hexToInt '80'))
+      return (_sg2_read_reg_byte (hexToInt '80'))
     }
     if (tag == 'y1') {
-      return ('_sg2_read_reg_byte' (hexToInt '82'))
+      return (_sg2_read_reg_byte (hexToInt '82'))
     }
     if (tag == 'x2') {
-      return ('_sg2_read_reg_byte' (hexToInt '84'))
+      return (_sg2_read_reg_byte (hexToInt '84'))
     }
     if (tag == 'y2') {
-      return ('_sg2_read_reg_byte' (hexToInt '86'))
+      return (_sg2_read_reg_byte (hexToInt '86'))
     }
     if (tag == 'degree') {
-      return ('_sg2_read_reg_byte' (hexToInt '88'))
+      return (_sg2_read_reg_byte (hexToInt '88'))
     }
   }
 }
@@ -261,19 +261,19 @@ to 'Sengo2 get motion' tag {
     i2cSet _sg2_i2c_address (hexToInt '20') 11
     i2cSet _sg2_i2c_address (hexToInt '35') 1
     if (tag == 'x') {
-      local 'ret' ('_sg2_read_reg_byte' (hexToInt '80'))
+      local 'ret' (_sg2_read_reg_byte (hexToInt '80'))
       return ret
     }
     if (tag == 'y') {
-      local 'ret' ('_sg2_read_reg_byte' (hexToInt '82'))
+      local 'ret' (_sg2_read_reg_byte (hexToInt '82'))
       return ret
     }
     if (tag == 'w') {
-      local 'ret' ('_sg2_read_reg_byte' (hexToInt '84'))
+      local 'ret' (_sg2_read_reg_byte (hexToInt '84'))
       return ret
     }
     if (tag == 'h') {
-      local 'ret' ('_sg2_read_reg_byte' (hexToInt '86'))
+      local 'ret' (_sg2_read_reg_byte (hexToInt '86'))
       return ret
     }
   }
@@ -282,7 +282,7 @@ to 'Sengo2 get motion' tag {
 to 'Sengo2 init' {
   stopServo 22
   digitalWriteOp 13 true
-  '_sg2_init'
+  _sg2_init
   repeatUntil ((i2cGet _sg2_i2c_address 1) == 7) {
     _cc_cam_init_flag = 1
   }
@@ -292,7 +292,7 @@ to 'Sengo2 read AprilTag' {
   if ((i2cGet _sg2_i2c_address (hexToInt '34')) != 0) {
     i2cSet _sg2_i2c_address (hexToInt '20') 3
     i2cSet _sg2_i2c_address (hexToInt '35') 1
-    return ('_sg2_read_reg_byte' (hexToInt '88'))
+    return (_sg2_read_reg_byte (hexToInt '88'))
   }
 }
 
@@ -300,7 +300,7 @@ to 'Sengo2 read Obj20Class' {
   if ((i2cGet _sg2_i2c_address (hexToInt '34')) != 0) {
     i2cSet _sg2_i2c_address (hexToInt '20') 8
     i2cSet _sg2_i2c_address (hexToInt '35') 1
-    return (at ('_sg2_read_reg_byte' (hexToInt '88')) _sg2_20class_classes)
+    return (at (_sg2_read_reg_byte (hexToInt '88')) _sg2_20class_classes)
   }
 }
 
@@ -308,7 +308,7 @@ to 'Sengo2 read blob' {
   if ((i2cGet _sg2_i2c_address (hexToInt '34')) != 0) {
     i2cSet _sg2_i2c_address (hexToInt '20') 2
     i2cSet _sg2_i2c_address (hexToInt '35') 1
-    local 'var' ('_sg2_read_reg_byte' (hexToInt '88'))
+    local 'var' (_sg2_read_reg_byte (hexToInt '88'))
     if (var <= 6) {
       return (at var _sg2_color_classes)
     } else {
@@ -321,7 +321,7 @@ to 'Sengo2 read card' {
   if ((i2cGet _sg2_i2c_address (hexToInt '34')) != 0) {
     i2cSet _sg2_i2c_address (hexToInt '20') 6
     i2cSet _sg2_i2c_address (hexToInt '35') 1
-    local 'var' ('_sg2_read_reg_byte' (hexToInt '88'))
+    local 'var' (_sg2_read_reg_byte (hexToInt '88'))
     if (and (var <= 10) (var >= 1)) {
       return (at var _sg2_card_classes)
     }
@@ -332,7 +332,7 @@ to 'Sengo2 read color' {
   if ((i2cGet _sg2_i2c_address (hexToInt '34')) != 0) {
     i2cSet _sg2_i2c_address (hexToInt '20') 1
     i2cSet _sg2_i2c_address (hexToInt '35') 1
-    local 'var' ('_sg2_read_reg_byte' (hexToInt '88'))
+    local 'var' (_sg2_read_reg_byte (hexToInt '88'))
     if (var == 0) {
       return (at 'last' _sg2_color_classes)
     } else {
@@ -399,7 +399,7 @@ to 'Sengo2 set color recog area' x y w h {
   i2cSet _sg2_i2c_address (hexToInt '77') (h & (hexToInt 'FF'))
 }
 
-to '_sg2_init' {
+to _sg2_init {
   _sg2_i2c_address = 96
   _sg2_algo_list = ('[data:makeList]' 'Color Recog' 'Blob Detect' 'AprilTag' 'Line Detect' 'Deep Learning' 'Card Recog' 'Face Recog' 'Obj20Class' 'QRcode' '' 'Motion Detect')
   _sg2_color_classes = ('[data:makeList]' 'black' 'white' 'red' 'green' 'blue' 'yellow' 'unknown')
@@ -407,15 +407,16 @@ to '_sg2_init' {
   _sg2_20class_classes = ('[data:makeList]' 'airplane' 'bicycle' 'bird' 'boat' 'bottle' 'bus' 'car' 'cat' 'chair' 'cow' 'dinning_table' 'dog' 'horse' 'motorbike' 'person' 'pottedplant' 'sheep' 'sofa' 'train' 'tvmonitor')
 }
 
-to '_sg2_read_reg_byte' reg {
+to _sg2_read_reg_byte reg {
   local 'LOW' (i2cGet _sg2_i2c_address (reg + 1))
   local 'HIGH' (i2cGet _sg2_i2c_address reg)
   local 'ret' ((HIGH << 4) | LOW)
   return ret
 }
 
-to '_sg2_reset_current_algo' {
+to _sg2_reset_current_algo {
   i2cSet _sg2_i2c_address (hexToInt '20') _sg2_current_algo
   i2cSet _sg2_i2c_address (hexToInt '21') 0
   waitMillis 5
 }
+

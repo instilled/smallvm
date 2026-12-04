@@ -1,16 +1,47 @@
 module 'LEGO EV3'
 author 'Julia Reiter'
-version 1 0 
-description 'Control the LEGO MINDSTORMS Education EV3 robot. Some of the functionalities are not yet available.'
+version 1 0
 tags lego robot
+description 'Control the LEGO MINDSTORMS Education EV3 robot. Some of the functionalities are not yet available.'
 
-	spec ' ' 'get manufacturer' 'get manufacturer'
-	spec 'r' 'get touch sensor' 'get touch sensor _ _' 'auto auto' '1' '13'
-	spec ' ' 'set address' 'set address _' 'auto' '1'
-	spec ' ' 'set motor power' 'set motor power _ _' 'auto auto' '1' '0'
-	spec ' ' 'set sensortype' 'set sensortype _ _ _' 'auto auto auto' '1' '0' '1'
-	spec 'r' 'get color sensor' 'get color sensor _  _' 'auto auto' '1' '13'
-	spec 'r' '_get ultrasonic sensor' '_get ultrasonic sensor _ _ _' 'auto auto auto' '1' '1' '0'
+  spec ' ' 'get manufacturer' 'get manufacturer'
+  spec 'r' 'get touch sensor' 'get touch sensor _ _' 'auto auto' '1' '13'
+  spec ' ' 'set address' 'set address _' 'auto' '1'
+  spec ' ' 'set motor power' 'set motor power _ _' 'auto auto' '1' '0'
+  spec ' ' 'set sensortype' 'set sensortype _ _ _' 'auto auto auto' '1' '0' '1'
+  spec 'r' 'get color sensor' 'get color sensor _  _' 'auto auto' '1' '13'
+  spec 'r' '_get ultrasonic sensor' '_get ultrasonic sensor _ _ _' 'auto auto auto' '1' '1' '0'
+
+to '_get ultrasonic sensor' address messagetype sensortype {
+  comment 'gets the value of the ultrasonic sensor (still faulty)'
+  comment 'messagetype sets the port'
+  comment 'port1 = 13 port2 = 14 port3 = 15 port4 = 16'
+  comment 'sensortype: cm = 23 inches = 24 listen = 25'
+  local 'msg' ('[data:newByteArray]' 8)
+  if (sensortype == 25) {
+    atPut 1 msg address
+    atPut 2 msg messagetype
+    atPut 3 msg 0
+    atPut 4 msg 0
+    atPut 5 msg 0
+    atPut 6 msg 0
+    atPut 7 msg 0
+    '[sensors:spiExchange]' msg
+    return (at 7 msg)
+  } (or (sensortype == 23) (sensortype == 24)) {
+    atPut 1 msg address
+    atPut 2 msg messagetype
+    atPut 3 msg 0
+    atPut 4 msg 0
+    atPut 5 msg 0
+    atPut 6 msg 0
+    atPut 7 msg 0
+    atPut 8 msg 0
+    '[sensors:spiExchange]' msg
+    local 'value' ((((at 7 msg) << 8) | (at 8 msg)) / 10)
+    return value
+  }
+}
 
 to 'get color sensor' address messagetype {
   comment 'gets back the value of the color sensor'
@@ -53,37 +84,6 @@ to 'get touch sensor' address messagetype {
   atPut 7 msg 0
   '[sensors:spiExchange]' msg
   return (at 7 msg)
-}
-
-to '_get ultrasonic sensor' address messagetype sensortype {
-  comment 'gets the value of the ultrasonic sensor (still faulty)'
-  comment 'messagetype sets the port'
-  comment 'port1 = 13 port2 = 14 port3 = 15 port4 = 16'
-  comment 'sensortype: cm = 23 inches = 24 listen = 25'
-  local 'msg' ('[data:newByteArray]' 8)
-  if (sensortype == 25) {
-    atPut 1 msg address
-    atPut 2 msg messagetype
-    atPut 3 msg 0
-    atPut 4 msg 0
-    atPut 5 msg 0
-    atPut 6 msg 0
-    atPut 7 msg 0
-    '[sensors:spiExchange]' msg
-    return (at 7 msg)
-  } (or (sensortype == 23) (sensortype == 24)) {
-    atPut 1 msg address
-    atPut 2 msg messagetype
-    atPut 3 msg 0
-    atPut 4 msg 0
-    atPut 5 msg 0
-    atPut 6 msg 0
-    atPut 7 msg 0
-    atPut 8 msg 0
-    '[sensors:spiExchange]' msg
-    local 'value' ((((at 7 msg) << 8) | (at 8 msg)) / 10)
-    return value
-  }
 }
 
 to 'set address' address {

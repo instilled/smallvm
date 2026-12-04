@@ -1,8 +1,8 @@
 module UDP Comm
 author MicroBlocks
-version 1 0 
-depends WiFi 
-tags udp network 
+version 1 0
+depends WiFi
+tags udp network
 description 'Blocks to send and receive UDP packets.
 
 Visit our [wiki](https://wiki.microblocks.fun/en/network_libraries/udp "wiki") for more information.

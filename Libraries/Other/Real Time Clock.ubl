@@ -1,9 +1,9 @@
 module 'Real Time Clock'
 author MicroBlocks
-version 1 9 
-choices rtc_timeOrDate 'time (H:M:S)' 'date (Y-M-D)' 
-choices rtc_modules '' DS1307 DS3231 PCF8523 PCF8563 PCF85063 RV1805 SD3031 
-choices rtc_component second minute hour day month year 'day of week' 
+version 1 9
+choices rtc_timeOrDate 'time (H:M:S)' 'date (Y-M-D)'
+choices rtc_modules '' DS1307 DS3231 PCF8523 PCF8563 PCF85063 RV1805 SD3031
+choices rtc_component second minute hour day month year 'day of week'
 description 'Real Time Clock (RTC)
 
 Simple functions to set and read the current time and date of a real-time clock module.
@@ -23,7 +23,7 @@ https://datasheet.lcsc.com/lcsc/2205310930_WAVE-SD3031_C2988356.pdf
 
 (Many thanks to Ralf Krause)
 '
-variables rtc_i2cAddr rtc_module rtc_registerMap 
+variables rtc_i2cAddr rtc_module rtc_registerMap
 
   spec 'r' 'rtc_getTimeOrDate' 'clock _' 'menu.rtc_timeOrDate' 'time (H:M:S)'
   spec 'r' 'rtc_getComponent' 'clock _' 'menu.rtc_component' 'second'
@@ -45,35 +45,35 @@ variables rtc_i2cAddr rtc_module rtc_registerMap
   spec 'r' '_rtc_testRegSeconds' '_rtc_test_register _ for seconds?' 'num' 0
   spec ' ' '_rtc_set_SD3031_writable' '_rtc_set_SD3031_writable _' 'bool' true
 
-to '_rtc_bcd2dec' bcd {
+to _rtc_bcd2dec bcd {
   comment 'Convert an 8-bit "binary-coded decimal" number to a decimal number in range 0-99'
   return (((bcd / 16) * 10) + (bcd % 16))
 }
 
-to '_rtc_dec2bcd' decimal {
+to _rtc_dec2bcd decimal {
   comment 'Convert a decimal in range 0-99 to an 8-bit "binary-coded decimal" value.'
   decimal = (maximum 0 (minimum decimal 99))
   return (((decimal / 10) * 16) + (decimal % 10))
 }
 
-to '_rtc_getReg' reg {
-  '_rtc_init'
+to _rtc_getReg reg {
+  _rtc_init
   if (rtc_i2cAddr == 0) {
     return
   }
   '[sensors:i2cSetClockSpeed]' 100000
-  local 'result' (i2cGet rtc_i2cAddr ('_rtc_mapRegNum' reg))
+  local 'result' (i2cGet rtc_i2cAddr (_rtc_mapRegNum reg))
   '[sensors:i2cSetClockSpeed]' 400000
   return result
 }
 
-to '_rtc_init' {
+to _rtc_init {
   if (rtc_i2cAddr != 0) {return}
   if ('[sensors:i2cExists]' (hexToInt '51')) {
     rtc_i2cAddr = (hexToInt '51')
     comment 'PCF8563 uses register 0x02 for seconds.
 PCF85063 uses register 0x04 for seconds.'
-    if ('_rtc_testRegSeconds' (hexToInt '02')) {
+    if (_rtc_testRegSeconds (hexToInt '02')) {
       rtc_initModule 'PCF8563'
     } else {
       rtc_initModule 'PCF85063'
@@ -83,10 +83,10 @@ PCF85063 uses register 0x04 for seconds.'
     comment 'DS1307 has register 0x3F.
 DS3231 uses register 0x00 for seconds.
 PCF8523 uses register 0x03 for seconds.'
-    if (and ('_rtc_testReg' (hexToInt '3F') (hexToInt 'AA')) ('_rtc_testReg' (hexToInt '3F') (hexToInt '55'))) {
+    if (and (_rtc_testReg (hexToInt '3F') (hexToInt 'AA')) (_rtc_testReg (hexToInt '3F') (hexToInt '55'))) {
       rtc_initModule 'DS1307'
     } else {
-      if ('_rtc_testRegSeconds' (hexToInt '00')) {
+      if (_rtc_testRegSeconds (hexToInt '00')) {
         rtc_initModule 'DS3231'
       } else {
         rtc_initModule 'PCF8523'
@@ -111,21 +111,21 @@ No other RTC module uses this i2c address.'
   }
 }
 
-to '_rtc_mapRegNum' reg {
+to _rtc_mapRegNum reg {
   return (hexToInt (at (reg + 1) ('[data:join]' '' rtc_registerMap)))
 }
 
-to '_rtc_setReg' reg value {
-  '_rtc_init'
+to _rtc_setReg reg value {
+  _rtc_init
   if (rtc_i2cAddr == 0) {
     return
   }
   '[sensors:i2cSetClockSpeed]' 100000
-  i2cSet rtc_i2cAddr ('_rtc_mapRegNum' reg) value
+  i2cSet rtc_i2cAddr (_rtc_mapRegNum reg) value
   '[sensors:i2cSetClockSpeed]' 400000
 }
 
-to '_rtc_set_SD3031_writable' on {
+to _rtc_set_SD3031_writable on {
   if on {
     comment 'SD3031 write enable
 1. set WRTC1 = 1 (register 0x10 bit 7)
@@ -141,7 +141,7 @@ to '_rtc_set_SD3031_writable' on {
   }
 }
 
-to '_rtc_testReg' reg num {
+to _rtc_testReg reg num {
   if (rtc_i2cAddr == 0) {return 0}
   comment 'Test if the register exists and can be set to number.'
   '[sensors:i2cSetClockSpeed]' 100000
@@ -155,7 +155,7 @@ to '_rtc_testReg' reg num {
   return result
 }
 
-to '_rtc_testRegSeconds' reg {
+to _rtc_testRegSeconds reg {
   comment 'Read the register three times to get the values t0, t1, and t2.'
   '[sensors:i2cSetClockSpeed]' 100000
   local 't0' (i2cGet rtc_i2cAddr reg)
@@ -175,7 +175,7 @@ to '_rtc_testRegSeconds' reg {
   return result
 }
 
-to '_rtc_twoDigit' n {
+to _rtc_twoDigit n {
   comment 'Return a two-digit decimal representation for n (range 0-99).'
   decimal = (maximum 0 (minimum n 99))
   return ('[data:join]' (ifExpression (n < 10) '0' '') n)
@@ -187,15 +187,15 @@ to rtc_getComponent which {
   if (reg < 0) {
     return ''
   }
-  local 'result' ('_rtc_getReg' reg)
+  local 'result' (_rtc_getReg reg)
   if (or ('second' == which) ('minute' == which)) {
-    return ('_rtc_bcd2dec' (result & 127))
+    return (_rtc_bcd2dec (result & 127))
   } (or ('hour' == which) ('day' == which)) {
-    return ('_rtc_bcd2dec' (result & 63))
+    return (_rtc_bcd2dec (result & 63))
   } ('month' == which) {
-    return ('_rtc_bcd2dec' (result & 31))
+    return (_rtc_bcd2dec (result & 31))
   } ('year' == which) {
-    return (('_rtc_bcd2dec' result) + 2000)
+    return ((_rtc_bcd2dec result) + 2000)
   } ('day of week' == which) {
     result = (result & 7)
     if (0 < ('[data:find]' rtc_module ('[data:makeList]' 'PCF8523' 'PCF8563' 'PCF85063' 'RV1805''SD3031'))) {
@@ -212,16 +212,16 @@ to rtc_getComponent which {
 
 to rtc_getTimeOrDate which {
   if ('time (H:M:S)' == which) {
-    return ('[data:join]' ('_rtc_twoDigit' (rtc_getComponent 'hour')) ':' ('_rtc_twoDigit' (rtc_getComponent 'minute')) ':' ('_rtc_twoDigit' (rtc_getComponent 'second')))
+    return ('[data:join]' (_rtc_twoDigit (rtc_getComponent 'hour')) ':' (_rtc_twoDigit (rtc_getComponent 'minute')) ':' (_rtc_twoDigit (rtc_getComponent 'second')))
   } else {
-    return ('[data:join]' (rtc_getComponent 'year') '-' ('_rtc_twoDigit' (rtc_getComponent 'month')) '-' ('_rtc_twoDigit' (rtc_getComponent 'day')))
+    return ('[data:join]' (rtc_getComponent 'year') '-' (_rtc_twoDigit (rtc_getComponent 'month')) '-' (_rtc_twoDigit (rtc_getComponent 'day')))
   }
 }
 
 to rtc_initModule name {
   rtc_i2cAddr = 0
   if (name == '') {
-    '_rtc_init'
+    _rtc_init
   } (name == 'DS1307') {
     rtc_i2cAddr = (hexToInt '68')
     rtc_module = 'DS1307'
@@ -250,7 +250,7 @@ to rtc_initModule name {
     rtc_i2cAddr = (hexToInt '32')
     rtc_module = 'SD3031'
     rtc_registerMap = ('[data:join]' '' '0123456')
-    '_rtc_set_SD3031_writable' true
+    _rtc_set_SD3031_writable true
   } else {
     rtc_i2cAddr = 0
     rtc_module = ''
@@ -263,13 +263,13 @@ to rtc_setDate year month day {
   day = (maximum 1 (minimum day 31))
   month = (maximum 1 (minimum month 12))
   year = (maximum 0 (minimum (year - 2000) 99))
-  '_rtc_setReg' 4 ('_rtc_dec2bcd' day)
-  '_rtc_setReg' 5 ('_rtc_dec2bcd' month)
-  '_rtc_setReg' 6 ('_rtc_dec2bcd' year)
+  _rtc_setReg 4 (_rtc_dec2bcd day)
+  _rtc_setReg 5 (_rtc_dec2bcd month)
+  _rtc_setReg 6 (_rtc_dec2bcd year)
 }
 
 to rtc_setDayOfWeek weekdayNum {
-  '_rtc_init'
+  _rtc_init
   weekdayNum = (maximum 1 (minimum weekdayNum 7))
   if (0 < ('[data:find]' rtc_module ('[data:makeList]' 'PCF8523' 'PCF8563' 'PCF85063' 'RV1805' 'SD3031'))) {
     comment 'Clock uses weekday range 0-6.'
@@ -277,23 +277,23 @@ to rtc_setDayOfWeek weekdayNum {
       weekdayNum = 0
     }
   }
-  '_rtc_setReg' 3 ('_rtc_dec2bcd' weekdayNum)
+  _rtc_setReg 3 (_rtc_dec2bcd weekdayNum)
 }
 
 to rtc_setTime hours minutes seconds {
-  '_rtc_init'
+  _rtc_init
   comment 'Clock is running (bit 7 of seconds = 0).
 Clock is using 24-hour time (bit 6 of hours = 0).'
   seconds = (maximum 0 (minimum seconds 59))
   minutes = (maximum 0 (minimum minutes 59))
   hours = (maximum 0 (minimum hours 23))
-  '_rtc_setReg' 0 ('_rtc_dec2bcd' seconds)
-  '_rtc_setReg' 1 ('_rtc_dec2bcd' minutes)
+  _rtc_setReg 0 (_rtc_dec2bcd seconds)
+  _rtc_setReg 1 (_rtc_dec2bcd minutes)
   if (rtc_module == 'SD3031') {
     comment 'SD3031 is using 24-hour time (bit 7 of hours = 1).'
-    '_rtc_setReg' 2 (('_rtc_dec2bcd' hours) | 128)
+    _rtc_setReg 2 ((_rtc_dec2bcd hours) | 128)
   } else {
-    '_rtc_setReg' 2 ('_rtc_dec2bcd' hours)
+    _rtc_setReg 2 (_rtc_dec2bcd hours)
   }
 }
 

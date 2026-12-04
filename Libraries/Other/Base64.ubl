@@ -1,6 +1,6 @@
 module Base64 Data
 author 'Simon Walters & John Maloney'
-version 0 4 
+version 0 4
 description 'Convert strings and list byte values to and from base64
 '
 

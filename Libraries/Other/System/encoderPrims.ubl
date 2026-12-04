@@ -1,6 +1,6 @@
 module EncoderPrims Input
 author MicroBlocks
-version 1 2 
+version 1 2
 description 'Primitives to track two-pin quadrature encoders using interrupts.
 
 There are a fixed number of encoder channels. Each channel maintains a count of the encoder pulses based on the two pins it tracks. The count is incremented when the encoder moves in one direction and decremented when it moves in the other direction.'

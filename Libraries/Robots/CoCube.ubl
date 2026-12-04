@@ -1,11 +1,11 @@
 module CoCube
 author 'Liang Shuai'
-version 2 24 
-depends Tone 'LED Display' TFT '_Motors/PID' 'Robots/CoCube Module' '_Graphics and Displays/8 Bit Graphics' 
-tags 'cocube robot' 
-choices cocube_rotate_Menu 'cocube;left' 'cocube;right' 
-choices cocube_emoji_Menu happy naughty 'star-struck' kiss laughing neutral smug crying sleeping awkward shocked nerdy cool scared angry cold hot nauseated vomiting dizzy 
-choices cocube_move_Menu 'cocube;forward' 'cocube;backward' 
+version 2 24
+depends Tone 'LED Display' TFT '_Motors/PID' 'Robots/CoCube Module' '_Graphics and Displays/8 Bit Graphics'
+tags 'cocube robot'
+choices cocube_rotate_Menu 'cocube;left' 'cocube;right'
+choices cocube_emoji_Menu happy naughty 'star-struck' kiss laughing neutral smug crying sleeping awkward shocked nerdy cool scared angry cold hot nauseated vomiting dizzy
+choices cocube_move_Menu 'cocube;forward' 'cocube;backward'
 description 'CoCube Robot library
 
 CoCube is a tabletop modular multi-robot platform for education and research.
@@ -32,7 +32,7 @@ v2.18 Fix "_cocube_move_flag" variable missing
 v2.21 Add "CoCube track target" function
 v2.23 Stop PID before direct turns; stop positioning moves off mat or after 30 seconds; pace PID updates; honor cancellation during braking and reset PID after a stop
 '
-variables _cocube_set_right_speed _cocube_set_left_speed _cocube_error_angle _cocube_pid_flag _cocube_error_distance _cocube_error_y _cocube_error_x _cocube_target_angle _cocube_move_flag _cocube_target_x _cocube_target_y _cocube_target_speed _cocube_stop_id 
+variables _cocube_set_right_speed _cocube_set_left_speed _cocube_error_angle _cocube_pid_flag _cocube_error_distance _cocube_error_y _cocube_error_x _cocube_target_angle _cocube_move_flag _cocube_target_x _cocube_target_y _cocube_target_speed _cocube_stop_id
 
   spec ' ' 'CoCube move for msecs' 'move _ at _ speed (0-50) for _ msecs' 'menu.cocube_move_Menu num num' 'cocube;forward' 40 1000
   spec ' ' 'CoCube rotate for msecs' 'rotate _ at _ speed (0-50) for _ msecs' 'menu.cocube_rotate_Menu num num' 'cocube;left' 30 1000
@@ -167,7 +167,7 @@ to 'CoCube move to' target_x target_y speed {
       if _cocube_move_flag {
         '_cocube_calculate_distance_error target_x _ target_y _' target_x target_y
         _cocube_target_angle = (('[misc:atan2]' _cocube_error_y _cocube_error_x) / 100)
-        '_cocube_calculate_angle_error_' _cocube_target_angle
+        _cocube_calculate_angle_error_ _cocube_target_angle
         'CoCube set wheel' (speed - ((speed * _cocube_error_angle) / 20)) (speed + ((speed * _cocube_error_angle) / 20))
         waitMillis 10
       } else {
@@ -221,16 +221,16 @@ to 'CoCube rotate by degree' direction speed degree {
       }
       if _cocube_move_flag {
         if (direction == 'cocube;left') {
-          '_cocube_calculate_angle_error_' (begin_degree + degree)
+          _cocube_calculate_angle_error_ (begin_degree + degree)
         } else {
-          '_cocube_calculate_angle_error_' (begin_degree - degree)
+          _cocube_calculate_angle_error_ (begin_degree - degree)
         }
         if (_cocube_error_angle > 1) {
           comment 'turn left'
-          '_cocube_motors_speed' (0 - speed) speed
+          _cocube_motors_speed (0 - speed) speed
         } (_cocube_error_angle < -1) {
           comment 'turn right'
-          '_cocube_motors_speed' speed (0 - speed)
+          _cocube_motors_speed speed (0 - speed)
         } else {
           comment 'motors brake'
           'CoCube wheels break'
@@ -272,13 +272,13 @@ to 'CoCube rotate to angle' angle speed {
       exitLoop
     }
     if _cocube_move_flag {
-      '_cocube_calculate_angle_error_' angle
+      _cocube_calculate_angle_error_ angle
       if (_cocube_error_angle > 1) {
         comment 'turn left'
-        '_cocube_motors_speed' (0 - abs_speed) abs_speed
+        _cocube_motors_speed (0 - abs_speed) abs_speed
       } (_cocube_error_angle < -1) {
         comment 'turn right'
-        '_cocube_motors_speed' abs_speed (0 - abs_speed)
+        _cocube_motors_speed abs_speed (0 - abs_speed)
       } else {
         comment 'motors brake'
         local 'stop_id' _cocube_stop_id
@@ -362,7 +362,7 @@ to 'CoCube wheels stop' {
   digitalWriteOp 25 false
 }
 
-to '_cocube_calculate_angle_error_' angle {
+to _cocube_calculate_angle_error_ angle {
   _cocube_error_angle = ((angle % 360) - ('CoCube direction'))
   if (_cocube_error_angle > 180) {
     _cocube_error_angle += -360
@@ -377,7 +377,7 @@ to '_cocube_calculate_distance_error target_x _ target_y _' target_x target_y {
   _cocube_error_distance = ('[misc:sqrt]' ((_cocube_error_x * _cocube_error_x) + (_cocube_error_y * _cocube_error_y)))
 }
 
-to '_cocube_motors_speed' left_speed right_speed {
+to _cocube_motors_speed left_speed right_speed {
   comment 'without pid control'
   if (and (left_speed == 0) (right_speed == 0)) {
     'CoCube wheels stop'
@@ -401,7 +401,7 @@ to '_cocube_motors_speed' left_speed right_speed {
   }
 }
 
-to '_cocube_pid_control' {
+to _cocube_pid_control {
   pid_resetPID 1
   pid_resetPID 2
   local 'stop_id' _cocube_stop_id
@@ -442,7 +442,7 @@ to '_cocube_pid_control' {
   }
 }
 
-to '_cocube_track_target' {
+to _cocube_track_target {
   if (not ('CoCube on the mat')) {
     'CoCube wheels stop'
     sayIt 'Please put CoCube on CoMaps'
@@ -462,7 +462,7 @@ to '_cocube_track_target' {
       if _cocube_move_flag {
         '_cocube_calculate_distance_error target_x _ target_y _' _cocube_target_x _cocube_target_y
         _cocube_target_angle = (('[misc:atan2]' _cocube_error_y _cocube_error_x) / 100)
-        '_cocube_calculate_angle_error_' _cocube_target_angle
+        _cocube_calculate_angle_error_ _cocube_target_angle
         'CoCube set wheel' (_cocube_target_speed - ((_cocube_target_speed * _cocube_error_angle) / 20)) (_cocube_target_speed + ((_cocube_target_speed * _cocube_error_angle) / 20))
         waitMillis 10
       } else {

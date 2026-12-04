@@ -1,6 +1,6 @@
 module 'ESP Now' Comm
 author MicroBlocks
-version 1 3 
+version 1 3
 description 'Support for ESP Now peer-to-peer messaging for ESP boards.
 Unencrypted messages are broadcast to all peers within range, so pairing is not necessary and there is no limit to the number of peers.
 
@@ -10,7 +10,7 @@ The "pair" blocks provide functionality similar to the various Radio Libraries w
 
 When using WiFi and ESP Now at the same time, the ESP32 forces ESP Now to use the same channel as WiFi. The ESP8266 allows ESP Now and WiFi to use different channels.
 '
-variables _espNow_lastNumber _espNow_lastString 
+variables _espNow_lastNumber _espNow_lastString
 
   spec ' ' 'espNow_send_pair' 'espNow send pair _ = _' 'str num' 'light' 10
   spec 'r' 'espNow_receive_pair' 'espNow pair received?'

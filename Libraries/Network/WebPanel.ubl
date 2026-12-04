@@ -1,10 +1,10 @@
 module WebPanel Data
 author MicroBlocks
-version 1 5 
-depends '_HTTP server' _Strings WiFi '_WebSocket server' 
+version 1 5
+depends '_HTTP server' _Strings WiFi '_WebSocket server'
 description 'Quickly create a web panel that shows auto-updating readouts of sensor values and different web controls to trigger actions.
 '
-variables _webpnl_readouts _webpnl_sliders _webpnl_buttons _webpnl_title _webpnl_colors _webpnl_inputs _webpnl_page_cache _webpnl_css_style 
+variables _webpnl_readouts _webpnl_sliders _webpnl_buttons _webpnl_title _webpnl_colors _webpnl_inputs _webpnl_page_cache _webpnl_css_style
 
   spec ' ' 'webpnl reset web panel' 'reset web panel'
   space

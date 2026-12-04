@@ -1,7 +1,7 @@
-module ThingSpeak 'cat;Comm'
+module ThingSpeak Comm
 author MicroBlocks
-version 1 0 
-depends WiFi _MQTT 
+version 1 0
+depends WiFi _MQTT
 description 'ThingSpeak (thinkspeak.mathworks.com) is an IoT analytics platform service that allows you to aggregate, visualize, and analyze live data streams in the cloud. You can send data to ThingSpeak from your devices, create instant visualization of live data, and send alerts.
 
 You can use the ( publish _ ) block with a list, like ( publish ( (24) (34) (12) (521))), to send multiple data entries to several fields at the same time, or expand the block to send a single data point to a particular field, like ( publish (43) to field number (1) ).'

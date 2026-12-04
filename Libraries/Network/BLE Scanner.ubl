@@ -1,13 +1,13 @@
 module 'BLE Scanner' Input
 author MicroBlocks
-version 1 0 
+version 1 0
 description 'BLE Scanner Library is a tool to monitor BLE device advertisements and gain access to BLE characteristics. Most useful of these is the device name. 
 
 BLE devices have either a short or a long name assigned, and they can be identified in the scan lists with those names.
 
 Visit our [wiki](https://wiki.microblocks.fun/en/network_libraries/ble-scanner "wiki") for more information.
 '
-variables _bleScan_data 
+variables _bleScan_data
 
   spec 'r' 'bleScan_scanReceived' 'scan received'
   space
@@ -21,7 +21,7 @@ variables _bleScan_data
   spec 'r' '_bleScan_extractString' '_bleScan_extractString _' 'auto' 9
   spec 'r' '_bleScan_typesInScan' '_bleScan_typesInScan'
 
-to '_bleScan_extractString' type {
+to _bleScan_extractString type {
   local 'i' 9
   repeatUntil (i >= (size _bleScan_data)) {
     if ((at (i + 1) _bleScan_data) == type) {
@@ -33,11 +33,11 @@ to '_bleScan_extractString' type {
   return ''
 }
 
-to '_bleScan_hexDigit' n {
+to _bleScan_hexDigit n {
   return (at (n + 1) '0123456789abcdef')
 }
 
-to '_bleScan_typesInScan' {
+to _bleScan_typesInScan {
   local 'i' 9
   local 'result' ('[data:makeList]')
   if (isType _bleScan_data 'byte array') {
@@ -62,8 +62,8 @@ to bleScan_address {
   local 'result' ('[data:makeList]')
   for i 6 {
     local 'n' (at (9 - i) _bleScan_data)
-    '[data:addLast]' ('_bleScan_hexDigit' (n >> 4)) result
-    '[data:addLast]' ('_bleScan_hexDigit' (n & 15)) result
+    '[data:addLast]' (_bleScan_hexDigit (n >> 4)) result
+    '[data:addLast]' (_bleScan_hexDigit (n & 15)) result
     '[data:addLast]' ':' result
   }
   '[data:delete]' 'last' result
@@ -76,8 +76,8 @@ to bleScan_addressType {
 }
 
 to bleScan_deviceName {
-  if (bleScan_hasType 9) {return ('_bleScan_extractString' 9)}
-  if (bleScan_hasType 8) {return ('_bleScan_extractString' 8)}
+  if (bleScan_hasType 9) {return (_bleScan_extractString 9)}
+  if (bleScan_hasType 8) {return (_bleScan_extractString 8)}
   return ''
 }
 

@@ -1,6 +1,6 @@
 module 'BLE Serial' Comm
 author MicroBlocks
-version 1 2 
+version 1 2
 description 'Support for Bluetooth Low Energy (BLE) Nordic UART service for serial communications.
 
 The BLE Serial service is always available on boards that support BLE, along with the MicroBlocks IDE service. A connected client can use either service or both at once.

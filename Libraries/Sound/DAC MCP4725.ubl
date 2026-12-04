@@ -1,7 +1,7 @@
 module 'DAC MCP4725' Output
 author 'Luis Mateos - @proyectonoise and MicroBlocks'
-version 2 4 
-tags dac mcp4725 
+version 2 4
+tags dac mcp4725
 description 'MCP 4725 12-bit digital to analog converter
 
 This library uses a default I2C address of 96 (0x60) but different I2C addresses can be supplied as an optional parameter.
@@ -12,7 +12,7 @@ I2C addresses for some popular MCP 4725 breakout boards (with A0 pin not connect
 
 https://www.microchip.com/en-us/product/mcp4725
 '
-variables '_mcp4725 out' 
+variables '_mcp4725 out'
 
   spec ' ' 'mcp4725 write' 'write _ (0-4095) to MCP4725 DAC : I2C address _' 'num num' 2048 96
   advanced

@@ -1,12 +1,12 @@
 module CardKB
 author 'Michael Klein kleinswelt'
-version 1 6 
+version 1 6
 description 'Library for M5Stack CardKB 
 
 a fully functional QWERTY keyboard with grove connector and I2C Interface based on Mega328
 
 https://docs.m5stack.com/en/unit/cardkb'
-variables _cardkb_charcode 
+variables _cardkb_charcode
 
   spec 'r' 'cardkb_pressed' 'CardKB pressed'
   space

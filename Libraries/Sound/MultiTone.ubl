@@ -1,28 +1,28 @@
 module MultiTone Output
 author MicroBlocks
-version 1 1 
+version 1 1
 description 'On boards that support it, play up to four simultaneous voices of music through a single speaker. The best sound quality is obtained by playing through through an amplified external speaker, but you can hear it through the built-in speakers on the micro:bit V2, Circuit Playground Express and Bluefruit, and M5 Stack/Core.
 
 Note: This library does NOT work on the original micro:bit or Calliope mini!
 
 To output the audio waveform, the board must have a DAC (e.g. SAMD21 and ESP32 boards) or fast enough pulse-width modulation (PWM) hardware to simulate a DAC (e.g. nRF52 boards). To tune the output to standard A=440 pitch on boards with different clock speeds, change the tuningConstant variable in _stepForNote.'
-variables _multiTonePin _multiToneInitialized _v1 _v2 _v3 _v4 _v1Step _v2Step _v3Step _v4Step 
+variables _multiTonePin _multiToneInitialized _v1 _v2 _v3 _v4 _v1Step _v2Step _v3Step _v4Step
 
-	spec ' ' 'playNoteOnVoice' 'play note _ octave _ for _ ms voice _' 'auto num num num' 'A' 0 500 1
-	spec ' ' 'setMultitonePin' 'set multitone pin _' 'auto' ''
-	spec 'r' '_baseFreqForNoteMulti' '_baseFreqForNoteMulti _' 'auto' 'A'
-	spec ' ' '_initMultiTone' '_initMultiTone'
-	spec ' ' '_multiToneLoop' '_multiToneLoop'
-	spec 'r' '_nextSample' '_nextSample'
-	spec 'r' '_stepForNote' '_stepForNote _ octave _' 'str num' 'A' 0
-	spec 'r' '_uppercaseNote' '_uppercaseNote _' 'auto' ' a '
+  spec ' ' 'playNoteOnVoice' 'play note _ octave _ for _ ms voice _' 'auto num num num' 'A' 0 500 1
+  spec ' ' 'setMultitonePin' 'set multitone pin _' 'auto' ''
+  spec 'r' '_baseFreqForNoteMulti' '_baseFreqForNoteMulti _' 'auto' 'A'
+  spec ' ' '_initMultiTone' '_initMultiTone'
+  spec ' ' '_multiToneLoop' '_multiToneLoop'
+  spec 'r' '_nextSample' '_nextSample'
+  spec 'r' '_stepForNote' '_stepForNote _ octave _' 'str num' 'A' 0
+  spec 'r' '_uppercaseNote' '_uppercaseNote _' 'auto' ' a '
 
-to '_baseFreqForNoteMulti' note {
+to _baseFreqForNoteMulti note {
   comment 'Return the frequency for the given note in the middle-C octave
 scaled by 1000. For example, return 440000 (440Hz) for A.
 Note names may be upper or lower case and may be followed
 by # for a sharp or _ for a flat.'
-  note = ('_uppercaseNote' note)
+  note = (_uppercaseNote note)
   if (note == 'C') {
     return 261626
   } (note == 'D') {
@@ -54,7 +54,7 @@ This helps users find typos in their tunes.'
   return 100
 }
 
-to '_initMultiTone' {
+to _initMultiTone {
   if ((boardType) == 'micro:bit v2') {
     _multiTonePin = 27
   } ((boardType) == 'Clue') {
@@ -69,8 +69,8 @@ to '_initMultiTone' {
   _multiToneInitialized = true
 }
 
-to '_multiToneLoop' {
-  if (not _multiToneInitialized) { '_initMultiTone' }
+to _multiToneLoop {
+  if (not _multiToneInitialized) {_initMultiTone}
   comment 'Set initial sample values to virtual zero (the middle of their range).'
   _v1 = 65536
   _v2 = 65536
@@ -80,16 +80,16 @@ to '_multiToneLoop' {
 is only 8-bits. Other boards have 10-bit DAC or PWM output.'
   if (or ((boardType) == 'Citilab ED1') ((boardType) == 'M5Stack-Core')) {
     forever {
-      analogWriteOp _multiTonePin ((('_nextSample') >> 3) + 128)
+      analogWriteOp _multiTonePin (((_nextSample) >> 3) + 128)
     }
   } else {
     forever {
-      analogWriteOp _multiTonePin (('_nextSample') + 512)
+      analogWriteOp _multiTonePin ((_nextSample) + 512)
     }
   }
 }
 
-to '_nextSample' {
+to _nextSample {
   comment 'Generate up to four triangle waves. v1-v4 hold the current state of
 each voice. These numbers range from 0-262143 and are increased by _v1Step-v4Step
 each time this function is called. When the state rises above 131072, the output
@@ -124,12 +124,12 @@ to all four voices to be generated fast enough to play in real time on micro:bit
   return (out >> 9)
 }
 
-to '_stepForNote' note octave {
+to _stepForNote note octave {
   comment 'Return the step size required to generate the given note name in the given octave.
 To make the pitches match other instruments, adjust tuningConstant so that an A
 in octave zero generates a pitch as close as possible to 440Hz.'
   local 'tuningConstant' 329
-  local 'freq' ('_baseFreqForNoteMulti' note)
+  local 'freq' (_baseFreqForNoteMulti note)
   if (octave < 0) {
     repeat (absoluteValue octave) {
       freq = (freq / 2)
@@ -141,7 +141,7 @@ in octave zero generates a pitch as close as possible to 440Hz.'
   return ((freq * tuningConstant) >> 14)
 }
 
-to '_uppercaseNote' aString {
+to _uppercaseNote aString {
   local 'result' (newList (size aString))
   '[data:delete]' 'all' result
   for i (size aString) {
@@ -163,19 +163,19 @@ voice to start playing the note, wait ms miliseconds, then set step size
 to zero to to stop the note.'
   sendBroadcast '_multiToneLoop'
   if (1 == voice) {
-    _v1Step = ('_stepForNote' note octave)
+    _v1Step = (_stepForNote note octave)
     waitMillis ms
     _v1Step = 0
   } (2 == voice) {
-    _v2Step = ('_stepForNote' note octave)
+    _v2Step = (_stepForNote note octave)
     waitMillis ms
     _v2Step = 0
   } (3 == voice) {
-    _v3Step = ('_stepForNote' note octave)
+    _v3Step = (_stepForNote note octave)
     waitMillis ms
     _v3Step = 0
   } (4 == voice) {
-    _v4Step = ('_stepForNote' note octave)
+    _v4Step = (_stepForNote note octave)
     waitMillis ms
     _v4Step = 0
   }

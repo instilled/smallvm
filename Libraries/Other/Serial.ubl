@@ -1,6 +1,6 @@
 module Serial Input
 author MicroBlocks
-version 1 0 
+version 1 0
 description 'Buffered serial operations.
 
 Reads fixed-size data chunks from the serial port, storing any leftover bytes in a buffer for later read operations. Includes operations to read integers of various sizes.
@@ -8,7 +8,7 @@ Writes arbitrarily long strings or byte arrays using multiple calls if necessary
 
 Assumes the serial port has been opened at the desired baud rate.
 '
-variables _serial_read_buffer 
+variables _serial_read_buffer
 
   spec 'r' 'serial_available' 'serial bytes available'
   spec 'r' 'serial_next' 'read _ bytes : as string _' 'num bool' 10 false

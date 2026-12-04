@@ -1,19 +1,19 @@
 module 'Joystick:bit' Input
 author wwj718
-version 1 0 
-choices axisXY X Y 
-choices button_4 C D E F 
+version 1 0
+choices axisXY X Y
+choices button_4 C D E F
 description 'Joystick:bit V2 is a game board based on micro:bit. It contains a 4-direction joystick and 4 undefined buttons. At the same time, it enhances the game experience with its on-board buzzer and vibration motor. Joystick:bit V2 can also be used as a remote control with a good apperance and comfortable feels.
 
 https://www.elecfreaks.com/learn-en/microbitExtensionModule/joystick_bit_v2.html
 '
 
-	spec 'r' 'button' 'button _ is pressed' 'menu.button_4' 'C'
-	spec 'r' 'rocker value of' 'rocker value of _' 'menu.axisXY' 'X'
-	spec ' ' 'motor vibrate for' 'motor vibrate for _ ms' 'auto' 100
-	spec ' ' '_initialization' 'initialization'
+  spec 'r' 'button' 'button _ is pressed' 'menu.button_4' 'C'
+  spec 'r' 'rocker value of' 'rocker value of _' 'menu.axisXY' 'X'
+  spec ' ' 'motor vibrate for' 'motor vibrate for _ ms' 'auto' 100
+  spec ' ' '_initialization' 'initialization'
 
-to '_initialization' {
+to _initialization {
   digitalWriteOp 0 false
   digitalWriteOp 16 true
 }

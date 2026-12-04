@@ -17,7 +17,7 @@ description 'Frequency analysis of a list of samples: an FFT spectrum, the stron
   space
   spec 'r' '_dsp_nearestNote' '_dsp_nearestNote _' 'num' 44000
 
-to '_dsp_nearestNote' hz100 {
+to _dsp_nearestNote hz100 {
   comment 'Return a list of the nearest MIDI note and the cents from it.'
   if (hz100 <= 0) {
     return ('[data:makeList]' 0 0)
@@ -49,7 +49,7 @@ to '_dsp_nearestNote' hz100 {
 }
 
 to dsp_cents hz100 {
-  return (at 2 ('_dsp_nearestNote' hz100))
+  return (at 2 (_dsp_nearestNote hz100))
 }
 
 to dsp_fft samples {
@@ -67,7 +67,7 @@ to dsp_level freq samples sampleRate {
 }
 
 to dsp_midiNote hz100 {
-  return (at 1 ('_dsp_nearestNote' hz100))
+  return (at 1 (_dsp_nearestNote hz100))
 }
 
 to dsp_noteName midi {

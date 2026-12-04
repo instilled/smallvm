@@ -1,7 +1,7 @@
 module Strings Data
 author MicroBlocks
-version 1 7 
-choices string_numBase '2' '10' '16' 
+version 1 7
+choices string_numBase '2' '10' '16'
 description 'String operations.'
 
   spec 'r' 'isDigit' '_ is a digit' 'str' '5'
@@ -32,7 +32,7 @@ description 'String operations.'
   spec 'r' '_string_toBinary' '_string_toBinary _' 'num' 15
   spec 'r' '_string_toHex' '_string_toHex _' 'num' 127
 
-to '_string_toBinary' n {
+to _string_toBinary n {
   local 'digits' ('[data:makeList]')
   local 'shift' 30
   comment 'Find first 1 bit'
@@ -46,7 +46,7 @@ to '_string_toBinary' n {
   return ('[data:joinStrings]' digits)
 }
 
-to '_string_toHex' n {
+to _string_toHex n {
   local 'hexDigits' '0123456789ABCDEF'
   local 'digits' ('[data:makeList]')
   local 'shift' 28
@@ -121,10 +121,10 @@ to lowercase string {
 to num2str n optionalBase {
   local 'base' (argOrDefault 2 '10')
   if (base == ('[data:toString]' 2)) {
-    return ('_string_toBinary' n)
+    return (_string_toBinary n)
   }
   if (base == ('[data:toString]' 16)) {
-    return ('_string_toHex' n)
+    return (_string_toHex n)
   }
   return ('[data:join]' '' n)
 }

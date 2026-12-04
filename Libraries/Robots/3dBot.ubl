@@ -1,13 +1,13 @@
 module '3dBot'
 author 'Josep Ferràndiz'
-version 1 1 
-depends _Imagina 
-tags imagina '3dbot' robot 
-choices lineSensor 'right sensor' 'left sensor' 'both sensors' 
-choices direction stop forward backward 'turn right' 'turn left' 
+version 1 1
+depends _Imagina
+tags imagina '3dbot' robot
+choices lineSensor 'right sensor' 'left sensor' 'both sensors'
+choices direction stop forward backward 'turn right' 'turn left'
 description 'Blocks for Imagina 3dBot robot with ESP32 board (from Innova Didàctic)
 https://shop.innovadidactic.com/es/placas-kits-y-robots/1604-kit-3dbot-iot-esp32-steamakers-arduinoblocks-blynk-bachillerato.html'
-variables _3dBotPower _3dBotDirection _3dBotInitialized 
+variables _3dBotPower _3dBotDirection _3dBotInitialized
 
   spec ' ' 'bot3D_move' '3dBot _ : _ steps : at _ % speed' 'menu.direction num num' 'forward' 10 100
   spec ' ' 'bot3D_set_speed' '3dBot set speed at _ %' 'num' 100
@@ -18,7 +18,7 @@ variables _3dBotPower _3dBotDirection _3dBotInitialized
   spec ' ' '_bot3D_set_direction' '_bot3D_set_direction _' 'menu.direction' 'stop'
   spec ' ' '_bot3D_move' '_bot3D_move _ steps' 'num' 10
 
-to '_bot3D_move' steps {
+to _bot3D_move steps {
   local 'initialState' 0
   bot3D_move _3dBotDirection
   repeat steps {
@@ -29,7 +29,7 @@ to '_bot3D_move' steps {
   imagina_set_motor_rotation 'Motor B' 'stop'
 }
 
-to '_bot3D_set_direction' direction {
+to _bot3D_set_direction direction {
   for item ('[data:makeList]' 'forward' 'backward' 'stop' 'turn right' 'turn left') {
     if (direction == item) {_3dBotDirection = direction}
   }
@@ -57,10 +57,10 @@ to bot3D_move direction steps power {
     _3dBotPower = power
   }
   if ((pushArgCount) > 1) {
-    '_bot3D_move' steps
+    _bot3D_move steps
     return 0
   }
-  '_bot3D_set_direction' direction
+  _bot3D_set_direction direction
 }
 
 to bot3D_obstacle_detected distance {

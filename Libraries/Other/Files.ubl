@@ -1,6 +1,6 @@
 module Files Data
 author MicroBlocks
-version 1 5 
+version 1 5
 description 'Flash file system operations. Currently supports the LittleFS file system on ESP8266 and ESP32 boards. The GnuBlocks virtual machine (Linux and Raspberry Pi) supports the native system.'
 
   spec ' ' '[file:open]' 'open file _' 'str'

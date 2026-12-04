@@ -1,23 +1,23 @@
 module Pluck Output
 author MicroBlocks
-version 1 2 
-depends _Tone 
+version 1 2
+depends _Tone
 description 'Uses a simple algorithm to synthesize a plucked-string sound similar to an acoustic guitar (see https://en.wikipedia.org/wiki/Karplus–Strong_string_synthesis).
 
 Note: This library does NOT work on the original micro:bit or Calliope mini!
 
 To output the generated waveform, the board must have a DAC (e.g. SAMD21 and ESP32 boards) or fast enough pulse-width modulation (PWM) hardware to simulate a DAC (e.g. nRF52xxx boards). To tune the output to standard A=440 pitch on boards with different clock speeds, change the tuningConstant variable in _pitchToBufferLength.'
-variables _pluckInitialized _pluckPin _pluckShift _pluckOffset 
+variables _pluckInitialized _pluckPin _pluckShift _pluckOffset
 
-	spec ' ' 'pluckNote' 'pluck note _ octave _ for _ ms' 'str num num' 'C' 0 3000
-	spec ' ' 'pluckMidiKey' 'pluck MIDI key _ for _ msecs' 'num num' 60 3000
-	spec ' ' 'setPluckPin' 'set pluck pin _' 'auto' ''
-	spec ' ' '_initPluck' '_initPluck'
-	spec ' ' '_playPluck' '_playPluck _ for _ msecs' 'num num' 80 3000
-	spec 'r' '_pitchToBufferLength' '_pitchToBufferLength _' 'num' 440
-	spec 'r' '_midiKeyToPitch' '_midiKeyToPitch _' 'num' 60
+  spec ' ' 'pluckNote' 'pluck note _ octave _ for _ ms' 'str num num' 'C' 0 3000
+  spec ' ' 'pluckMidiKey' 'pluck MIDI key _ for _ msecs' 'num num' 60 3000
+  spec ' ' 'setPluckPin' 'set pluck pin _' 'auto' ''
+  spec ' ' '_initPluck' '_initPluck'
+  spec ' ' '_playPluck' '_playPluck _ for _ msecs' 'num num' 80 3000
+  spec 'r' '_pitchToBufferLength' '_pitchToBufferLength _' 'num' 440
+  spec 'r' '_midiKeyToPitch' '_midiKeyToPitch _' 'num' 60
 
-to '_initPluck' {
+to _initPluck {
   _pluckShift = 0
   _pluckOffset = 512
   if ((boardType) == 'micro:bit v2') {
@@ -38,7 +38,7 @@ to '_initPluck' {
   _pluckInitialized = true
 }
 
-to '_midiKeyToPitch' key {
+to _midiKeyToPitch key {
   local 'freq' (at ((key % 12) + 1) ('[data:makeList]' 261626 277183 293665 311127 329628 349228 369994 391995 415305 440000 466164 493883))
   local 'octave' ((key / 12) - 5)
   if (octave < 0) {
@@ -52,15 +52,15 @@ to '_midiKeyToPitch' key {
   return (freq / 1000)
 }
 
-to '_pitchToBufferLength' pitch {
+to _pitchToBufferLength pitch {
   comment 'Adjust the tuning constant so that pluck pitch is correct.
 (Compare with a piano or other instrument.)'
   local 'tuningConstant' 21000
   return (maximum 3 (tuningConstant / pitch))
 }
 
-to '_playPluck' bufSize msecs {
-  if (not _pluckInitialized) {'_initPluck'}
+to _playPluck bufSize msecs {
+  if (not _pluckInitialized) {_initPluck}
   local 'buf' (newList bufSize)
   for i (bufSize / 5) {
     atPut i buf (random -400 400)
@@ -79,12 +79,12 @@ to '_playPluck' bufSize msecs {
 }
 
 to pluckMidiKey key msecs {
-  local 'pitch' ('_midiKeyToPitch' key)
-  '_playPluck' ('_pitchToBufferLength' pitch) msecs
+  local 'pitch' (_midiKeyToPitch key)
+  _playPluck (_pitchToBufferLength pitch) msecs
 }
 
 to pluckNote note octave ms {
-  local 'freq' ('_baseFreqForNote' note)
+  local 'freq' (_baseFreqForNote note)
   if (freq <= 10000) {
     comment 'Rest or unrecognized note'
     waitMillis ms
@@ -98,7 +98,7 @@ to pluckNote note octave ms {
   repeat octave {
     freq = (freq * 2)
   }
-  '_playPluck' ('_pitchToBufferLength' (freq / 1000)) ms
+  _playPluck (_pitchToBufferLength (freq / 1000)) ms
 }
 
 to setPluckPin pin {

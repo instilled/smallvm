@@ -1,14 +1,14 @@
 module 'Variable Primitives' Variables
 author MicroBlocks
 version 1 0
-description 'Global variable introspection primitives to read and write variables given their name, enumerate variables and check whether a variable exists.'
 tags introspection variables
+description 'Global variable introspection primitives to read and write variables given their name, enumerate variables and check whether a variable exists.'
 
-	spec 'r' 'varNames' 			'varNames'
-	spec 'r' '[vars:varExists]'		'variable named _ exists?' 'str' 'var'
-	spec 'r' '[vars:varNamed]'		'value of variable named _' 'str' 'var'
-	spec ' ' '[vars:setVarNamed]'	'set variable named _ to _' 'str auto' 'var' 0
-	spec 'r' '[vars:varNameForIndex]' 'variable name for index _' 'num' 1
+  spec 'r' 'varNames' 'varNames'
+  spec 'r' '[vars:varExists]' 'variable named _ exists?' 'str' 'var'
+  spec 'r' '[vars:varNamed]' 'value of variable named _' 'str' 'var'
+  spec ' ' '[vars:setVarNamed]' 'set variable named _ to _' 'str auto' 'var' 0
+  spec 'r' '[vars:varNameForIndex]' 'variable name for index _' 'num' 1
 
 to varNames {
   local 'result' ('[data:makeList]')
@@ -21,3 +21,4 @@ to varNames {
   }
   return result
 }
+

@@ -1,8 +1,8 @@
 module 'CoCube Emoji'
 author 'Shuai Liang'
-version 1 1 
-depends '_Graphics and Displays/8 Bit Graphics' 
-choices emoji_Menu happy naughty 'star-struck' kiss laughing neutral smug crying sleeping awkward shocked nerdy cool scared angry cold hot nauseated vomiting dizzy 
+version 1 1
+depends '_Graphics and Displays/8 Bit Graphics'
+choices emoji_Menu happy naughty 'star-struck' kiss laughing neutral smug crying sleeping awkward shocked nerdy cool scared angry cold hot nauseated vomiting dizzy
 description 'Show emojis on the TFT Screen. The emojis are stored in BMP format in the _emoji/ directory.'
 
   spec ' ' 'set emoji' 'set emoji _ scale _' 'menu.emoji_Menu menu.range:1-5' 'happy' 4

@@ -1,10 +1,10 @@
 module OctoStudio Comm
 author wwj718
-version 1 12 
-choices octo_shapes 'octo;circle' 'octo;square' 'octo;star' 'octo;heart' 'octo;triangle' 'octo;clover' 'octo;diamond' 'octo;moon' 
+version 1 12
+choices octo_shapes 'octo;circle' 'octo;square' 'octo;star' 'octo;heart' 'octo;triangle' 'octo;clover' 'octo;diamond' 'octo;moon'
 description 'Communicate with OctoStudio (https://octostudio.org/)
 '
-variables _octoGroup _octoLastBeamShape _octoLastBeamGroup _octoShapes _octoIsBeaming 
+variables _octoGroup _octoLastBeamShape _octoLastBeamGroup _octoShapes _octoIsBeaming
 
   spec ' ' 'octoSendBeam' 'Octo beam to phones _ : duration _ ms : group _' 'menu.octo_shapes num num' 'octo;heart' 200 0
   space
@@ -21,17 +21,17 @@ variables _octoGroup _octoLastBeamShape _octoLastBeamGroup _octoShapes _octoIsBe
   spec 'r' '_octoMakeMessage' '_octoMakeMessage _ group _' 'menu.octo_shapes num' 'octo;heart' 0
   spec 'r' '_octoHexDigit' '_octoHexDigit _' 'num' 10
 
-to '_octoHexDigit' n {
+to _octoHexDigit n {
   return (at ((n & 15) + 1) '0123456789ABCDEF')
 }
 
-to '_octoInit' {
+to _octoInit {
   if (_octoShapes == 0) {_octoShapes = ('[data:makeList]' 'circle' 'square' 'star' 'heart' 'triangle' 'clover' 'diamond' 'moon')}
 }
 
-to '_octoMakeMessage' shape group {
+to _octoMakeMessage shape group {
   comment 'Mimic iOS, eg: ECA7059C00000001'
-  '_octoInit'
+  _octoInit
   local 'result' ('[data:makeList]')
   repeat 8 {
     '[data:addLast]' (at 'random' '0123456789ABCDEF') result
@@ -52,16 +52,16 @@ to '_octoMakeMessage' shape group {
     }
   }
   comment 'Add group as two hexadecimal digits.'
-  '[data:addLast]' ('_octoHexDigit' ((group >> 4) & 15)) result
-  '[data:addLast]' ('_octoHexDigit' (group & 15)) result
+  '[data:addLast]' (_octoHexDigit ((group >> 4) & 15)) result
+  '[data:addLast]' (_octoHexDigit (group & 15)) result
   comment 'Allow for up to 256 shapes encoded as two hexadecimal digits.'
-  '[data:addLast]' ('_octoHexDigit' ((shapeNum >> 4) & 15)) result
-  '[data:addLast]' ('_octoHexDigit' (shapeNum & 15)) result
+  '[data:addLast]' (_octoHexDigit ((shapeNum >> 4) & 15)) result
+  '[data:addLast]' (_octoHexDigit (shapeNum & 15)) result
   return ('[data:joinStrings]' result)
 }
 
-to '_octoShapeForID' id {
-  '_octoInit'
+to _octoShapeForID id {
+  _octoInit
   if (and (0 <= id) (id < (size _octoShapes))) {
     return (at (id + 1) _octoShapes)
   }
@@ -77,7 +77,7 @@ to octoBeamReceived {
   }
   local 'beamGroup' ((newBeam >> 8) & 255)
   if (or ('' == _octoGroup) (beamGroup == _octoGroup)) {
-    _octoLastBeamShape = ('_octoShapeForID' (newBeam & 255))
+    _octoLastBeamShape = (_octoShapeForID (newBeam & 255))
     _octoLastBeamGroup = beamGroup
     return (booleanConstant true)
   }
@@ -96,7 +96,7 @@ to octoLastBeamWas shape {
   comment 'Return true if the last beam was the given shape.'
   if (isType shape 'number') {
     comment 'If argument was a number, convert it to a shape name.'
-    shape = ('_octoShapeForID' shape)
+    shape = (_octoShapeForID shape)
   } (('[data:find]' 'octo;' shape) == 1) {
     comment 'Remove ''octo;'' prefix from menu selection'
     shape = ('[data:copyFromTo]' shape 6)
@@ -121,7 +121,7 @@ to octoSendBeam shape optionalDuration optionalGroup {
     sayIt ''
   }
   _octoIsBeaming = 1
-  '[ble:octoStartBeam]' ('_octoMakeMessage' shape group)
+  '[ble:octoStartBeam]' (_octoMakeMessage shape group)
   waitMillis duration
   '[ble:octoStopBeam]'
   _octoIsBeaming = 0

@@ -28,29 +28,29 @@ description 'Send HTTP requests and get responses back. You can use this library
   spec 'r' '_http_is_chunked' '_http_is_chunked _' 'str' ''
   spec 'r' '_httpResponseBody' '_httpResponseBody _' 'str' ''
 
-to '_httpResponseBody' response {
-  if (response != '') {if (('_http_status' response) == 200) {
-    if ('_http_is_chunked' response) {
-      return ('_http_dechunk' response)
+to _httpResponseBody response {
+  if (response != '') {if ((_http_status response) == 200) {
+    if (_http_is_chunked response) {
+      return (_http_dechunk response)
     } else {
-      return ('[data:copyFromTo]' response ('_http_body_start' response))
+      return ('[data:copyFromTo]' response (_http_body_start response))
     }
   } else {
-    return ('_http_status_text' response)
+    return (_http_status_text response)
   }}
   return 'Failed to get response'
 }
 
-to '_http_body_start' response {
+to _http_body_start response {
   return (('[data:find]' ('[data:unicodeString]' ('[data:makeList]' 13 10 13 10)) response) + 4)
 }
 
-to '_http_dechunk' response {
+to _http_dechunk response {
   comment 'Chunk sizes count bytes, so work on a byte array'
   response = ('[data:asByteArray]' ('[data:join]' '' response))
-  local 'crlf' ('_line_end')
+  local 'crlf' (_line_end)
   local 'result' ('[data:makeList]')
-  local 'chunk_start' ('_http_body_start' response)
+  local 'chunk_start' (_http_body_start response)
   if (chunk_start < 5) {
     return ''
   }
@@ -76,8 +76,8 @@ to '_http_dechunk' response {
   }
 }
 
-to '_http_expected_length' response {
-  if (('_http_body_start' response) < 10) {
+to _http_expected_length response {
+  if ((_http_body_start response) < 10) {
     comment 'Incomplete HTTP headers'
     return 0
   }
@@ -87,50 +87,50 @@ to '_http_expected_length' response {
     return -1
   }
   comment 'Extract the content length and return the total expected length (including headers).'
-  local 'end' ('[data:find]' ('_line_end') response start)
+  local 'end' ('[data:find]' (_line_end) response start)
   local 'contentLength' ('[data:convertType]' ('[data:copyFromTo]' response start (end - 1)) 'number')
-  return ((('_http_body_start' response) + contentLength) - 1)
+  return (((_http_body_start response) + contentLength) - 1)
 }
 
-to '_http_header' header response {
-  local 'header text' ('_http_header_text' response)
-  header = ('_lowercase' header)
+to _http_header header response {
+  local 'header text' (_http_header_text response)
+  header = (_lowercase header)
   repeatUntil ((size (v 'header text')) < 3) {
     local 'key' ('[data:copyFromTo]' (v 'header text') 1 (('[data:find]' ':' (v 'header text')) - 1))
-    if (('_lowercase' key) == header) {
-      return ('[data:copyFromTo]' (v 'header text') (('[data:find]' ':' (v 'header text')) + 2) (('[data:find]' ('_line_end') (v 'header text')) - 1))
+    if ((_lowercase key) == header) {
+      return ('[data:copyFromTo]' (v 'header text') (('[data:find]' ':' (v 'header text')) + 2) (('[data:find]' (_line_end) (v 'header text')) - 1))
     }
-    'header text' = ('[data:copyFromTo]' (v 'header text') (('[data:find]' ('_line_end') (v 'header text')) + 2))
+    'header text' = ('[data:copyFromTo]' (v 'header text') (('[data:find]' (_line_end) (v 'header text')) + 2))
   }
   return (booleanConstant false)
 }
 
-to '_http_header_text' response {
-  local 'headersStart' (('[data:find]' ('_line_end') response) + 2)
-  return ('[data:copyFromTo]' response headersStart (('_http_body_start' response) - 1))
+to _http_header_text response {
+  local 'headersStart' (('[data:find]' (_line_end) response) + 2)
+  return ('[data:copyFromTo]' response headersStart ((_http_body_start response) - 1))
 }
 
-to '_http_is_chunked' response {
-  local 'coding' ('_http_header' 'transfer-encoding' response)
+to _http_is_chunked response {
+  local 'coding' (_http_header 'transfer-encoding' response)
   if (not (isType coding 'string')) {
     return (booleanConstant false)
   }
-  return (('[data:find]' 'chunked' ('_lowercase' coding)) > 0)
+  return (('[data:find]' 'chunked' (_lowercase coding)) > 0)
 }
 
-to '_http_status' response {
-  return (('[data:copyFromTo]' ('_http_status_text' response) 1 4) + 0)
+to _http_status response {
+  return (('[data:copyFromTo]' (_http_status_text response) 1 4) + 0)
 }
 
-to '_http_status_text' response {
-  return ('[data:copyFromTo]' response ('[data:find]' ' ' response) ('[data:find]' ('_line_end') response))
+to _http_status_text response {
+  return ('[data:copyFromTo]' response ('[data:find]' ' ' response) ('[data:find]' (_line_end) response))
 }
 
-to '_line_end' {
+to _line_end {
   return ('[data:unicodeString]' ('[data:makeList]' 13 10))
 }
 
-to '_lowercase' string {
+to _lowercase string {
   local 'lowercased' ''
   local 'char code' ''
   for c (size string) {
@@ -143,7 +143,7 @@ to '_lowercase' string {
   return lowercased
 }
 
-to '_readHTTPResponse' {
+to _readHTTPResponse {
   local 'response' ''
   local 'expectedLength' 0
   local 'lastChunkTime' (millisOp)
@@ -154,11 +154,11 @@ to '_readHTTPResponse' {
       response = ('[data:join]' response chunk)
       lastChunkTime = (millisOp)
       local 'i' ('[data:find]' (v 'last chunk') response)
-      if (and (and (i > 0) (i == ((size response) - 6))) ('_http_is_chunked' response)) {
+      if (and (and (i > 0) (i == ((size response) - 6))) (_http_is_chunked response)) {
         exitLoop
       }
       if (expectedLength == 0) {
-        expectedLength = ('_http_expected_length' response)
+        expectedLength = (_http_expected_length response)
       }
       if (and (expectedLength > 0) ((size response) >= expectedLength)) {
         exitLoop
@@ -172,7 +172,7 @@ to '_readHTTPResponse' {
   return response
 }
 
-to '_request_url' url method body optionalPort optionalHTTPS optionalContentType optionalExtraHeaders {
+to _request_url url method body optionalPort optionalHTTPS optionalContentType optionalExtraHeaders {
   local 'useHTTPS' (argOrDefault 5 (booleanConstant false))
   local 'port' (argOrDefault 4 (ifExpression useHTTPS 443 80))
   local 'contentType' (argOrDefault 6 '')
@@ -190,7 +190,7 @@ to '_request_url' url method body optionalPort optionalHTTPS optionalContentType
     host = url
   }
   if (('[net:wifiStatus]') != 'Connected') {
-    return ('[data:join]' '0 Not Connected' ('_line_end'))
+    return ('[data:join]' '0 Not Connected' (_line_end))
   }
   port = ('[data:convertType]' port 'number')
   if useHTTPS {
@@ -199,10 +199,10 @@ to '_request_url' url method body optionalPort optionalHTTPS optionalContentType
     '[net:httpConnect]' host port
   }
   if (not ('[net:httpIsConnected]')) {
-    return ('[data:join]' '0 Could not connect to server' ('_line_end'))
+    return ('[data:join]' '0 Could not connect to server' (_line_end))
   }
-  '[net:httpRequest]' method ('[data:join]' host ':' port) path body contentType ('[data:joinStrings]' extraHeaders ('_line_end'))
-  return ('_readHTTPResponse')
+  '[net:httpRequest]' method ('[data:join]' host ':' port) path body contentType ('[data:joinStrings]' extraHeaders (_line_end))
+  return (_readHTTPResponse)
 }
 
 to decompose url {
@@ -210,7 +210,7 @@ to decompose url {
   local 'path' ''
   local 'auxUrl' ''
   local 'colonPosition' ('[data:find]' '://' url)
-  local 'protocol' (ifExpression (('[data:find]' 'https://' ('_lowercase' url)) > 0) 'https' (ifExpression (('[data:find]' 'http://' ('_lowercase' url)) > 0) 'http' 'https'))
+  local 'protocol' (ifExpression (('[data:find]' 'https://' (_lowercase url)) > 0) 'https' (ifExpression (('[data:find]' 'http://' (_lowercase url)) > 0) 'http' 'https'))
   local 'port' (ifExpression (protocol == 'https') 443 80)
   if (colonPosition > 4) {
     auxUrl = ('[data:copyFromTo]' url (colonPosition + 3))
@@ -234,14 +234,14 @@ to decompose url {
 
 to 'https܃//' url optionalPort {
   local 'port' (argOrDefault 2 443)
-  local 'response' ('_request_url' url 'GET' '' port true)
-  return ('_httpResponseBody' response)
+  local 'response' (_request_url url 'GET' '' port true)
+  return (_httpResponseBody response)
 }
 
 to 'http܃//' url optionalPort {
   local 'port' (argOrDefault 2 80)
-  local 'response' ('_request_url' url 'GET' '' port false)
-  return ('_httpResponseBody' response)
+  local 'response' (_request_url url 'GET' '' port false)
+  return (_httpResponseBody response)
 }
 
 to request method data url optionalPort optionalHTTPS optionalContentType optionalExtraHeaders {
@@ -249,14 +249,14 @@ to request method data url optionalPort optionalHTTPS optionalContentType option
   local 'port' (argOrDefault 4 (ifExpression useHTTPS 443 80))
   local 'contentType' (argOrDefault 6 '')
   local 'extraHeaders' (argOrDefault 7 ('[data:makeList]'))
-  local 'response' ('_request_url' url method data port useHTTPS contentType extraHeaders)
+  local 'response' (_request_url url method data port useHTTPS contentType extraHeaders)
   if (response != '') {
-    local 'status' ('_http_status' response)
-    local 'body start' ('_http_body_start' response)
+    local 'status' (_http_status response)
+    local 'body start' (_http_body_start response)
     if (and (200 == status) ((v 'body start') > 0)) {
       sayIt ('[data:copyFromTo]' response (v 'body start'))
     } else {
-      sayIt ('_http_status_text' response)
+      sayIt (_http_status_text response)
     }
   } else {
     sayIt 'Failed to get response'
@@ -272,7 +272,7 @@ http://microblocks.fun/example.txt
 microblocks.fun/example.txt (https by default)
 https://tls-v1-2.badssl.com:1012 (specific port)'
   local 'infoURL' (decompose url)
-  local 'response' ('_request_url' ('[data:join]' (at 2 infoURL) (ifExpression ((size (at 3 infoURL)) > 0) ('[data:join]' '/' (at 3 infoURL)) '')) 'GET' '' (at 4 infoURL) ((at 1 infoURL) == 'https'))
-  return ('_httpResponseBody' response)
+  local 'response' (_request_url ('[data:join]' (at 2 infoURL) (ifExpression ((size (at 3 infoURL)) > 0) ('[data:join]' '/' (at 3 infoURL)) '')) 'GET' '' (at 4 infoURL) ((at 1 infoURL) == 'https'))
+  return (_httpResponseBody response)
 }
 

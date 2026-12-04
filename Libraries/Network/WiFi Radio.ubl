@@ -1,8 +1,8 @@
 module 'WiFi Radio' Comm
 author MicroBlocks
-version 1 3 
-depends WiFi 
-tags radio communication messaging network 
+version 1 3
+depends WiFi
+tags radio communication messaging network
 description 'This library supports easy message exchange among WiFi-enabled boards on the same network.
 
 A message can contain a string, a number, or both. Messages are received by all boards in the same radio group as the sender.
@@ -13,7 +13,7 @@ This library can only communicate with other boards that support WiFi; it cannot
 
 Visit our [wiki](https://wiki.microblocks.fun/en/network_libraries/wifi-radio "wiki") for more information.
 '
-variables _wifiRadio_broadcastAddr _wifiRadio_group _wifiRadio_lastNumber _wifiRadio_lastString 
+variables _wifiRadio_broadcastAddr _wifiRadio_group _wifiRadio_lastNumber _wifiRadio_lastString
 
   spec ' ' 'wifiRadio_sendNumber' 'wifi send number _' 'num' 123
   spec ' ' 'wifiRadio_sendString' 'wifi send string _' 'str' 'Hello!'
@@ -27,7 +27,7 @@ variables _wifiRadio_broadcastAddr _wifiRadio_group _wifiRadio_lastNumber _wifiR
   space
   spec ' ' '_wifiRadio_init' '_wifiRadio_init'
 
-to '_wifiRadio_init' {
+to _wifiRadio_init {
   comment 'Open WiFi Radio UDP port if necessary.'
   if (_wifiRadio_broadcastAddr == 0) {
     if ((getIPAddress) == '0.0.0.0') {
@@ -47,7 +47,7 @@ to '_wifiRadio_init' {
 }
 
 to wifiRadio_messageReceived {
-  '_wifiRadio_init'
+  _wifiRadio_init
   local 'msg' ('[net:udpReceivePacket]' true)
   if ((size msg) < 8) {
     return (booleanConstant false)
@@ -84,7 +84,7 @@ to wifiRadio_sendNumber n {
 }
 
 to wifiRadio_sendPair s n {
-  '_wifiRadio_init'
+  _wifiRadio_init
   local 'msg' ('[data:newByteArray]' 8)
   comment 'MicroBlocks WiFi Radio message format:
   tag: ''MBR'' (3 bytes)
@@ -109,7 +109,7 @@ to wifiRadio_sendString s {
 }
 
 to wifiRadio_setGroup n {
-  '_wifiRadio_init'
+  _wifiRadio_init
   _wifiRadio_group = n
 }
 

@@ -1,14 +1,14 @@
 module 'MP3 Player' Output
 author MicroBlocks
-version 1 14 
-choices mp3PlayerType MakerPort 'MakerBit/HyperDuino' DFRobot Octopus 
+version 1 14
+choices mp3PlayerType MakerPort 'MakerBit/HyperDuino' DFRobot Octopus
 description 'Support for Octopus (FN-M16P and YX6300 chips) and DFRobot/HyperDuino/MakerBit/MakerPort) MP3 Players (YX5300, A19HFA440, and GD3300B chips).
 
 Sends commands to MP3 player using software serial via any digital pin on any board.
 
 To use the "mp3 play ... until done" block, connect TX of MP3 player to a second pin and set that pin as the optional "rx pin" in the "mp3 initialize" block .
 '
-variables _mp3UseChecksum _mp3Pin _mp3RxPin _mp3Status 
+variables _mp3UseChecksum _mp3Pin _mp3RxPin _mp3Status
 
   spec ' ' 'mp3_initialize' 'mp3 initialize _ pin _ : rx pin _' 'menu.mp3PlayerType num num' 'MakerPort' 20 21
   spec ' ' 'mp3_setVolume' 'mp3 set volume _ (0-30)' 'num' 20
@@ -25,7 +25,7 @@ variables _mp3UseChecksum _mp3Pin _mp3RxPin _mp3Status
   spec ' ' '_mp3_sendMP3Cmd' '_mp3_sendMP3Cmd _ _ _' 'auto num num' '0x0C' 0 0
   spec 'r' '_mp3_timeForResponse' '_mp3_timeForResponse timeout _ msecs' 'auto' 1000
 
-to '_mp3_sendMP3Cmd' cmd arg1 arg2 {
+to _mp3_sendMP3Cmd cmd arg1 arg2 {
   if (_mp3UseChecksum == 0) {
     sayIt 'MP3 Player is not initialized'
     return 0
@@ -52,7 +52,7 @@ to '_mp3_sendMP3Cmd' cmd arg1 arg2 {
   waitMillis 5
 }
 
-to '_mp3_timeForResponse' timeout {
+to _mp3_timeForResponse timeout {
   comment 'Wait for a response on _mp3RxPin for up to timeout milliseconds.
 Note: a low value on _mp3RxPin is the start of a response message.
 We do not read the actual message but wait 20 bytes worth of time.'
@@ -76,14 +76,14 @@ to mp3_initialize type pin optionalRxPin {
     _mp3RxPin = optionalRxPin
   }
   comment 'Reset the MP3 player'
-  '_mp3_sendMP3Cmd' '0x0C' 0 0
+  _mp3_sendMP3Cmd '0x0C' 0 0
   if (_mp3RxPin < 0) {
     comment 'No _mp3RxPin; assume ok'
     _mp3Status = 'ok'
     waitMillis 1000
   } else {
     comment 'Has _mp3RxPin, determine MP3 player status'
-    if (('_mp3_timeForResponse' 1000) < 100) {
+    if ((_mp3_timeForResponse 1000) < 100) {
       _mp3Status = 'no card'
       return 0
     }
@@ -91,7 +91,7 @@ to mp3_initialize type pin optionalRxPin {
     comment 'Try to play a non-existent track; should respond in under 800 msecs.
 Times out when MP3 switch is in "files" mode.'
     mp3_playTrack 87 87
-    if (('_mp3_timeForResponse' 800) >= 800) {
+    if ((_mp3_timeForResponse 800) >= 800) {
       _mp3Status = 'files mode'
     } else {
       _mp3Status = 'ok'
@@ -104,13 +104,13 @@ to mp3_nextTrack {
   comment 'Skip to the next track in the current folder, wrapping back to the first track.'
   mp3_pause
   comment 'Disable folder repeat'
-  '_mp3_sendMP3Cmd' '0x08' 0 0
+  _mp3_sendMP3Cmd '0x08' 0 0
   waitMillis 50
-  '_mp3_sendMP3Cmd' '0x01' 0 0
+  _mp3_sendMP3Cmd '0x01' 0 0
 }
 
 to mp3_pause {
-  '_mp3_sendMP3Cmd' '0x0E' 0 0
+  _mp3_sendMP3Cmd '0x0E' 0 0
 }
 
 to mp3_playTrack trackNum folderNum {
@@ -122,12 +122,12 @@ Track names at the top level must start with four digits, 0001-9999.
 This sets the folder for the "play next track in folder" command.'
   if (folderNum < 1) {
     comment 'Play top-level track (e.g. 0001)'
-    '_mp3_sendMP3Cmd' '0x03' 0 trackNum
+    _mp3_sendMP3Cmd '0x03' 0 trackNum
   } else {
     comment 'Play track in folder'
-    '_mp3_sendMP3Cmd' '0x0F' folderNum trackNum
+    _mp3_sendMP3Cmd '0x0F' folderNum trackNum
     comment 'Hack: Send command twice to increase reliability on MakerPort v1.00'
-    '_mp3_sendMP3Cmd' '0x0F' folderNum trackNum
+    _mp3_sendMP3Cmd '0x0F' folderNum trackNum
   }
 }
 
@@ -151,16 +151,16 @@ to mp3_playTrackUntilDone trackNum folderNum {
 
 to mp3_repeatAllInFolder folderNum {
   comment 'Repeatedly play all files in the given folder. Does not work for top level (folder 0).'
-  '_mp3_sendMP3Cmd' '0x17' folderNum folderNum
+  _mp3_sendMP3Cmd '0x17' folderNum folderNum
   mp3_resume
 }
 
 to mp3_resume {
-  '_mp3_sendMP3Cmd' '0x0D' 0 0
+  _mp3_sendMP3Cmd '0x0D' 0 0
 }
 
 to mp3_setVolume level {
   comment 'Range is 0-30'
-  '_mp3_sendMP3Cmd' '0x06' 0 level
+  _mp3_sendMP3Cmd '0x06' 0 level
 }
 

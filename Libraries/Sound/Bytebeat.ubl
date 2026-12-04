@@ -1,7 +1,7 @@
 module Bytebeat
 author MicroBlocks
-version 1 0 
-choices outputTypes 'asy;pin' 'asy;MCP4725' 
+version 1 0
+choices outputTypes 'asy;pin' 'asy;MCP4725'
 description 'Bytebeat is a tiny specification for producing electronic music with just a few instructions.
 
 The "t" block is incremented 8000 times per second, and the output is always truncated to 8 bits. This means that outputting "t" will generate a basic sawtooth wave by itself. By applying mathematical and logical operations to "t" you can achieve all sorts of musical artifacts.'

@@ -1,7 +1,7 @@
 module Octopus
 author ELECFREAKS
-version 1 4 
-depends 'Temperature Humidity (DHT11, DHT22)' 
+version 1 4
+depends 'Temperature Humidity (DHT11, DHT22)'
 description 'ELECFREAKS Octopus Component Library
 
 Octopus components help you build projects quickly and enjoy the fun of creation.

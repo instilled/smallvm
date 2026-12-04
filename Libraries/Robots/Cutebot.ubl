@@ -1,9 +1,9 @@
 module Cutebot Output
 author wwj718
-version 1 8 
-depends 'Distance (HC-SR04)' NeoPixel 
-choices cutebot_side 'cutebotside;left' 'cutebotside;right' 
-choices cutebot_light 'cutebotlight;left' 'cutebotlight;right' 'cutebotlight;both' 
+version 1 8
+depends 'Distance (HC-SR04)' NeoPixel
+choices cutebot_side 'cutebotside;left' 'cutebotside;right'
+choices cutebot_light 'cutebotlight;left' 'cutebotlight;right' 'cutebotlight;both'
 description 'Cutebot is a rear-drive smart car driven by dual high speed motors.
 
 It features two RGB headlights, left and right line-following sensors, an ultrasonic distance sensor, and two downward-facing NeoPixels.
@@ -30,7 +30,7 @@ https://www.elecfreaks.com/learn-en/microbitKit/smart_cutebot/cutebot_car.html
   space
   spec ' ' '_cutebot_sendCmd' '_cutebot_sendCmd _' 'str' 'aList'
 
-to '_cutebot_sendCmd' aList {
+to _cutebot_sendCmd aList {
   local 'cutebotAddr' 16
   '[sensors:i2cSetClockSpeed]' 100000
   '[sensors:i2cWrite]' cutebotAddr aList
@@ -65,12 +65,12 @@ to cutebot_setHeadlightColor which color {
   local 'left_LED' 4
   local 'right_LED' 8
   if (which == 'cutebotlight;left') {
-    '_cutebot_sendCmd' ('[data:makeList]' left_LED r g b)
+    _cutebot_sendCmd ('[data:makeList]' left_LED r g b)
   } (which == 'cutebotlight;right') {
-    '_cutebot_sendCmd' ('[data:makeList]' right_LED r g b)
+    _cutebot_sendCmd ('[data:makeList]' right_LED r g b)
   } else {
-    '_cutebot_sendCmd' ('[data:makeList]' left_LED r g b)
-    '_cutebot_sendCmd' ('[data:makeList]' right_LED r g b)
+    _cutebot_sendCmd ('[data:makeList]' left_LED r g b)
+    _cutebot_sendCmd ('[data:makeList]' right_LED r g b)
   }
 }
 
@@ -84,7 +84,7 @@ to cutebot_setNeopixels which_NeoPixel color {
     atPut 1 _np_pixels color
     atPut 2 _np_pixels color
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to cutebot_setServo servo value {
@@ -92,7 +92,7 @@ to cutebot_setServo servo value {
 value range of -90 to 90 maps to the full range of the servo'
   servo = (maximum 1 (minimum servo 2))
   value = (maximum -90 (minimum value 90))
-  '_cutebot_sendCmd' ('[data:makeList]' (servo + 4) ('[misc:rescale]' value 90 -90 0 180) 0 0)
+  _cutebot_sendCmd ('[data:makeList]' (servo + 4) ('[misc:rescale]' value 90 -90 0 180) 0 0)
 }
 
 to cutebot_setServoSpeed servo value {
@@ -100,7 +100,7 @@ to cutebot_setServoSpeed servo value {
 value range of -100 to 100 maps to the full range of the servo'
   servo = (maximum 1 (minimum servo 2))
   value = (maximum -100 (minimum value 100))
-  '_cutebot_sendCmd' ('[data:makeList]' (servo + 4) ('[misc:rescale]' value 100 -100 0 180) 0 0)
+  _cutebot_sendCmd ('[data:makeList]' (servo + 4) ('[misc:rescale]' value 100 -100 0 180) 0 0)
 }
 
 to cutebot_setWheelSpeed left_wheel_speed right_wheel_speed {
@@ -118,8 +118,8 @@ direction: 1 = backward, 2 = forward'
   }
   left_wheel_speed = (minimum left_wheel_speed 100)
   right_wheel_speed = (minimum right_wheel_speed 100)
-  '_cutebot_sendCmd' ('[data:makeList]' 1 left_direction left_wheel_speed 0)
-  '_cutebot_sendCmd' ('[data:makeList]' 2 right_direction right_wheel_speed 0)
+  _cutebot_sendCmd ('[data:makeList]' 1 left_direction left_wheel_speed 0)
+  _cutebot_sendCmd ('[data:makeList]' 2 right_direction right_wheel_speed 0)
 }
 
 to cutebot_stopWheels {

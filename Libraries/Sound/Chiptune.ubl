@@ -1,6 +1,6 @@
 module Chiptune Output
 author MicroBlocks
-version 1 0 
+version 1 0
 description 'Play 1-bit drum sounds and other sound effects on regular digital pins, and 8-bit snares and cymbals on DAC pins, on boards that have them.
 
 It is recommended to mix all pin signals together through 4.7KΩ resistors and into the positive lead of the audio line. Ground should also pass through a 4.7KΩ resistor and be connected to the negative lead of the audio line.'
@@ -64,7 +64,7 @@ to 'ct noise' ms delay pin {
 }
 
 to 'ct snare' ms pin {
-  'ct fadenoise' ms 1000 pin 
+  'ct fadenoise' ms 1000 pin
 }
 
 to 'ct tom' ms delay pin {
