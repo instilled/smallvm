@@ -1,11 +1,11 @@
 module 'External WiFi' Comm
 author MicroBlocks
-version 0 7 
+version 0 8 
 implements WiFi 
 tags communication network wifi 'esp-at' calliope 
 description 'Connect to a WiFi network through an external ESP-AT WiFi module on two serial pins, such as the Calliope WiFi module (ESP32-C3, ESP-AT 3.3). Use it on boards without WiFi, for example a micro:bit or Calliope mini.
 
-Same blocks as the WiFi library, including the hotspot channel (1 to 13) and IP inputs. Used with External HTTP client, which has the same blocks as HTTP client, so projects written for WiFi and HTTP client (for example the SmartIoT library) work unchanged.
+Same blocks as the WiFi library, including the hotspot channel (1 to 13) and IP inputs. The hotspot is 20 MHz wide, so a classroom of them fits on the 2.4 GHz band. Used with External HTTP client, which has the same blocks as HTTP client, so projects written for WiFi and HTTP client (for example the SmartIoT library) work unchanged.
 
 Wiring: board rx pin to the module tx, board tx pin to the module rx, and GND. Default pins: rx 16 and tx 17 on a Calliope mini (its WiFi module socket), rx 2 and tx 1 on other boards (on a micro:bit, P2 to module tx and P1 to module rx). Use "external WiFi module rx pin" for other pins. The module talks at 115200 baud.
 
@@ -432,6 +432,11 @@ to wifiCreateHotspot ssid password channel ip {
   }
   '_extwifi_send' '+CWMODE=2' 50
   local 'ok' ('_extwifi_wait' 'OK' 1000)
+  comment 'Keep the hotspot 20 MHz wide so many fit in one room. An ESP32 module would otherwise use 40 MHz. CWAPPROTO=3 (802.11 b/g) does it on firmware before 4.2, and CWBANDWIDTH on 4.2 and later. ESP8266 hotspots are already 20 MHz and b/g. Firmware without one of these commands answers ERROR, which is harmless.'
+  '_extwifi_send' '+CWAPPROTO=3' 50
+  ok = ('_extwifi_wait' 'OK' 1000)
+  '_extwifi_send' '+CWBANDWIDTH=1,1,0' 50
+  ok = ('_extwifi_wait' 'OK' 1000)
   if ((size ip) == 0) {
     ip = '192.168.4.1'
   }
