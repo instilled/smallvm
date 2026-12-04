@@ -1,18 +1,17 @@
 module 'Gesture (PAJ7620)' Input
 author 'José García'
-version 1 1 
-tags sensor gesture 
+version 1 1
+tags sensor gesture
 description 'Support for PAJ7620 gesture sensor.
 The "read" block returns the name of the detected gesture.
 Based on github.com/Seeed-Studio/Gesture_PAJ7620'
+variables '_paj7620 initialized'
 
-variables '_paj7620 initialized' 
-
-	spec 'r' 'paj7620 read' 'paj7620 read'
-	spec ' ' '_paj7620 setup' '_paj7620 setup'
-	spec 'r' 'paj7620 connected' 'paj7620 connected'
-	spec ' ' '_paj7620 setup bank0' '_paj7620 setup bank0'
-	spec ' ' '_paj7620 setup bank1' '_paj7620 setup bank1'
+  spec 'r' 'paj7620 read' 'paj7620 read'
+  spec ' ' '_paj7620 setup' '_paj7620 setup'
+  spec 'r' 'paj7620 connected' 'paj7620 connected'
+  spec ' ' '_paj7620 setup bank0' '_paj7620 setup bank0'
+  spec ' ' '_paj7620 setup bank1' '_paj7620 setup bank1'
 
 to '_paj7620 setup' {
   if ('paj7620 connected') {

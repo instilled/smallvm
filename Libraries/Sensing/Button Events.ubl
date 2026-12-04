@@ -1,9 +1,9 @@
 module 'Button Events' Input
 author MicroBlocks
-version 1 1 
-tags event button double long press 
+version 1 1
+tags event button double long press
 description 'Provides blocks to detect press, long press and double press events on buttons.'
-variables _buttons 
+variables _buttons
 
   spec 'r' 'button double pressed' 'button _ double pressed' 'auto' 'A'
   spec 'r' 'button long pressed' 'button _ long pressed' 'auto' 5
@@ -12,8 +12,8 @@ variables _buttons
   spec ' ' '_updateButtons' '_updateButtons'
   spec 'r' '_read button' '_read button _' 'auto' 10
 
-to '_button' 'pin or name' {
-  '_updateButtons'
+to _button 'pin or name' {
+  _updateButtons
   for 'each button' _buttons {
     if ((at 1 (v 'each button')) == (v 'pin or name')) {return (v 'each button')}
   }
@@ -33,7 +33,7 @@ to '_read button' 'pin or name' {
   }
 }
 
-to '_updateButtons' {
+to _updateButtons {
   if (_buttons == 0) {_buttons = ('[data:makeList]')}
   for button _buttons {
     atPut 5 button ((millisOp) - (at 2 button))
@@ -74,7 +74,7 @@ positives.'
 }
 
 to 'button double pressed' 'pin or name' {
-  local 'button' ('_button' (v 'pin or name'))
+  local 'button' (_button (v 'pin or name'))
   local 'state' (at 4 button)
   if (state == 'double press') {
     comment 'We only go back to "waiting" after a double press if the event has been handled
@@ -87,7 +87,7 @@ positives.'
 }
 
 to 'button long pressed' 'pin or name' {
-  local 'button' ('_button' (v 'pin or name'))
+  local 'button' (_button (v 'pin or name'))
   local 'state' (at 4 button)
   if (state == 'long press') {
     atPut 4 button 'waiting'
@@ -97,7 +97,7 @@ to 'button long pressed' 'pin or name' {
 }
 
 to 'button pressed' 'pin or name' {
-  local 'button' ('_button' (v 'pin or name'))
+  local 'button' (_button (v 'pin or name'))
   local 'state' (at 4 button)
   if (state == 'single press') {
     atPut 4 button 'waiting'

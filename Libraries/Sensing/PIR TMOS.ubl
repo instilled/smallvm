@@ -1,6 +1,6 @@
 module 'PIR TMOS'
 author 'José García Yeste'
-version 1 0 
+version 1 0
 description 'Suport for TMOS PIR STHS34PF80 sensor.
 Detects presence and movement
 
@@ -9,7 +9,7 @@ May work on https://www.sparkfun.com/sparkfun-human-presence-and-motion-sensor-s
 
 Based on: https://github.com/STMicroelectronics/sths34pf80-pid
 '
-variables _pir_reg 
+variables _pir_reg
 
   spec 'r' 'PIR connected' 'PIR connected'
   spec 'r' 'PIR presence' 'PIR presence'

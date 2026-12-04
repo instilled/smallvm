@@ -1,15 +1,15 @@
 module 'Distance (VL53L1x)' Input
 author 'José García Yeste'
-version 1 2 
-tags sensor distance 
-choices modeMenu short medium long 
+version 1 2
+tags sensor distance
+choices modeMenu short medium long
 description 'Support for VL53L1x distance sensor.
 Long distance ranging Time-of-Flight sensor.
 Emitter: 940 nm invisible laser (Class1).
 
 Based on https://github.com/pololu/vl53l1x-arduino
 '
-variables _VL53L1x_initialized _VL53L1x_lastResult 
+variables _VL53L1x_initialized _VL53L1x_lastResult
 
   spec 'r' 'VL53L1x connected' 'VL53L1x connected'
   spec 'r' 'VL53L1x distance (mm)' 'VL53L1x distance (mm)'

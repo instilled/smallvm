@@ -1,20 +1,20 @@
 module 'Accelerometer (SC7A20)' Input
 author MicroBlocks
-version 1 0 
-choices sc7a20_accel 'tilt x' 'tilt y' 'tilt z' acceleration 
+version 1 0
+choices sc7a20_accel 'tilt x' 'tilt y' 'tilt z' acceleration
 description 'Library for tilt and acceleration based on the SC7A20 accelerometer.
 
 https://www.compel.ru/pdf-items/silan/pn/sc7a20tr/5969b6fe68464f2f6df6196ab215ac18
 
 '
-variables _sc7a20_addr 
+variables _sc7a20_addr
 
   spec 'r' 'sc7a20_accelerometer' '#SVG#square11#00c612 sc7a20 accelerometer _' 'menu.sc7a20_accel' 'tilt x'
   space
   spec 'r' '_sc7a20_signed12bit' '_sc7a20_signed12bit msb _ lsb _' 'num num'
   spec ' ' '_sc7a20_read_into' '_sc7a20_read_into _' 'auto'
 
-to '_sc7a20_read_into' buf {
+to _sc7a20_read_into buf {
   comment 'Read the accelerometer data into the given six-byte buffer.
 
 Initialize the accelerometer first.
@@ -38,7 +38,7 @@ reconnected, 0x20 register must be reinitialized.'
   '[sensors:i2cRead]' _sc7a20_addr buf
 }
 
-to '_sc7a20_signed12bit' msb lsb {
+to _sc7a20_signed12bit msb lsb {
   local 'result' ((msb << 4) | ((lsb >> 4) & 15))
   if (result >= 2048) {
     result = (result - 4096)
@@ -51,11 +51,11 @@ to sc7a20_accelerometer option {
 A value of 100 is approximately one G.'
   local 'buf' ('[data:newByteArray]' 6)
   local 'value' 0
-  '_sc7a20_read_into' buf
+  _sc7a20_read_into buf
   if ('[sensors:i2cExists]' _sc7a20_addr) {
-    local 'x' ('_sc7a20_signed12bit' (at 2 buf) (at 1 buf))
-    local 'y' ('_sc7a20_signed12bit' (at 4 buf) (at 3 buf))
-    local 'z' ('_sc7a20_signed12bit' (at 6 buf) (at 5 buf))
+    local 'x' (_sc7a20_signed12bit (at 2 buf) (at 1 buf))
+    local 'y' (_sc7a20_signed12bit (at 4 buf) (at 3 buf))
+    local 'z' (_sc7a20_signed12bit (at 6 buf) (at 5 buf))
     if (option == 'tilt x') {
       value = x
     } (option == 'tilt y') {

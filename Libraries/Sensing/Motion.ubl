@@ -1,9 +1,9 @@
 module Motion Input
 author MicroBlocks
-version 1 1 
-tags acceleration steps motion accelerometer 
+version 1 1
+tags acceleration steps motion accelerometer
 description 'Count steps and detect motion in boards with a built-in accelerometer, such as the micro:bit, the Calliope, the Citilab ED1 or the Circuit Playground Express.'
-variables _motionSamples _stepCount _stepThreshold _stepMotionHigh 
+variables _motionSamples _stepCount _stepThreshold _stepMotionHigh
 
   spec ' ' 'startStepCounter' 'start step counter'
   spec 'r' 'stepCount' 'step count'
@@ -14,7 +14,7 @@ variables _motionSamples _stepCount _stepThreshold _stepMotionHigh
   spec 'r' '_recentAverage' '_recentAverage'
   spec ' ' '_stepCounterLoop' '_stepCounterLoop'
 
-to '_addSample' s {
+to _addSample s {
   if (0 == _motionSamples) {_motionSamples = (newList 12)}
   for i ((size _motionSamples) - 1) {
     atPut i _motionSamples (at (i + 1) _motionSamples)
@@ -22,7 +22,7 @@ to '_addSample' s {
   atPut (size _motionSamples) _motionSamples s
 }
 
-to '_recentAverage' {
+to _recentAverage {
   if (0 == _motionSamples) {return 0}
   local 'count' (size _motionSamples)
   local 'total' 0
@@ -32,7 +32,7 @@ to '_recentAverage' {
   return (total / count)
 }
 
-to '_stepCounterLoop' {
+to _stepCounterLoop {
   if (_stepThreshold == 0) {_stepThreshold = 15}
   forever {
     local 'n' (motion)
@@ -63,8 +63,8 @@ It goes positive momentarily when the acceleration decreases
 when the acceleration increases (e.g. when the falling micro-
 controller is caught).'
   local 'current' ('[sensors:acceleration]')
-  local 'result' (current - ('_recentAverage'))
-  '_addSample' current
+  local 'result' (current - (_recentAverage))
+  _addSample current
   if ((absoluteValue result) < 3) {
     comment 'Suppress sensor noise'
     result = 0

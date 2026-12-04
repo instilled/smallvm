@@ -1,8 +1,8 @@
 module 'Barometer (LPS331AP)'
 author 'Josep Ferràndiz'
-version 1 1 
-choices lps331ap_temp 'lps331;ºC' 'lps331;ºF' 
-choices lsp331ap_pres 'lps331;hPa' 'lps331;inHg' 
+version 1 1
+choices lps331ap_temp 'lps331;ºC' 'lps331;ºF'
+choices lsp331ap_pres 'lps331;hPa' 'lps331;inHg'
 description 'The LPS331AP is an I2C digital barometric pressure sensor. 
 In addition, includes an integrated temperature sensor.
 

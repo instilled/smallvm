@@ -1,8 +1,8 @@
 module 'External WiFi' Comm
 author MicroBlocks
-version 0 8 
-implements WiFi 
-tags communication network wifi 'esp-at' calliope 
+version 0 8
+implements WiFi
+tags communication network wifi 'esp-at' calliope
 description 'Connect to a WiFi network through an external ESP-AT WiFi module on two serial pins, such as the Calliope WiFi module (ESP32-C3, ESP-AT 3.3). Use it on boards without WiFi, for example a micro:bit or Calliope mini.
 
 Same blocks as the WiFi library, including the hotspot channel (1 to 13) and IP inputs. The hotspot is 20 MHz wide, so a classroom of them fits on the 2.4 GHz band. Used with External HTTP client, which has the same blocks as HTTP client, so projects written for WiFi and HTTP client (for example the SmartIoT library) work unchanged.
@@ -14,7 +14,7 @@ In advanced mode, "external WiFi AT" sends an AT command and reports the reply a
 Importing External WiFi replaces the WiFi library in a project, and importing WiFi switches back.
 
 The serial link code comes from Ralf Krause''s Calliope WiFi library (version 0.63).'
-variables _extwifi_ready _extwifi_mac _extwifi_connected _extwifi_busy _extwifi_busy_since _extwifi_tx _extwifi_rx 
+variables _extwifi_ready _extwifi_mac _extwifi_connected _extwifi_busy _extwifi_busy_since _extwifi_tx _extwifi_rx
 
   spec ' ' 'wifiConnect' 'wifi connect to _ password _ : IP _ gateway _ subnet _' 'str str auto auto auto' 'Network_Name' '' '' '' ''
   spec ' ' 'wifiCreateHotspot' 'wifi create hotspot _ password _ : channel _ : IP _' 'str str num auto' 'Network_Name' 'Network_Password' 1 ''
@@ -58,17 +58,17 @@ to '[net:hasWiFi]' {
 
 to '[net:myIPAddress]' {
   if (not (_extwifi_ready == true)) {return '0.0.0.0'}
-  '_extwifi_lock'
-  local 'ip' ('_extwifi_ip')
-  '_extwifi_unlock'
+  _extwifi_lock
+  local 'ip' (_extwifi_ip)
+  _extwifi_unlock
   return ip
 }
 
 to '[net:myMAC]' {
   if (not (_extwifi_ready == true)) {
-    '_extwifi_lock'
-    local 'ok' ('_extwifi_init')
-    '_extwifi_unlock'
+    _extwifi_lock
+    local 'ok' (_extwifi_init)
+    _extwifi_unlock
   }
   if (_extwifi_mac == 0) {
     return ''
@@ -78,21 +78,21 @@ to '[net:myMAC]' {
 
 to '[net:setDomainName]' name {
   if (not ('_extwifi_connected?')) {return}
-  '_extwifi_lock'
-  '_extwifi_mdns' name
-  '_extwifi_unlock'
+  _extwifi_lock
+  _extwifi_mdns name
+  _extwifi_unlock
 }
 
 to '[net:stopWiFi]' {
   if (not (_extwifi_ready == true)) {return}
-  '_extwifi_lock'
-  '_extwifi_send' '+CWQAP' 20
-  local 'ok' ('_extwifi_wait' 'OK' 2000)
+  _extwifi_lock
+  _extwifi_send '+CWQAP' 20
+  local 'ok' (_extwifi_wait 'OK' 2000)
   comment 'Mode 0 switches the radio off'
-  '_extwifi_send' '+CWMODE=0' 20
-  ok = ('_extwifi_wait' 'OK' 1000)
+  _extwifi_send '+CWMODE=0' 20
+  ok = (_extwifi_wait 'OK' 1000)
   _extwifi_connected = false
-  '_extwifi_unlock'
+  _extwifi_unlock
 }
 
 to '[net:wifiStatus]' {
@@ -100,7 +100,7 @@ to '[net:wifiStatus]' {
   return 'Not connected'
 }
 
-to '_extwifi_blink' {
+to _extwifi_blink {
   repeat 6 {
     comment 'Quick blinks when connected'
     setUserLED true
@@ -114,7 +114,7 @@ to '_extwifi_connected?' {
   return (_extwifi_connected == true)
 }
 
-to '_extwifi_field' data key {
+to _extwifi_field data key {
   comment 'The quoted value after key, as in +CIFSR:STAIP,"192.168.1.5"'
   local 'i' ('[data:find]' key data)
   if (i < 0) {
@@ -128,34 +128,34 @@ to '_extwifi_field' data key {
   return ('[data:join]' '' ('[data:copyFromTo]' data i (j - 1)))
 }
 
-to '_extwifi_init' {
+to _extwifi_init {
   comment 'Open the serial link and reset the module. Reports true when the module answers.'
   _extwifi_ready = false
   _extwifi_connected = false
-  '_extwifi_open'
+  _extwifi_open
   local 'ok' false
-  local 'junk' ('_extwifi_read_all' 100)
+  local 'junk' (_extwifi_read_all 100)
   repeat 3 {
     if (not ok) {
-      '_extwifi_send' '' 10
-      ok = ('_extwifi_wait' 'OK' 300)
+      _extwifi_send '' 10
+      ok = (_extwifi_wait 'OK' 300)
     }
   }
   if (not ok) {
     return false
   }
-  '_extwifi_send' '+CWQAP' 20
-  ok = ('_extwifi_wait' 'OK' 2000)
-  '_extwifi_send' '+RST' 500
-  ok = ('_extwifi_wait' 'ready' 3000)
+  _extwifi_send '+CWQAP' 20
+  ok = (_extwifi_wait 'OK' 2000)
+  _extwifi_send '+RST' 500
+  ok = (_extwifi_wait 'ready' 3000)
   comment 'No echo, settings not stored in flash, station mode, no background auto-connect'
-  '_extwifi_send' 'E0' 10
-  '_extwifi_send' '+SYSSTORE=0' 10
-  '_extwifi_send' '+CWMODE=1' 10
-  '_extwifi_send' '+CWAUTOCONN=0' 10
-  junk = ('_extwifi_read_all' 100)
-  '_extwifi_send' '+CIFSR' 50
-  _extwifi_mac = ('_extwifi_field' ('_extwifi_read_all' 100) 'STAMAC,"')
+  _extwifi_send 'E0' 10
+  _extwifi_send '+SYSSTORE=0' 10
+  _extwifi_send '+CWMODE=1' 10
+  _extwifi_send '+CWAUTOCONN=0' 10
+  junk = (_extwifi_read_all 100)
+  _extwifi_send '+CIFSR' 50
+  _extwifi_mac = (_extwifi_field (_extwifi_read_all 100) 'STAMAC,"')
   comment 'Uppercase hex, as the WiFi primitive reports it'
   local 'codes' ('[data:makeList]')
   for i (size _extwifi_mac) {
@@ -170,14 +170,14 @@ to '_extwifi_init' {
   return _extwifi_ready
 }
 
-to '_extwifi_ip' {
-  local 'junk' ('_extwifi_read_all' 20)
-  '_extwifi_send' '+CIFSR' 50
-  local 'data' ('_extwifi_read_all' 100)
-  local 'ip' ('_extwifi_field' data 'STAIP,"')
+to _extwifi_ip {
+  local 'junk' (_extwifi_read_all 20)
+  _extwifi_send '+CIFSR' 50
+  local 'data' (_extwifi_read_all 100)
+  local 'ip' (_extwifi_field data 'STAIP,"')
   if (or (ip == '') (ip == '0.0.0.0')) {
     comment 'A hotspot has an access point address instead'
-    ip = ('_extwifi_field' data 'APIP,"')
+    ip = (_extwifi_field data 'APIP,"')
   }
   if (ip == '') {
     return '0.0.0.0'
@@ -185,35 +185,46 @@ to '_extwifi_ip' {
   return ip
 }
 
-to '_extwifi_join' ssid password {
-  '_extwifi_send' '+CWMODE=1' 50
-  if (not ('_extwifi_wait' 'OK' 1000)) {
+to _extwifi_isNumber s {
+  comment 'True when s is one or more digits and nothing else.'
+  if ((size s) == 0) {
+    return false
+  }
+  for i (size s) {
+    if (or (('[data:unicodeAt]' i s) < 48) (('[data:unicodeAt]' i s) > 57)) {return false}
+  }
+  return true
+}
+
+to _extwifi_join ssid password {
+  _extwifi_send '+CWMODE=1' 50
+  if (not (_extwifi_wait 'OK' 1000)) {
     return false
   }
   comment 'Station DHCP on. Old firmware keeps a static address in flash, and this is the one form that means the same on every version.'
-  '_extwifi_send' '+CWDHCP=1,1' 50
-  local 'ok' ('_extwifi_wait' 'OK' 1000)
-  '_extwifi_send' ('[data:join]' '+CWJAP="' ssid '","' password '"') 500
+  _extwifi_send '+CWDHCP=1,1' 50
+  local 'ok' (_extwifi_wait 'OK' 1000)
+  _extwifi_send ('[data:join]' '+CWJAP="' ssid '","' password '"') 500
   comment 'OK comes after WIFI GOT IP; DHCP can take 10 seconds'
-  return ('_extwifi_wait' 'OK' 20000 'FAIL')
+  return (_extwifi_wait 'OK' 20000 'FAIL')
 }
 
-to '_extwifi_lock' {
+to _extwifi_lock {
   comment 'Only one task at a time may talk to the module. The holder calls _extwifi_still_busy while it waits, so a lock untouched for 3 seconds was left by a stopped task.'
   waitUntil (or (not (_extwifi_busy == true)) ((millisSince _extwifi_busy_since) > 3000))
   _extwifi_busy = true
   _extwifi_busy_since = (millisOp)
 }
 
-to '_extwifi_mdns' name {
+to _extwifi_mdns name {
   comment 'Best effort: modules without mDNS answer ERROR'
-  '_extwifi_send' '+MDNS=0' 50
-  local 'ok' ('_extwifi_wait' 'OK' 1000)
-  '_extwifi_send' ('[data:join]' '+MDNS=1,"' name '","_http",80') 50
-  ok = ('_extwifi_wait' 'OK' 2000)
+  _extwifi_send '+MDNS=0' 50
+  local 'ok' (_extwifi_wait 'OK' 1000)
+  _extwifi_send ('[data:join]' '+MDNS=1,"' name '","_http",80') 50
+  ok = (_extwifi_wait 'OK' 2000)
 }
 
-to '_extwifi_open' {
+to _extwifi_open {
   if (_extwifi_tx == 0) {
     comment 'Default pins: the Calliope mini WiFi socket (17, 16), else pins 1 and 2'
     if (('[data:find]' 'Calliope' (boardType)) > 0) {
@@ -227,13 +238,29 @@ to '_extwifi_open' {
   '[serial:open]' 115200 _extwifi_rx _extwifi_tx
 }
 
-to '_extwifi_read_all' timeout {
+to _extwifi_pingResult lines {
+  comment 'Report the ms from a ping reply, or -1. The time is on a line that starts with +, as +271 on an ESP8266 or +PING:271 on an ESP32. +timeout, +PING:TIMEOUT, ERROR and a missing reply all give -1.'
+  for line lines {
+    if (('[data:find]' '+' line) == 1) {
+      local 'n' ('[data:copyFromTo]' line 2)
+      if (('[data:find]' 'PING:' n) == 1) {
+        n = ('[data:copyFromTo]' n 6)
+      }
+      if (_extwifi_isNumber n) {
+        return (n * 1)
+      }
+    }
+  }
+  return -1
+}
+
+to _extwifi_read_all timeout {
   comment 'Read until the serial line is quiet for timeout ms'
   local 'buffer' ''
   local 'packet' ''
   local 'start' (millisOp)
   repeatUntil ((millisSince start) > timeout) {
-    '_extwifi_still_busy'
+    _extwifi_still_busy
     packet = ('[serial:read]')
     if ((size packet) > 0) {
       buffer = ('[data:join]' buffer packet)
@@ -245,28 +272,28 @@ to '_extwifi_read_all' timeout {
   return ('[data:join]' '' buffer)
 }
 
-to '_extwifi_send' cmd delay {
+to _extwifi_send cmd delay {
   local 'crlf' ('[data:unicodeString]' ('[data:makeList]' 13 10))
   '[serial:write]' ('[data:join]' 'AT' cmd crlf)
   waitMillis delay
 }
 
-to '_extwifi_still_busy' {
+to _extwifi_still_busy {
   _extwifi_busy_since = (millisOp)
 }
 
-to '_extwifi_unlock' {
+to _extwifi_unlock {
   _extwifi_busy = false
 }
 
-to '_extwifi_wait' t timeout optionalFail {
+to _extwifi_wait t timeout optionalFail {
   comment 'Wait for the text t. Reports false at timeout, at ERROR, or at the fail text.'
   local 'fail' (argOrDefault 3 'ERROR')
   local 'buffer' ''
   local 'packet' ''
   local 'start' (millisOp)
   repeatUntil ((millisSince start) > timeout) {
-    '_extwifi_still_busy'
+    _extwifi_still_busy
     packet = ('[serial:read]')
     if ((size packet) > 0) {
       buffer = ('[data:join]' buffer packet)
@@ -286,10 +313,10 @@ to '_extwifi_wait' t timeout optionalFail {
 to extwifi_at cmd optionalTimeout {
   comment 'Send AT cmd and report the reply lines without the echo. Stops at OK, ERROR, FAIL or SEND FAIL, kept as the last line, or at the timeout. The module is not reset or set up.'
   local 'timeout' (argOrDefault 2 1000)
-  '_extwifi_lock'
-  '_extwifi_open'
-  local 'junk' ('_extwifi_read_all' 20)
-  '_extwifi_send' cmd 0
+  _extwifi_lock
+  _extwifi_open
+  local 'junk' (_extwifi_read_all 20)
+  _extwifi_send cmd 0
   local 'echo' ('[data:join]' 'AT' cmd)
   local 'lf' ('[data:unicodeString]' 10)
   local 'cr' ('[data:unicodeString]' 13)
@@ -297,7 +324,7 @@ to extwifi_at cmd optionalTimeout {
   local 'rest' ''
   local 'start' (millisOp)
   repeatUntil ((millisSince start) > timeout) {
-    '_extwifi_still_busy'
+    _extwifi_still_busy
     local 'packet' ('[serial:read]')
     if ((size packet) == 0) {
       waitMillis 2
@@ -311,7 +338,7 @@ to extwifi_at cmd optionalTimeout {
           if (and ((size line) > 0) (line != echo)) {
             '[data:addLast]' line lines
             if (or (or (line == 'OK') (line == 'ERROR')) (or (line == 'FAIL') (line == 'SEND FAIL'))) {
-              '_extwifi_unlock'
+              _extwifi_unlock
               return lines
             }
           }
@@ -323,7 +350,7 @@ to extwifi_at cmd optionalTimeout {
   for line ('[data:split]' rest cr) {
     if (and ((size line) > 0) (line != echo)) {'[data:addLast]' line lines}
   }
-  '_extwifi_unlock'
+  _extwifi_unlock
   return lines
 }
 
@@ -334,36 +361,7 @@ to extwifi_ping host {
   }
   comment 'A bad host name can keep the module busy for about 13 seconds before it answers ERROR, so the timeout is generous. A reachable host answers in well under a second.'
   local 'reply' (extwifi_at ('[data:join]' '+PING="' host '"') 15000)
-  return ('_extwifi_pingResult' reply)
-}
-
-to '_extwifi_pingResult' lines {
-  comment 'Report the ms from a ping reply, or -1. The time is on a line that starts with +, as +271 on an ESP8266 or +PING:271 on an ESP32. +timeout, +PING:TIMEOUT, ERROR and a missing reply all give -1.'
-  for line lines {
-    if (('[data:find]' '+' line) == 1) {
-      local 'n' ('[data:copyFromTo]' line 2)
-      if (('[data:find]' 'PING:' n) == 1) {
-        n = ('[data:copyFromTo]' n 6)
-      }
-      if ('_extwifi_isNumber' n) {
-        return (n * 1)
-      }
-    }
-  }
-  return -1
-}
-
-to '_extwifi_isNumber' s {
-  comment 'True when s is one or more digits and nothing else.'
-  if ((size s) == 0) {
-    return false
-  }
-  for i (size s) {
-    if (or (('[data:unicodeAt]' i s) < 48) (('[data:unicodeAt]' i s) > 57)) {
-      return false
-    }
-  }
-  return true
+  return (_extwifi_pingResult reply)
 }
 
 to extwifi_set_rx_tx_pins rx tx {
@@ -382,31 +380,31 @@ to wifiConnect ssid password fixedIP gatewayIP subnetIP {
   comment 'Connecting resets the module, so it takes the serial link even if a stopped task left it locked.'
   _extwifi_busy = true
   _extwifi_busy_since = (millisOp)
-  if (not ('_extwifi_init')) {
-    '_extwifi_unlock'
+  if (not (_extwifi_init)) {
+    _extwifi_unlock
     sayIt 'WiFi module not found'
     return 0
   }
   setUserLED true
-  _extwifi_connected = ('_extwifi_join' ssid password)
+  _extwifi_connected = (_extwifi_join ssid password)
   setUserLED false
   if (and _extwifi_connected ((pushArgCount) >= 5)) {
     comment 'A static address only when all three fields are filled, as the WiFi primitive does. Blank fields keep the DHCP lease.'
     if (and (and ((size fixedIP) > 0) ((size gatewayIP) > 0)) ((size subnetIP) > 0)) {
-      '_extwifi_send' ('[data:join]' '+CIPSTA="' fixedIP '","' gatewayIP '","' subnetIP '"') 50
-      local 'ok' ('_extwifi_wait' 'OK' 2000)
+      _extwifi_send ('[data:join]' '+CIPSTA="' fixedIP '","' gatewayIP '","' subnetIP '"') 50
+      local 'ok' (_extwifi_wait 'OK' 2000)
     }
   }
-  local 'ip' ('_extwifi_ip')
+  local 'ip' (_extwifi_ip)
   if (ip == '0.0.0.0') {
     _extwifi_connected = false
-    '_extwifi_unlock'
+    _extwifi_unlock
     sayIt 'Could not connect'
     return 0
   }
-  '_extwifi_blink'
-  '_extwifi_mdns' 'microblocks'
-  '_extwifi_unlock'
+  _extwifi_blink
+  _extwifi_mdns 'microblocks'
+  _extwifi_unlock
   sayIt 'My IP address is:' ip
 }
 
@@ -425,43 +423,43 @@ to wifiCreateHotspot ssid password channel ip {
   ip = ('[data:join]' '' ip)
   _extwifi_busy = true
   _extwifi_busy_since = (millisOp)
-  if (not ('_extwifi_init')) {
-    '_extwifi_unlock'
+  if (not (_extwifi_init)) {
+    _extwifi_unlock
     sayIt 'WiFi module not found'
     return 0
   }
-  '_extwifi_send' '+CWMODE=2' 50
-  local 'ok' ('_extwifi_wait' 'OK' 1000)
+  _extwifi_send '+CWMODE=2' 50
+  local 'ok' (_extwifi_wait 'OK' 1000)
   comment 'Keep the hotspot 20 MHz wide so many fit in one room. An ESP32 module would otherwise use 40 MHz. CWAPPROTO=3 (802.11 b/g) does it on firmware before 4.2, and CWBANDWIDTH on 4.2 and later. ESP8266 hotspots are already 20 MHz and b/g. Firmware without one of these commands answers ERROR, which is harmless.'
-  '_extwifi_send' '+CWAPPROTO=3' 50
-  ok = ('_extwifi_wait' 'OK' 1000)
-  '_extwifi_send' '+CWBANDWIDTH=1,1,0' 50
-  ok = ('_extwifi_wait' 'OK' 1000)
+  _extwifi_send '+CWAPPROTO=3' 50
+  ok = (_extwifi_wait 'OK' 1000)
+  _extwifi_send '+CWBANDWIDTH=1,1,0' 50
+  ok = (_extwifi_wait 'OK' 1000)
   if ((size ip) == 0) {
     ip = '192.168.4.1'
   }
   comment 'The hotspot is the gateway of its own network. Always sent: the module keeps its last address until it is reset.'
-  '_extwifi_send' ('[data:join]' '+CIPAP="' ip '","' ip '","255.255.255.0"') 100
-  ok = ('_extwifi_wait' 'OK' 2000)
+  _extwifi_send ('[data:join]' '+CIPAP="' ip '","' ip '","255.255.255.0"') 100
+  ok = (_extwifi_wait 'OK' 2000)
   comment 'Encryption 3 is WPA2; 0 is open.'
   if ((size password) > 0) {
-    '_extwifi_send' ('[data:join]' '+CWSAP="' ssid '","' password '",' channel ',3') 100
+    _extwifi_send ('[data:join]' '+CWSAP="' ssid '","' password '",' channel ',3') 100
   } else {
-    '_extwifi_send' ('[data:join]' '+CWSAP="' ssid '","",' channel ',0') 100
+    _extwifi_send ('[data:join]' '+CWSAP="' ssid '","",' channel ',0') 100
   }
-  _extwifi_connected = ('_extwifi_wait' 'OK' 5000)
+  _extwifi_connected = (_extwifi_wait 'OK' 5000)
   if (not _extwifi_connected) {
-    '_extwifi_unlock'
+    _extwifi_unlock
     sayIt 'Could not create hotspot'
     return 0
   }
   comment 'Hand out addresses to devices that join (mode 2 is the access point). Older AT firmware answers ERROR, which is harmless.'
-  '_extwifi_send' '+CWDHCP=1,2' 50
-  ok = ('_extwifi_wait' 'OK' 1000)
-  '_extwifi_blink'
-  '_extwifi_mdns' 'microblocks'
-  local 'ip' ('_extwifi_ip')
-  '_extwifi_unlock'
+  _extwifi_send '+CWDHCP=1,2' 50
+  ok = (_extwifi_wait 'OK' 1000)
+  _extwifi_blink
+  _extwifi_mdns 'microblocks'
+  local 'ip' (_extwifi_ip)
+  _extwifi_unlock
   sayIt 'My IP address is:' ip
 }
 

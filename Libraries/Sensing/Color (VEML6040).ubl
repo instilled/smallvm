@@ -1,7 +1,7 @@
 module 'Color (VEML6040)' Input
 author MicroBlocks
-version 1 2 
-choices veml6040_I2Cports '2' '3' '4' '6' '7' '8' 
+version 1 2
+choices veml6040_I2Cports '2' '3' '4' '6' '7' '8'
 description 'KidsBits STEM I2C color sensor (VEML6040).
 
 Hue return -1 and color return gray when sensing black, white, or gray.
@@ -21,8 +21,8 @@ https://www.vishay.com/en/product/84276/
   spec ' ' '_veml6040_init' '_veml6040_init'
   spec 'r' '_veml6040_rawRGBW' '_veml6040_rawRGBW'
 
-to '_veml6040_adjustedRGBW' {
-  local 'rgbw' ('_veml6040_rawRGBW')
+to _veml6040_adjustedRGBW {
+  local 'rgbw' (_veml6040_rawRGBW)
   local 'r' ((72 * (at 1 rgbw)) / 100)
   local 'g' ((66 * (at 2 rgbw)) / 100)
   local 'b' ((100 * (at 3 rgbw)) / 100)
@@ -33,7 +33,7 @@ to '_veml6040_adjustedRGBW' {
   return rgbw
 }
 
-to '_veml6040_init' {
+to _veml6040_init {
   if ('[sensors:i2cExists]' (hexToInt '10')) {
     local 'data' ('[data:newByteArray]' 2)
     '[sensors:i2cRead]' (hexToInt '10') data
@@ -47,8 +47,8 @@ to '_veml6040_init' {
   }
 }
 
-to '_veml6040_rawRGBW' {
-  '_veml6040_init'
+to _veml6040_rawRGBW {
+  _veml6040_init
   local 'result' (newList 4)
   local 'color16bits' ('[data:newByteArray]' 2)
   for i 4 {
@@ -61,7 +61,7 @@ to '_veml6040_rawRGBW' {
 }
 
 to veml6040_color {
-  local 'rgbw' ('_veml6040_adjustedRGBW')
+  local 'rgbw' (_veml6040_adjustedRGBW)
   local 'r' (at 1 rgbw)
   local 'g' (at 2 rgbw)
   local 'b' (at 3 rgbw)

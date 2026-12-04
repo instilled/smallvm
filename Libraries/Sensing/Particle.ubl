@@ -1,9 +1,9 @@
 module Particle
 author 'José García Yeste'
-version 1 1 
-choices concentrationMenu '1.0 PM' '2.5 PM' '10 PM' 
-choices numberMenu '0.3 µm' '0.5 µm' '1.0 µm' '2.5 µm' '5 µm' '10 µm' 
-choices typeMenu standard atmosphere 
+version 1 1
+choices concentrationMenu '1.0 PM' '2.5 PM' '10 PM'
+choices numberMenu '0.3 µm' '0.5 µm' '1.0 µm' '2.5 µm' '5 µm' '10 µm'
+choices typeMenu standard atmosphere
 description 'PM2.5 Air Quality Sensor
 https://www.dfrobot.com/product-2439.html
 '

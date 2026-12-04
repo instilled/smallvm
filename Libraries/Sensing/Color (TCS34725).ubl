@@ -1,14 +1,14 @@
 module 'Color (TCS34725)' Input
 author 'José García Yeste'
-version 1 5 
-tags sensor color 
+version 1 5
+tags sensor color
 description 'Support for the TCS34725 RGB color sensor.
 
 Tested with:
 https://www.dfrobot.com/product-1546.html
 https://www.ebay.es/itm/323902408493 
 '
-variables '_TCS34725 initialized' 
+variables '_TCS34725 initialized'
 
   spec 'r' 'TCS34725 connected' 'TCS34725 connected'
   spec 'r' 'TCS34725 rgb' 'TCS34725 rgb'

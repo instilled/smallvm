@@ -1,8 +1,8 @@
 module 'Light (TSL2591)' Input
 author MicroBlocks
-version 1 0 
+version 1 0
 description ''
-variables _tsl2591_addr _tsl2591_gain _tsl2591_fullSpectrum _tsl2591_ir 
+variables _tsl2591_addr _tsl2591_gain _tsl2591_fullSpectrum _tsl2591_ir
 
   spec 'r' 'tsl2591_visibleLight' 'tsl2591 visible light level'
   spec 'r' 'tsl2591_totalLight' 'tsl2591 total light level'
@@ -15,7 +15,7 @@ variables _tsl2591_addr _tsl2591_gain _tsl2591_fullSpectrum _tsl2591_ir
   spec 'r' '_tsl2591_adjustedLevel' '_tsl2591_adjustedLevel _' 'num' 10
   spec ' ' '_tsl2591_autoAdjustGain' '_tsl2591_autoAdjustGain'
 
-to '_tsl2591_adjustedLevel' level {
+to _tsl2591_adjustedLevel level {
   comment 'Return the level adjusted for the current gain.'
   local 'scaledLevel' (100 * level)
   if (0 == _tsl2591_gain) {
@@ -29,7 +29,7 @@ to '_tsl2591_adjustedLevel' level {
   }
 }
 
-to '_tsl2591_autoAdjustGain' {
+to _tsl2591_autoAdjustGain {
   local 'maxLevel' (maximum _tsl2591_fullSpectrum _tsl2591_ir)
   if (maxLevel < 500) {
     comment 'Increase gain'
@@ -44,7 +44,7 @@ to '_tsl2591_autoAdjustGain' {
   i2cSet _tsl2591_addr (hexToInt 'A0') 3
 }
 
-to '_tsl2591_init' {
+to _tsl2591_init {
   if (_tsl2591_addr == 41) {
     comment 'Already initialized'
     return 0
@@ -57,8 +57,8 @@ to '_tsl2591_init' {
   waitMillis 110
 }
 
-to '_tsl2591_update' {
-  '_tsl2591_init'
+to _tsl2591_update {
+  _tsl2591_init
   if (((i2cGet _tsl2591_addr (hexToInt 'B3')) & 1) == 0) {
     comment 'Not finished collecting the light sample'
     return 0
@@ -74,24 +74,24 @@ to '_tsl2591_update' {
 }
 
 to tsl2519_IR {
-  '_tsl2591_update'
-  return ('_tsl2591_adjustedLevel' _tsl2591_ir)
+  _tsl2591_update
+  return (_tsl2591_adjustedLevel _tsl2591_ir)
 }
 
 to tsl2591_setGain gain {
-  '_tsl2591_init'
+  _tsl2591_init
   _tsl2591_gain = (maximum 0 (minimum gain 3))
   i2cSet _tsl2591_addr (hexToInt 'A1') (_tsl2591_gain << 4)
 }
 
 to tsl2591_totalLight {
-  '_tsl2591_update'
-  return ('_tsl2591_adjustedLevel' _tsl2591_fullSpectrum)
+  _tsl2591_update
+  return (_tsl2591_adjustedLevel _tsl2591_fullSpectrum)
 }
 
 to tsl2591_visibleLight {
-  '_tsl2591_update'
+  _tsl2591_update
   local 'visible' (maximum 0 (_tsl2591_fullSpectrum - _tsl2591_ir))
-  return ('_tsl2591_adjustedLevel' visible)
+  return (_tsl2591_adjustedLevel visible)
 }
 

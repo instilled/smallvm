@@ -1,6 +1,6 @@
 module 'Gas (BME680)' Input
 author 'José García Yeste'
-version 1 0 
+version 1 0
 description 'Suport for Bosch BME680 sensor
 Temperature, Humidity, Air Pressure and Gas Sensor
 
@@ -8,7 +8,7 @@ Based on https://github.com/Zanduino/BME680
 
 Tested on TeslaLAB Galileo Univestiy Board
 '
-variables _bme680 _bme680_last _bme680_raw _bme680_t _bme680_p _bme680_h _bme680_g 
+variables _bme680 _bme680_last _bme680_raw _bme680_t _bme680_p _bme680_h _bme680_g
 
   spec ' ' '_bme680 setup' '_bme680 setup'
   spec 'r' 'bme680 connected' 'bme680 connected'
@@ -88,7 +88,7 @@ to '_bme680 read raw' {
   '_bme680 setup'
   if (or (_bme680_raw == 0) ((millisOp) > (_bme680_last + 1000))) {
     comment 'forced  mode'
-    '_bme680_set_bits' (hexToInt '74') 3 0 1
+    _bme680_set_bits (hexToInt '74') 3 0 1
     repeat 3 {
       waitMillis 10
       if (((i2cGet _bme680 (hexToInt '1D')) & (hexToInt '80')) != 0) {
@@ -131,13 +131,13 @@ to '_bme680 setup' {
     '_bm680 read humidity coefficients'
     '_read gas coefficients'
     comment 'humidity oversample x2'
-    '_bme680_set_bits' (hexToInt '72') 7 0 2
+    _bme680_set_bits (hexToInt '72') 7 0 2
     comment 'pressure oversample x4'
-    '_bme680_set_bits' (hexToInt '74') (hexToInt '1C') 2 3
+    _bme680_set_bits (hexToInt '74') (hexToInt '1C') 2 3
     comment 'temperature oversample x8'
-    '_bme680_set_bits' (hexToInt '74') (hexToInt 'E0') 5 4
+    _bme680_set_bits (hexToInt '74') (hexToInt 'E0') 5 4
     comment 'sef filter'
-    '_bme680_set_bits' (hexToInt '75') (hexToInt '1C') 2 2
+    _bme680_set_bits (hexToInt '75') (hexToInt '1C') 2 2
     _bme680_last = (millisOp)
     waitMillis 1000
   }
@@ -153,7 +153,7 @@ to '_bme680 temperature' {
   return (v2 + v3)
 }
 
-to '_bme680_set_bits' reg mask pos val {
+to _bme680_set_bits reg mask pos val {
   local 'reg_value' (i2cGet _bme680 reg)
   if (reg_value >= 0) {
     i2cSet _bme680 reg ((reg_value & ('~' mask)) | (val << pos))

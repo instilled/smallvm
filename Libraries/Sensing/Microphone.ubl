@@ -1,8 +1,8 @@
 module Microphone Input
 author MicroBlocks
-version 1 5 
+version 1 5
 description 'Microphone, loudness, and clap counting support for boards with built in microphones. The microphone block usually reports values between -512 and 511, with zero for silence. However, very loud sounds may exceed that range on some boards. On the micro:bit V2 and Calliope mini V3 the microphone must be turned on before use.'
-variables _clapThreshold _loudnessSamples 
+variables _clapThreshold _loudnessSamples
 
   spec 'r' '[sensors:microphone]' 'microphone'
   spec ' ' 'turnOnMicrophone' 'turn on microphone'
@@ -16,7 +16,7 @@ variables _clapThreshold _loudnessSamples
   space
   spec ' ' '_loudnessLoop' '_loudnessLoop'
 
-to '_loudnessLoop' {
+to _loudnessLoop {
   comment 'Sample microphone at ~2000 samples/sec, keeping the most recent N samples.'
   turnOnMicrophone
   waitMillis 20

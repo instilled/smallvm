@@ -106,7 +106,6 @@ https://wiki.elecfreaks.com/microbit/planetx-series/sensors/Plant_X_EF05053
 
 On micro:bit, analog sensors require J1 or J2. Digital sensors can use J1-J4.
 '
-
 variables _planetX_inputState
 
   spec 'r' 'planetX_buttonCD' 'button _ key _ is pressed' 'menu.planetXPort menu.planetXButton' 'J1' 'C'
@@ -259,17 +258,9 @@ variables _planetX_inputState
   spec 'r' '_planetX_wsWithCRC' '_planetX_wsWithCRC _' 'auto' 0
   spec 'r' '_planetX_wsWrite' '_planetX_wsWrite _ _' 'auto auto' 0 0
   spec 'r' '_planetX_wsWriteBlock' '_planetX_wsWriteBlock'
-
   spec ' ' '_planetX_inputEnsureState' '_planetX_inputEnsureState'
 
-
-to _planetX_inputEnsureState {
-  if (_planetX_inputState == 0) {
-    _planetX_inputState = (newList 59)
-  }
-}
-
-to '_planetX_analogPinForPort' port {
+to _planetX_analogPinForPort port {
   local 'pin' (_planetX_pinForPort port 'A')
   local 'board' (boardType)
   if (and (or (board == 'micro:bit') (board == 'micro:bit v2')) (not (or (port == 'J1') (port == 'J2')))) {
@@ -280,7 +271,72 @@ to '_planetX_analogPinForPort' port {
   return pin
 }
 
-to '_planetX_bmeEnsure' {
+to _planetX_attentionCode button {
+  if (button == '⬆') {return 5}
+  if (button == '⬇') {return 7}
+  if (button == '⬅') {return 8}
+  if (button == '➡') {return 6}
+  if (button == '▷') {return 13}
+  if (button == '☐') {return 16}
+  if (button == '𐤏') {return 14}
+  if (button == '⨉') {return 15}
+  if (button == 'L1') {return 11}
+  if (button == 'R1') {return 12}
+  if (button == 'L2') {return 9}
+  if (button == 'R2') {return 10}
+  if (button == 'SELECT') {return 1}
+  if (button == 'START') {return 4}
+  if (button == 'L3') {return 2}
+  if (button == 'R3') {return 3}
+  return 0
+}
+
+to _planetX_attentionReadByte {
+  local 'response' ('[data:newByteArray]' 1 0)
+  if (('[sensors:i2cRead]' 8 response) != 1) {
+    return -1
+  }
+  return (at 1 response)
+}
+
+to _planetX_attentionRequest command {
+  _planetX_inputEnsureState
+  if (not (_planetX_i2cAcquire)) {
+    return -1
+  }
+  local 'board' (boardType)
+  local 'pace' (or (board == 'micro:bit v2') (board == 'micro:bit'))
+  if (and pace (at 1 _planetX_inputState)) {
+    comment 'A 10 ms gap improved sequential micro:bit reads in the hardware comparison. Recheck under the FIFO lock so parallel callers cannot bypass the gap.'
+    local 'remaining' (10 - (millisSince (at 2 _planetX_inputState)))
+    if (remaining > 0) {
+      waitMillis remaining
+    }
+  }
+  _planetX_i2cSetClock
+  local 'value' -1
+  if (_planetX_attentionWaitReady) {
+    '[sensors:i2cWrite]' 8 command
+    value = (_planetX_attentionReadByte)
+  }
+  if pace {
+    atPut 2 _planetX_inputState (millisOp)
+    atPut 1 _planetX_inputState true
+  }
+  _planetX_i2cRelease
+  return value
+}
+
+to _planetX_attentionWaitReady {
+  local 'start' (millisOp)
+  repeatUntil ((_planetX_attentionReadByte) == 16) {
+    if ((millisSince start) >= 250) {return false}
+    waitMillis 1
+  }
+  return true
+}
+
+to _planetX_bmeEnsure {
   _planetX_inputEnsureState
   if (at 22 _planetX_inputState) {
     return true
@@ -294,46 +350,40 @@ to '_planetX_bmeEnsure' {
   return false
 }
 
-to '_planetX_bmeReadInt16LE' reg {
+to _planetX_bmeReadInt16LE reg {
   return (_planetX_bmeToInt16 (_planetX_bmeReadUInt16LE reg))
 }
 
-to '_planetX_bmeReadInt8' reg {
+to _planetX_bmeReadInt8 reg {
   return (_planetX_bmeToInt8 (_planetX_bmeReadReg reg))
 }
 
-to '_planetX_bmeReadReg' reg {
+to _planetX_bmeReadReg reg {
   _planetX_inputEnsureState
   return (_planetX_i2cReadReg (at 23 _planetX_inputState) reg)
 }
 
-to '_planetX_bmeReadUInt16LE' reg {
+to _planetX_bmeReadUInt16LE reg {
   _planetX_inputEnsureState
   return (_planetX_i2cReadUInt16LE (at 23 _planetX_inputState) reg)
 }
 
-to '_planetX_bmeToInt12' value {
-  if (value > 2047) {
-    return (value - 4096)
-  }
+to _planetX_bmeToInt12 value {
+  if (value > 2047) {return (value - 4096)}
   return value
 }
 
-to '_planetX_bmeToInt16' value {
-  if (value > 32767) {
-    return (value - 65536)
-  }
+to _planetX_bmeToInt16 value {
+  if (value > 32767) {return (value - 65536)}
   return value
 }
 
-to '_planetX_bmeToInt8' value {
-  if (value > 127) {
-    return (value - 256)
-  }
+to _planetX_bmeToInt8 value {
+  if (value > 127) {return (value - 256)}
   return value
 }
 
-to '_planetX_bmeTryInit' addr {
+to _planetX_bmeTryInit addr {
   _planetX_inputEnsureState
   atPut 23 _planetX_inputState addr
   if (or (addr < 1) (not (_planetX_i2cExists addr))) {
@@ -369,7 +419,7 @@ to '_planetX_bmeTryInit' addr {
   return true
 }
 
-to '_planetX_bmeUpdateValues' {
+to _planetX_bmeUpdateValues {
   _planetX_inputEnsureState
   local 'adc_T' ((((_planetX_bmeReadReg 250) << 12) + ((_planetX_bmeReadReg 251) << 4)) + ((_planetX_bmeReadReg 252) >> 4))
   local 'var1' ((((adc_T >> 3) - ((at 24 _planetX_inputState) << 1)) * (at 25 _planetX_inputState)) >> 11)
@@ -408,12 +458,12 @@ to '_planetX_bmeUpdateValues' {
   atPut 44 _planetX_inputState (maximum 0 (minimum (at 44 _planetX_inputState) 100))
 }
 
-to '_planetX_bmeWriteReg' reg value {
+to _planetX_bmeWriteReg reg value {
   _planetX_inputEnsureState
-  _planetX_i2cWrite (at 23 _planetX_inputState) ([data:makeList] reg value)
+  _planetX_i2cWrite (at 23 _planetX_inputState) ('[data:makeList]' reg value)
 }
 
-to '_planetX_buttonNow' port button {
+to _planetX_buttonNow port button {
   local 'pinC' (_planetX_pinForPort port 'A')
   local 'pinD' (_planetX_pinForPort port 'B')
   local 'cPressed' (not (digitalReadOp pinC 'up'))
@@ -429,11 +479,11 @@ to '_planetX_buttonNow' port button {
   return (and cPressed dPressed)
 }
 
-to '_planetX_dhtCaptureData' pin {
+to _planetX_dhtCaptureData pin {
   _planetX_inputEnsureState
-  [sensors:captureStart] pin
+  '[sensors:captureStart]' pin
   waitMillis 10
-  local 'pulses' ([sensors:captureEnd])
+  local 'pulses' ('[sensors:captureEnd]')
   atPut 12 _planetX_inputState pulses
   if (not (isType pulses 'list')) {
     return false
@@ -443,7 +493,7 @@ to '_planetX_dhtCaptureData' pin {
     return false
   }
   if (pulseCount > 80) {
-    pulses = ([data:copyFromTo] pulses (pulseCount - 79))
+    pulses = ('[data:copyFromTo]' pulses (pulseCount - 79))
   }
   local 'byte' 0
   for i 40 {
@@ -466,7 +516,7 @@ to '_planetX_dhtCaptureData' pin {
   return true
 }
 
-to '_planetX_dhtChecksumOkay' {
+to _planetX_dhtChecksumOkay {
   _planetX_inputEnsureState
   if (not (isType (at 10 _planetX_inputState) 'list')) {
     return false
@@ -482,7 +532,7 @@ to '_planetX_dhtChecksumOkay' {
   return (checksum == (at 5 (at 10 _planetX_inputState)))
 }
 
-to '_planetX_dhtReadData' pin {
+to _planetX_dhtReadData pin {
   _planetX_inputEnsureState
   if ((at 10 _planetX_inputState) == 0) {
     atPut 10 _planetX_inputState (newList 5)
@@ -494,27 +544,25 @@ to '_planetX_dhtReadData' pin {
   _planetX_dhtCaptureData pin
 }
 
-to '_planetX_dhtReady' {
+to _planetX_dhtReady {
   _planetX_inputEnsureState
   local 'elapsed' ((millisOp) - (at 11 _planetX_inputState))
   return (or (elapsed < 0) (elapsed > 2000))
 }
 
-to '_planetX_dhtUpdate' pin {
+to _planetX_dhtUpdate pin {
   _planetX_inputEnsureState
   comment 'Keep separate cached readings and sample intervals for each physical pin.'
   if ((at 3 _planetX_inputState) == 0) {
-    atPut 3 _planetX_inputState ([data:makeList])
+    atPut 3 _planetX_inputState ('[data:makeList]')
   }
   local 'entry' 0
   for item (at 3 _planetX_inputState) {
-    if ((at 1 item) == pin) {
-      entry = item
-    }
+    if ((at 1 item) == pin) {entry = item}
   }
   if (entry == 0) {
-    entry = ([data:makeList] pin 0 0 -2001)
-    [data:addLast] entry (at 3 _planetX_inputState)
+    entry = ('[data:makeList]' pin 0 0 -2001)
+    '[data:addLast]' entry (at 3 _planetX_inputState)
   }
   atPut 8 _planetX_inputState (at 2 entry)
   atPut 9 _planetX_inputState (at 3 entry)
@@ -536,19 +584,17 @@ to '_planetX_dhtUpdate' pin {
   }
 }
 
-to '_planetX_divRound' value scale {
-  if (value >= 0) {
-    return ((value + (scale / 2)) / scale)
-  }
+to _planetX_divRound value scale {
+  if (value >= 0) {return ((value + (scale / 2)) / scale)}
   return ((value - (scale / 2)) / scale)
 }
 
-to '_planetX_ds18b20Address' pin {
-  [1wire:init] pin
-  [1wire:scanStart]
+to _planetX_ds18b20Address pin {
+  '[1wire:init]' pin
+  '[1wire:scanStart]'
   waitMillis 10
-  local 'addr' ([data:newByteArray] 8)
-  if (not ([1wire:scanNext] addr)) {
+  local 'addr' ('[data:newByteArray]' 8)
+  if (not ('[1wire:scanNext]' addr)) {
     return 0
   }
   local 'family' (at 1 addr)
@@ -558,22 +604,22 @@ to '_planetX_ds18b20Address' pin {
   return addr
 }
 
-to '_planetX_ds18b20Raw' pin {
+to _planetX_ds18b20Raw pin {
   _planetX_inputEnsureState
   local 'addr' (_planetX_ds18b20Address pin)
   if (addr == 0) {
     return 0
   }
-  [1wire:select] addr
-  [1wire:writeByte] (hexToInt '44') true
+  '[1wire:select]' addr
+  '[1wire:writeByte]' (hexToInt '44') true
   waitMillis 750
-  [1wire:select] addr
-  [1wire:writeByte] (hexToInt 'BE')
-  local 'dataBytes' ([data:newByteArray] 9)
+  '[1wire:select]' addr
+  '[1wire:writeByte]' (hexToInt 'BE')
+  local 'dataBytes' ('[data:newByteArray]' 9)
   for i 9 {
-    atPut i dataBytes ([1wire:readByte])
+    atPut i dataBytes ('[1wire:readByte]')
   }
-  if (([1wire:crc8] dataBytes) != 0) {
+  if (('[1wire:crc8]' dataBytes) != 0) {
     return (at 5 _planetX_inputState)
   }
   local 'result' (((at 2 dataBytes) << 8) | (at 1 dataBytes))
@@ -584,49 +630,109 @@ to '_planetX_ds18b20Raw' pin {
   return result
 }
 
-to '_planetX_humidityDHT11' pin {
+to _planetX_humidityDHT11 pin {
   _planetX_inputEnsureState
   _planetX_dhtUpdate pin
   return (at 9 _planetX_inputState)
 }
 
-to '_planetX_pinForPort' port pin {
+to _planetX_inputEnsureState {
+  if (_planetX_inputState == 0) {_planetX_inputState = (newList 59)}
+}
+
+to _planetX_joystickAnalogCode axis {
+  if (axis == 'RX') {return 25}
+  if (axis == 'RY') {return 26}
+  if (axis == 'LY') {return 28}
+  return 27
+}
+
+to _planetX_pinForPort port pin {
   return (_planetX_jPortPin port pin)
 }
 
-to '_planetX_rfidAckOk' {
+to _planetX_rfidAckOk {
   _planetX_inputEnsureState
   if ((at 1 (at 16 _planetX_inputState)) != 1) {
     return false
   }
-  local 'expected' ([data:makeList] 0 0 255 0 255 0)
+  local 'expected' ('[data:makeList]' 0 0 255 0 255 0)
   for i 6 {
-    if ((at (i + 1) (at 16 _planetX_inputState)) != (at i expected)) {
-      return false
-    }
+    if ((at (i + 1) (at 16 _planetX_inputState)) != (at i expected)) {return false}
   }
   return true
 }
 
-to '_planetX_rfidBlockToText' {
+to _planetX_rfidBlockToText {
   _planetX_inputEnsureState
   local 'text' ''
   for i 16 {
     local 'code' (at i (at 19 _planetX_inputState))
     if (and (code >= 32) (code < 127)) {
-      text = ([data:join] text ([data:unicodeString] code))
+      text = ('[data:join]' text ('[data:unicodeString]' code))
     }
   }
   return text
 }
 
-to '_planetX_rfidCheckCard' {
+to _planetX_rfidBusRead buffer {
+  _planetX_inputEnsureState
+  if ((at 56 _planetX_inputState) == 0) {
+    return ('[sensors:i2cRead]' 36 buffer)
+  }
+  atPut 'all' buffer 255
+  if (not (_planetX_rfidStartBus)) {
+    _planetX_rfidStopBus
+    return 0
+  }
+  if (not (_planetX_rfidWriteByte 73)) {
+    _planetX_rfidStopBus
+    return 0
+  }
+  for i (size buffer) {
+    atPut i buffer (_planetX_rfidReadByte (i < (size buffer)))
+    if (not (at 59 _planetX_inputState)) {
+      exitLoop
+    }
+  }
+  _planetX_rfidStopBus
+  if (not (at 59 _planetX_inputState)) {
+    return 0
+  }
+  return (size buffer)
+}
+
+to _planetX_rfidBusWrite frame {
+  _planetX_inputEnsureState
+  if ((at 56 _planetX_inputState) == 0) {
+    '[sensors:i2cWrite]' 36 frame true
+    return true
+  }
+  if (not (_planetX_rfidStartBus)) {
+    _planetX_rfidStopBus
+    return false
+  }
+  if (not (_planetX_rfidWriteByte 72)) {
+    _planetX_rfidStopBus
+    return false
+  }
+  for byte frame {
+    if (not (_planetX_rfidWriteByte byte)) {
+      _planetX_rfidStopBus
+      return false
+    }
+  }
+  _planetX_rfidStopBus
+  return (at 59 _planetX_inputState)
+}
+
+to _planetX_rfidCheckCard {
   _planetX_inputEnsureState
   if (not (_planetX_rfidWakeup)) {
     return false
   }
   atPut 52 _planetX_inputState 'scan'
-  local 'cmd' ([data:newByteArray] 11 0)
+  local 'cmd' ('[data:newByteArray]' 11 0)
   atPut 1 cmd 0
   atPut 2 cmd 0
   atPut 3 cmd 255
@@ -658,43 +764,54 @@ to '_planetX_rfidCheckCard' {
   return (not (and ((at 1 (at 18 _planetX_inputState)) == 255) (and ((at 2 (at 18 _planetX_inputState)) == 255) (and ((at 3 (at 18 _planetX_inputState)) == 255) ((at 4 (at 18 _planetX_inputState)) == 255)))))
 }
 
-to '_planetX_rfidCheckDcs' recvLen {
+to _planetX_rfidCheckDcs recvLen {
   _planetX_inputEnsureState
   local 'sum' 0
   local 'pos' 2
   repeat (recvLen - 3) {
-    if (and (pos != 5) (pos != 6)) {
-      sum += (at pos (at 17 _planetX_inputState))
-    }
+    if (and (pos != 5) (pos != 6)) {sum += (at pos (at 17 _planetX_inputState))}
     pos += 1
   }
   return (((255 - (sum & 255)) & 255) == (at (recvLen - 1) (at 17 _planetX_inputState)))
 }
 
-to '_planetX_rfidEnsure' {
+to _planetX_rfidEnsure {
   _planetX_inputEnsureState
   if (at 13 _planetX_inputState) {
     return true
   }
-  atPut 16 _planetX_inputState ([data:newByteArray] 7 0)
-  atPut 17 _planetX_inputState ([data:newByteArray] 32 0)
-  atPut 18 _planetX_inputState ([data:newByteArray] 5 0)
-  atPut 19 _planetX_inputState ([data:newByteArray] 16 0)
-  atPut 20 _planetX_inputState ([data:newByteArray] 16 0)
-  atPut 21 _planetX_inputState ([data:newByteArray] 6 255)
+  atPut 16 _planetX_inputState ('[data:newByteArray]' 7 0)
+  atPut 17 _planetX_inputState ('[data:newByteArray]' 32 0)
+  atPut 18 _planetX_inputState ('[data:newByteArray]' 5 0)
+  atPut 19 _planetX_inputState ('[data:newByteArray]' 16 0)
+  atPut 20 _planetX_inputState ('[data:newByteArray]' 16 0)
+  atPut 21 _planetX_inputState ('[data:newByteArray]' 6 255)
   atPut 13 _planetX_inputState true
   return true
 }
 
-to '_planetX_rfidExpired' {
+to _planetX_rfidExpired {
   _planetX_inputEnsureState
   return ((millisSince (at 49 _planetX_inputState)) >= 2500)
 }
 
-to '_planetX_rfidPasswdCheck' {
+to _planetX_rfidFirmwareOK frame {
+  if ((size frame) != 14) {return false}
+  local 'header' ('[data:makeList]' 1 0 0 255 6 250 213 3 50)
+  for i 9 {
+    if ((at i frame) != (at i header)) {return false}
+  }
+  local 'checksum' 0
+  for i 7 {
+    checksum += (at (i + 6) frame)
+  }
+  return (and ((checksum & 255) == 0) ((at 14 frame) == 0))
+}
+
+to _planetX_rfidPasswdCheck {
   _planetX_inputEnsureState
   atPut 52 _planetX_inputState 'auth'
-  local 'cmd' ([data:newByteArray] 22 0)
+  local 'cmd' ('[data:newByteArray]' 22 0)
   atPut 1 cmd 0
   atPut 2 cmd 0
   atPut 3 cmd 255
@@ -726,26 +843,18 @@ to '_planetX_rfidPasswdCheck' {
   return ok
 }
 
-to '_planetX_rfidPnOperation' operation {
-  if (not (_planetX_rfidCheckCard)) {
-    return false
-  }
-  if (operation == 0) {
-    return true
-  }
-  if (not (_planetX_rfidPasswdCheck)) {
-    return false
-  }
-  if (operation == 1) {
-    return (_planetX_rfidReadBlock8)
-  }
+to _planetX_rfidPnOperation operation {
+  if (not (_planetX_rfidCheckCard)) {return false}
+  if (operation == 0) {return true}
+  if (not (_planetX_rfidPasswdCheck)) {return false}
+  if (operation == 1) {return (_planetX_rfidReadBlock8)}
   return (_planetX_rfidWriteBlock8)
 }
 
-to '_planetX_rfidReadBlock8' {
+to _planetX_rfidReadBlock8 {
   _planetX_inputEnsureState
   atPut 52 _planetX_inputState 'read8'
-  local 'cmd' ([data:newByteArray] 12 0)
+  local 'cmd' ('[data:newByteArray]' 12 0)
   atPut 1 cmd 0
   atPut 2 cmd 0
   atPut 3 cmd 255
@@ -771,7 +880,67 @@ to '_planetX_rfidReadBlock8' {
   return true
 }
 
-to '_planetX_rfidRun' operation text {
+to _planetX_rfidReadByte ack {
+  local 'released' (digitalReadOp 20 'up')
+  local 'byte' 0
+  repeat 8 {
+    waitMicros 5
+    if (not (_planetX_rfidSCLHigh)) {
+      return 255
+    }
+    byte = (byte << 1)
+    if (digitalReadOp 20 'up') {
+      byte += 1
+    }
+    digitalWriteOp 19 false
+  }
+  if ack {
+    digitalWriteOp 20 false
+  }
+  waitMicros 5
+  if (not (_planetX_rfidSCLHigh)) {
+    return 255
+  }
+  waitMicros 5
+  digitalWriteOp 19 false
+  released = (digitalReadOp 20 'up')
+  return byte
+}
+
+to _planetX_rfidReadReady buffer {
+  _planetX_inputEnsureState
+  comment 'Nordic reads may return requested count with 255-filled bytes after NACK. Retry until ready or timeout.'
+  local 'start' (millisOp)
+  repeatUntil (_planetX_rfidExpired) {
+    local 'count' (_planetX_rfidBusRead buffer)
+    if (and (count == (size buffer)) ((at 1 buffer) == 1)) {
+      return true
+    }
+    comment 'Bound missing-device ACK discovery so WS1850 still has time to run.'
+    if (and ((at 54 _planetX_inputState) == 'ack') ((millisSince start) >= 300)) {
+      return false
+    }
+    waitMillis 5
+  }
+  return false
+}
+
+to _planetX_rfidRecover {
+  _planetX_inputEnsureState
+  atPut 59 _planetX_inputState true
+  local 'released' (digitalReadOp 20 'up')
+  repeat 9 {
+    digitalWriteOp 19 false
+    waitMicros 5
+    if (not (_planetX_rfidSCLHigh)) {
+      return
+    }
+    waitMicros 5
+  }
+  _planetX_rfidStopBus
+}
+
+to _planetX_rfidRun operation text {
   _planetX_inputEnsureState
   local 'result' false
   if (operation == 1) {
@@ -788,7 +957,7 @@ to '_planetX_rfidRun' operation text {
   atPut 55 _planetX_inputState 0
   if ((boardType) == 'micro:bit v2') {
     comment 'Restore and restart the external bus before each complete RFID transaction.'
-    [sensors:i2cSetPins] 20 19
+    '[sensors:i2cSetPins]' 20 19
   }
   _planetX_i2cSetClock
   atPut 49 _planetX_inputState (millisOp)
@@ -807,9 +976,7 @@ to '_planetX_rfidRun' operation text {
       }
     }
     if (operation == 1) {
-      if ok {
-        result = (_planetX_rfidBlockToText)
-      }
+      if ok {result = (_planetX_rfidBlockToText)}
     } else {
       result = ok
     }
@@ -819,15 +986,26 @@ to '_planetX_rfidRun' operation text {
   return result
 }
 
-to '_planetX_rfidSelectController' {
+to _planetX_rfidSCLHigh {
+  _planetX_inputEnsureState
+  local 'start' (millisOp)
+  repeatUntil (digitalReadOp 19 'up') {
+    if ((millisSince start) >= 25) {
+      atPut 59 _planetX_inputState false
+      return false
+    }
+    waitMicros 2
+  }
+  return true
+}
+
+to _planetX_rfidSelectController {
   _planetX_inputEnsureState
   if ((at 50 _planetX_inputState) == 40) {
     return true
   }
   if ((at 50 _planetX_inputState) == 36) {
-    if (and ((boardType) == 'micro:bit v2') (at 58 _planetX_inputState)) {
-      return (_planetX_rfidSoftBegin)
-    }
+    if (and ((boardType) == 'micro:bit v2') (at 58 _planetX_inputState)) {return (_planetX_rfidSoftBegin)}
     return true
   }
   comment 'Identify by protocol response; an empty I2C write is not required.'
@@ -851,25 +1029,97 @@ to '_planetX_rfidSelectController' {
   return false
 }
 
-to '_planetX_rfidSetCmdDcs' cmd dcsPos {
+to _planetX_rfidSetCmdDcs cmd dcsPos {
   local 'sum' 0
   local 'pos' 1
   repeat (dcsPos - 1) {
-    if (and (pos != 4) (pos != 5)) {
-      sum += (at pos cmd)
-    }
+    if (and (pos != 4) (pos != 5)) {sum += (at pos cmd)}
     pos += 1
   }
   atPut dcsPos cmd ((255 - (sum & 255)) & 255)
 }
 
-to '_planetX_rfidTextToBlock' text {
+to _planetX_rfidSoftBegin {
+  _planetX_inputEnsureState
+  if ((boardType) != 'micro:bit v2') {
+    return false
+  }
+  if (_planetX_rfidExpired) {
+    return false
+  }
+  atPut 56 _planetX_inputState 1
+  atPut 57 _planetX_inputState 1
+  atPut 52 _planetX_inputState 'firmware'
+  atPut 53 _planetX_inputState ''
+  comment 'Park both idle TWIM signals on unused P0 to free P20/P19 without touching any J port.'
+  '[sensors:i2cSetPins]' 0 0
+  _planetX_rfidRecover
+  if (not (at 59 _planetX_inputState)) {
+    atPut 53 _planetX_inputState 'SCL timeout'
+    return false
+  }
+  repeat 3 {
+    if (_planetX_rfidExpired) {
+      atPut 53 _planetX_inputState 'operation timeout'
+      return false
+    }
+    waitMillis 100
+    if (_planetX_rfidWriteAndRead ('[data:makeList]' 0 0 255 2 254 212 2 42 0) 14) {
+      if (_planetX_rfidFirmwareOK (at 17 _planetX_inputState)) {
+        atPut 58 _planetX_inputState true
+        atPut 53 _planetX_inputState ''
+        return true
+      }
+      atPut 53 _planetX_inputState 'firmware frame'
+    }
+  }
+  return false
+}
+
+to _planetX_rfidSoftEnd {
+  _planetX_inputEnsureState
+  if ((at 56 _planetX_inputState) != 1) {
+    return
+  }
+  _planetX_rfidStopBus
+  '[sensors:i2cSetPins]' 20 19
+  local 'released' (digitalReadOp 0)
+  atPut 56 _planetX_inputState 0
+  _planetX_i2cSetClock
+}
+
+to _planetX_rfidStartBus {
+  local 'released' (digitalReadOp 20 'up')
+  if (not (_planetX_rfidSCLHigh)) {
+    return false
+  }
+  if (not (digitalReadOp 20 'up')) {
+    return false
+  }
+  waitMicros 5
+  digitalWriteOp 20 false
+  comment 'Hold START for 200 us to allow PN532 I2C wakeup before the address.'
+  waitMicros 200
+  digitalWriteOp 19 false
+  return true
+}
+
+to _planetX_rfidStopBus {
+  digitalWriteOp 19 false
+  digitalWriteOp 20 false
+  local 'released' (_planetX_rfidSCLHigh)
+  waitMicros 5
+  released = (digitalReadOp 20 'up')
+  waitMicros 5
+}
+
+to _planetX_rfidTextToBlock text {
   _planetX_inputEnsureState
   atPut 'all' (at 20 _planetX_inputState) 0
   if (not (isType text 'string')) {
     return
   }
-  local 'bytes' ([data:asByteArray] text)
+  local 'bytes' ('[data:asByteArray]' text)
   local 'idx' 1
   for i (minimum 16 (size bytes)) {
     local 'code' (at i bytes)
@@ -880,13 +1130,32 @@ to '_planetX_rfidTextToBlock' text {
   }
 }
 
-to '_planetX_rfidWakeup' {
+to _planetX_rfidTryPn operation {
+  _planetX_inputEnsureState
+  if (_planetX_rfidPnOperation operation) {
+    return true
+  }
+  if (or ((boardType) != 'micro:bit v2') ((at 56 _planetX_inputState) == 1)) {
+    return false
+  }
+  local 'transportError' (or ((at 53 _planetX_inputState) == 'ACK timeout') (or ((at 53 _planetX_inputState) == 'ACK frame') ((at 53 _planetX_inputState) == 'response timeout')))
+  comment 'Never replay a card write after its result becomes uncertain.'
+  if (or (not transportError) ((at 52 _planetX_inputState) == 'write8')) {
+    return false
+  }
+  if (not (_planetX_rfidSoftBegin)) {
+    return false
+  }
+  return (_planetX_rfidPnOperation operation)
+}
+
+to _planetX_rfidWakeup {
   _planetX_inputEnsureState
   atPut 52 _planetX_inputState 'SAM'
   if (not (_planetX_rfidEnsure)) {
     return false
   }
-  local 'cmd' ([data:newByteArray] 12 0)
+  local 'cmd' ('[data:newByteArray]' 12 0)
   atPut 1 cmd 0
   atPut 2 cmd 0
   atPut 3 cmd 255
@@ -909,30 +1178,12 @@ to '_planetX_rfidWakeup' {
   return ok
 }
 
-to '_planetX_rfidReadReady' buffer {
-  _planetX_inputEnsureState
-  comment 'Nordic reads may return requested count with 255-filled bytes after NACK. Retry until ready or timeout.'
-  local 'start' (millisOp)
-  repeatUntil (_planetX_rfidExpired) {
-    local 'count' (_planetX_rfidBusRead buffer)
-    if (and (count == (size buffer)) ((at 1 buffer) == 1)) {
-      return true
-    }
-    comment 'Bound missing-device ACK discovery so WS1850 still has time to run.'
-    if (and ((at 54 _planetX_inputState) == 'ack') ((millisSince start) >= 300)) {
-      return false
-    }
-    waitMillis 5
-  }
-  return false
-}
-
-to '_planetX_rfidWriteAndRead' writeBuf recvLen {
+to _planetX_rfidWriteAndRead writeBuf recvLen {
   _planetX_inputEnsureState
   atPut 55 _planetX_inputState (at 7 writeBuf)
   atPut 54 _planetX_inputState 'write'
   atPut 'all' (at 16 _planetX_inputState) 0
-  atPut 17 _planetX_inputState ([data:newByteArray] recvLen 0)
+  atPut 17 _planetX_inputState ('[data:newByteArray]' recvLen 0)
   if (or (recvLen > 32) (_planetX_rfidExpired)) {
     atPut 53 _planetX_inputState 'length/deadline'
     return false
@@ -961,10 +1212,10 @@ to '_planetX_rfidWriteAndRead' writeBuf recvLen {
   return true
 }
 
-to '_planetX_rfidWriteBlock8' {
+to _planetX_rfidWriteBlock8 {
   _planetX_inputEnsureState
   atPut 52 _planetX_inputState 'write8'
-  local 'cmd' ([data:newByteArray] 28 0)
+  local 'cmd' ('[data:newByteArray]' 28 0)
   atPut 1 cmd 0
   atPut 2 cmd 0
   atPut 3 cmd 255
@@ -990,11 +1241,37 @@ to '_planetX_rfidWriteBlock8' {
   return ok
 }
 
-to '_planetX_rtcDecToHex' value {
+to _planetX_rfidWriteByte byte {
+  local 'mask' 128
+  repeat 8 {
+    if ((byte & mask) == 0) {
+      digitalWriteOp 20 false
+    } else {
+      local 'released' (digitalReadOp 20 'up')
+    }
+    waitMicros 5
+    if (not (_planetX_rfidSCLHigh)) {
+      return false
+    }
+    waitMicros 5
+    digitalWriteOp 19 false
+    mask = (mask >> 1)
+  }
+  local 'released' (digitalReadOp 20 'up')
+  waitMicros 5
+  if (not (_planetX_rfidSCLHigh)) {
+    return false
+  }
+  local 'ack' (not (digitalReadOp 20 'up'))
+  digitalWriteOp 19 false
+  return ack
+}
+
+to _planetX_rtcDecToHex value {
   return (((value / 10) * 16) + (value % 10))
 }
 
-to '_planetX_rtcEnsure' {
+to _planetX_rtcEnsure {
   _planetX_inputEnsureState
   if (at 45 _planetX_inputState) {
     return true
@@ -1006,47 +1283,85 @@ to '_planetX_rtcEnsure' {
   return true
 }
 
-to '_planetX_rtcGetSecond' {
+to _planetX_rtcGetSecond {
   return (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 0)) 59)
 }
 
-to '_planetX_rtcHexToDec' value {
+to _planetX_rtcHexToDec value {
   return (((value >> 4) * 10) + (value % 16))
 }
 
-to '_planetX_rtcReadReg' reg {
+to _planetX_rtcReadReg reg {
   return (_planetX_i2cReadReg 104 reg)
 }
 
-to '_planetX_rtcStart' {
+to _planetX_rtcStart {
   local 't' (_planetX_rtcGetSecond)
   _planetX_rtcWriteReg 0 (_planetX_rtcDecToHex (t & 127))
 }
 
-to '_planetX_rtcWriteReg' reg value {
-  _planetX_i2cWrite 104 ([data:makeList] reg value)
+to _planetX_rtcWriteReg reg value {
+  _planetX_i2cWrite 104 ('[data:makeList]' reg value)
 }
 
-to '_planetX_temperatureDHT11' pin {
+to _planetX_sr04PulseWidth trig echo polling {
+  comment 'Configure echo before triggering; wait for an old echo to finish.'
+  digitalWriteOp trig false
+  local 'start' (millisOp)
+  repeatUntil (not (digitalReadOp echo 'none')) {
+    if ((millisSince start) > 25) {return 0}
+  }
+  if (not polling) {
+    '[sensors:captureStart]' echo
+  }
+  waitMicros 2
+  digitalWriteOp trig true
+  comment '10 us stays in the VM busy wait; 50 us yields to other tasks.'
+  waitMicros 10
+  digitalWriteOp trig false
+  start = (millisOp)
+  if polling {
+    comment 'Nordic interrupt capture is unreliable on some edge pins. Read GPIO directly.'
+    repeatUntil (digitalReadOp echo 'none') {
+      if ((millisSince start) > 25) {return 0}
+    }
+    local 'rise' (microsOp)
+    repeatUntil (not (digitalReadOp echo 'none')) {
+      if ((microsSince rise) > 25000) {return 0}
+    }
+    return (microsSince rise)
+  }
+  repeatUntil (('[sensors:captureCount]') >= 2) {
+    if ((millisSince start) > 25) {exitLoop}
+    waitMillis 1
+  }
+  local 'pulses' ('[sensors:captureEnd]')
+  if (not (isType pulses 'list')) {
+    return 0
+  }
+  if ((size pulses) < 2) {
+    return 0
+  }
+  if ((at 1 pulses) >= 0) {
+    return 0
+  }
+  return (maximum 0 (at 2 pulses))
+}
+
+to _planetX_temperatureDHT11 pin {
   _planetX_inputEnsureState
   _planetX_dhtUpdate pin
   return (at 8 _planetX_inputState)
 }
 
-to '_planetX_trackBitChannelIndex' channel {
-  if (channel == '2') {
-    return 1
-  }
-  if (channel == '3') {
-    return 2
-  }
-  if (channel == '4') {
-    return 3
-  }
+to _planetX_trackBitChannelIndex channel {
+  if (channel == '2') {return 1}
+  if (channel == '3') {return 2}
+  if (channel == '4') {return 3}
   return 0
 }
 
-to '_planetX_trackBitEnsure' {
+to _planetX_trackBitEnsure {
   _planetX_inputEnsureState
   if (at 46 _planetX_inputState) {
     return true
@@ -1058,68 +1373,34 @@ to '_planetX_trackBitEnsure' {
   return true
 }
 
-to '_planetX_trackBitPatternCode' pattern {
-  if (pattern == '0000') {
-    return 0
-  }
-  if (pattern == '0001') {
-    return 8
-  }
-  if (pattern == '0010') {
-    return 4
-  }
-  if (pattern == '0011') {
-    return 12
-  }
-  if (pattern == '0100') {
-    return 2
-  }
-  if (pattern == '0101') {
-    return 10
-  }
-  if (pattern == '0110') {
-    return 6
-  }
-  if (pattern == '0111') {
-    return 14
-  }
-  if (pattern == '1000') {
-    return 1
-  }
-  if (pattern == '1001') {
-    return 9
-  }
-  if (pattern == '1010') {
-    return 5
-  }
-  if (pattern == '1011') {
-    return 13
-  }
-  if (pattern == '1100') {
-    return 3
-  }
-  if (pattern == '1101') {
-    return 11
-  }
-  if (pattern == '1110') {
-    return 7
-  }
-  if (pattern == '1111') {
-    return 15
-  }
+to _planetX_trackBitPatternCode pattern {
+  if (pattern == '0000') {return 0}
+  if (pattern == '0001') {return 8}
+  if (pattern == '0010') {return 4}
+  if (pattern == '0011') {return 12}
+  if (pattern == '0100') {return 2}
+  if (pattern == '0101') {return 10}
+  if (pattern == '0110') {return 6}
+  if (pattern == '0111') {return 14}
+  if (pattern == '1000') {return 1}
+  if (pattern == '1001') {return 9}
+  if (pattern == '1010') {return 5}
+  if (pattern == '1011') {return 13}
+  if (pattern == '1100') {return 3}
+  if (pattern == '1101') {return 11}
+  if (pattern == '1110') {return 7}
+  if (pattern == '1111') {return 15}
   return -1
 }
 
-to '_planetX_trackBitReadRaw' reg {
-  if (not (_planetX_i2cAcquire)) {
-    return -1
-  }
+to _planetX_trackBitReadRaw reg {
+  if (not (_planetX_i2cAcquire)) {return -1}
   _planetX_i2cSetClock
-  local 'buf' ([data:newByteArray] 1 0)
+  local 'buf' ('[data:newByteArray]' 1 0)
   local 'value' -1
-  if ([sensors:i2cExists] 26) {
-    [sensors:i2cWrite] 26 ([data:makeList] reg) false
-    if (([sensors:i2cRead] 26 buf) == 1) {
+  if ('[sensors:i2cExists]' 26) {
+    '[sensors:i2cWrite]' 26 ('[data:makeList]' reg) false
+    if (('[sensors:i2cRead]' 26 buf) == 1) {
       value = (at 1 buf)
     }
   }
@@ -1127,7 +1408,7 @@ to '_planetX_trackBitReadRaw' reg {
   return value
 }
 
-to '_planetX_wsAck' data {
+to _planetX_wsAck data {
   _planetX_inputEnsureState
   if (not (_planetX_wsToCard 12 data)) {
     return false
@@ -1138,36 +1419,26 @@ to '_planetX_wsAck' data {
   return (((at 1 (at 51 _planetX_inputState)) & 15) == 10)
 }
 
-to '_planetX_wsAttempt' operation {
-  if (not (_planetX_wsInit)) {
-    return false
-  }
-  if (not (_planetX_wsRequest)) {
-    return false
-  }
-  if (not (_planetX_wsUid)) {
-    return false
-  }
-  if (operation == 0) {
-    return true
-  }
+to _planetX_wsAttempt operation {
+  if (not (_planetX_wsInit)) {return false}
+  if (not (_planetX_wsRequest)) {return false}
+  if (not (_planetX_wsUid)) {return false}
+  if (operation == 0) {return true}
   local 'ok' false
   if (_planetX_wsSelect) {
-    if (_planetX_wsAuth) {
-      if (operation == 1) {
-        ok = (_planetX_wsReadBlock)
-      } else {
-        ok = (_planetX_wsWriteBlock)
-      }
-    }
+    if (_planetX_wsAuth) {if (operation == 1) {
+      ok = (_planetX_wsReadBlock)
+    } else {
+      ok = (_planetX_wsWriteBlock)
+    }}
   }
   _planetX_wsBits 8 8 false
   return ok
 }
 
-to '_planetX_wsAuth' {
+to _planetX_wsAuth {
   _planetX_inputEnsureState
-  local 'data' ([data:newByteArray] 12 255)
+  local 'data' ('[data:newByteArray]' 12 255)
   atPut 1 data 96
   atPut 2 data 11
   for i 4 {
@@ -1180,7 +1451,7 @@ to '_planetX_wsAuth' {
   return (and (status >= 0) ((status & 8) != 0))
 }
 
-to '_planetX_wsBits' reg mask set {
+to _planetX_wsBits reg mask set {
   local 'value' (_planetX_wsRead reg)
   if (value < 0) {
     return false
@@ -1193,33 +1464,25 @@ to '_planetX_wsBits' reg mask set {
   return (_planetX_wsWrite reg value)
 }
 
-to '_planetX_wsInit' {
-  local 'regs' ([data:makeList] 1 42 43 45 46 21 17)
-  local 'values' ([data:makeList] 15 141 62 30 0 64 61)
+to _planetX_wsInit {
+  local 'regs' ('[data:makeList]' 1 42 43 45 46 21 17)
+  local 'values' ('[data:makeList]' 15 141 62 30 0 64 61)
   for i (size regs) {
-    if (not (_planetX_wsWrite (at i regs) (at i values))) {
-      return false
-    }
+    if (not (_planetX_wsWrite (at i regs) (at i values))) {return false}
   }
   return (_planetX_wsBits 20 3 true)
 }
 
-to '_planetX_wsOperation' operation {
+to _planetX_wsOperation operation {
   repeat 3 {
-    if (_planetX_rfidExpired) {
-      return false
-    }
-    if (_planetX_wsAttempt operation) {
-      return true
-    }
-    if (operation == 0) {
-      return false
-    }
+    if (_planetX_rfidExpired) {return false}
+    if (_planetX_wsAttempt operation) {return true}
+    if (operation == 0) {return false}
   }
   return false
 }
 
-to '_planetX_wsPrepare' command data {
+to _planetX_wsPrepare command data {
   local 'irqEnable' 119
   if (command == 14) {
     irqEnable = 18
@@ -1237,9 +1500,7 @@ to '_planetX_wsPrepare' command data {
     return false
   }
   for byte data {
-    if (not (_planetX_wsWrite 9 byte)) {
-      return false
-    }
+    if (not (_planetX_wsWrite 9 byte)) {return false}
   }
   if (not (_planetX_wsWrite 1 command)) {
     return false
@@ -1250,22 +1511,20 @@ to '_planetX_wsPrepare' command data {
   return true
 }
 
-to '_planetX_wsRead' reg {
-  if (_planetX_rfidExpired) {
-    return -1
-  }
-  local 'buf' ([data:newByteArray] 1 0)
+to _planetX_wsRead reg {
+  if (_planetX_rfidExpired) {return -1}
+  local 'buf' ('[data:newByteArray]' 1 0)
   comment 'Match the official WS1850 driver: STOP after the register address.'
-  [sensors:i2cWrite] 40 ([data:makeList] reg) true
-  if (([sensors:i2cRead] 40 buf) != 1) {
+  '[sensors:i2cWrite]' 40 ('[data:makeList]' reg) true
+  if (('[sensors:i2cRead]' 40 buf) != 1) {
     return -1
   }
   return (at 1 buf)
 }
 
-to '_planetX_wsReadBlock' {
+to _planetX_wsReadBlock {
   _planetX_inputEnsureState
-  local 'data' (_planetX_wsWithCRC ([data:makeList] 48 8))
+  local 'data' (_planetX_wsWithCRC ('[data:makeList]' 48 8))
   if ((size data) != 4) {
     return false
   }
@@ -1275,11 +1534,11 @@ to '_planetX_wsReadBlock' {
   if ((at 15 _planetX_inputState) != 16) {
     return false
   }
-  atPut 19 _planetX_inputState ([data:copyFromTo] (at 51 _planetX_inputState) 1 16)
+  atPut 19 _planetX_inputState ('[data:copyFromTo]' (at 51 _planetX_inputState) 1 16)
   return true
 }
 
-to '_planetX_wsReadFifo' {
+to _planetX_wsReadFifo {
   _planetX_inputEnsureState
   local 'count' (_planetX_wsRead 10)
   local 'control' (_planetX_wsRead 12)
@@ -1292,7 +1551,7 @@ to '_planetX_wsReadFifo' {
     atPut 14 _planetX_inputState (((count - 1) * 8) + lastBits)
   }
   atPut 15 _planetX_inputState (minimum 16 (maximum 1 count))
-  atPut 51 _planetX_inputState ([data:newByteArray] (at 15 _planetX_inputState) 0)
+  atPut 51 _planetX_inputState ('[data:newByteArray]' (at 15 _planetX_inputState) 0)
   for i (at 15 _planetX_inputState) {
     local 'value' (_planetX_wsRead 9)
     if (value < 0) {
@@ -1303,20 +1562,20 @@ to '_planetX_wsReadFifo' {
   return true
 }
 
-to '_planetX_wsRequest' {
+to _planetX_wsRequest {
   _planetX_inputEnsureState
   if (not (_planetX_wsWrite 13 7)) {
     return false
   }
-  if (not (_planetX_wsToCard 12 ([data:makeList] 38))) {
+  if (not (_planetX_wsToCard 12 ('[data:makeList]' 38))) {
     return false
   }
   return ((at 14 _planetX_inputState) == 16)
 }
 
-to '_planetX_wsSelect' {
+to _planetX_wsSelect {
   _planetX_inputEnsureState
-  local 'data' ([data:newByteArray] 7 0)
+  local 'data' ('[data:newByteArray]' 7 0)
   atPut 1 data 147
   atPut 2 data 112
   for i 5 {
@@ -1332,11 +1591,11 @@ to '_planetX_wsSelect' {
   return ((at 14 _planetX_inputState) == 24)
 }
 
-to '_planetX_wsToCard' command data {
+to _planetX_wsToCard command data {
   _planetX_inputEnsureState
   atPut 14 _planetX_inputState 0
   atPut 15 _planetX_inputState 0
-  atPut 51 _planetX_inputState ([data:newByteArray] 0)
+  atPut 51 _planetX_inputState ('[data:newByteArray]' 0)
   if (not (_planetX_wsPrepare command data)) {
     return false
   }
@@ -1361,12 +1620,12 @@ to '_planetX_wsToCard' command data {
   return (_planetX_wsReadFifo)
 }
 
-to '_planetX_wsUid' {
+to _planetX_wsUid {
   _planetX_inputEnsureState
   if (not (_planetX_wsWrite 13 0)) {
     return false
   }
-  if (not (_planetX_wsToCard 12 ([data:makeList] 147 32))) {
+  if (not (_planetX_wsToCard 12 ('[data:makeList]' 147 32))) {
     return false
   }
   if ((at 15 _planetX_inputState) != 5) {
@@ -1383,11 +1642,11 @@ to '_planetX_wsUid' {
   if (or (not present) (checksum != (at 5 (at 51 _planetX_inputState)))) {
     return false
   }
-  atPut 18 _planetX_inputState ([data:copyFromTo] (at 51 _planetX_inputState) 1 5)
+  atPut 18 _planetX_inputState ('[data:copyFromTo]' (at 51 _planetX_inputState) 1 5)
   return true
 }
 
-to '_planetX_wsWaitIRQ' reg mask attempts {
+to _planetX_wsWaitIRQ reg mask attempts {
   repeat attempts {
     local 'irq' (_planetX_wsRead reg)
     if (irq < 0) {
@@ -1404,30 +1663,24 @@ to '_planetX_wsWaitIRQ' reg mask attempts {
   return -1
 }
 
-to '_planetX_wsWithCRC' data {
-  if (not (_planetX_wsBits 5 4 false)) {
-    return ([data:newByteArray] 0)
-  }
-  if (not (_planetX_wsBits 10 128 true)) {
-    return ([data:newByteArray] 0)
-  }
+to _planetX_wsWithCRC data {
+  if (not (_planetX_wsBits 5 4 false)) {return ('[data:newByteArray]' 0)}
+  if (not (_planetX_wsBits 10 128 true)) {return ('[data:newByteArray]' 0)}
   for byte data {
-    if (not (_planetX_wsWrite 9 byte)) {
-      return ([data:newByteArray] 0)
-    }
+    if (not (_planetX_wsWrite 9 byte)) {return ('[data:newByteArray]' 0)}
   }
   if (not (_planetX_wsWrite 1 3)) {
-    return ([data:newByteArray] 0)
+    return ('[data:newByteArray]' 0)
   }
   if ((_planetX_wsWaitIRQ 5 4 255) < 0) {
-    return ([data:newByteArray] 0)
+    return ('[data:newByteArray]' 0)
   }
   local 'low' (_planetX_wsRead 34)
   local 'high' (_planetX_wsRead 33)
   if (or (low < 0) (high < 0)) {
-    return ([data:newByteArray] 0)
+    return ('[data:newByteArray]' 0)
   }
-  local 'out' ([data:newByteArray] ((size data) + 2) 0)
+  local 'out' ('[data:newByteArray]' ((size data) + 2) 0)
   for i (size data) {
     atPut i out (at i data)
   }
@@ -1436,17 +1689,15 @@ to '_planetX_wsWithCRC' data {
   return out
 }
 
-to '_planetX_wsWrite' reg value {
-  if (_planetX_rfidExpired) {
-    return false
-  }
-  [sensors:i2cWrite] 40 ([data:makeList] reg value)
+to _planetX_wsWrite reg value {
+  if (_planetX_rfidExpired) {return false}
+  '[sensors:i2cWrite]' 40 ('[data:makeList]' reg value)
   return true
 }
 
-to '_planetX_wsWriteBlock' {
+to _planetX_wsWriteBlock {
   _planetX_inputEnsureState
-  local 'data' (_planetX_wsWithCRC ([data:makeList] 160 8))
+  local 'data' (_planetX_wsWithCRC ('[data:makeList]' 160 8))
   if ((size data) != 4) {
     return false
   }
@@ -1514,7 +1765,7 @@ to planetX_dust port {
   waitMicros 100
   digitalWriteOp ledPin true
   waitMillis 10
-  local 'mv' ([misc:rescale] raw 0 1023 0 4650)
+  local 'mv' ('[misc:rescale]' raw 0 1023 0 4650)
   local 'dust' (((mv - 380) * 5) / 29)
   return (maximum 0 dust)
 }
@@ -1527,6 +1778,27 @@ to planetX_gasValue port gasType {
   return value
 }
 
+to planetX_joystickAnalog axis {
+  local 'value' (_planetX_attentionRequest (_planetX_joystickAnalogCode axis))
+  if (value < 0) {
+    return 0
+  }
+  if (or (axis == 'RY') (axis == 'LY')) {
+    if (value != 0) {value += 1}
+  } else {
+    if (and (value != 128) (value != 0)) {value += 1}
+  }
+  return (value * 4)
+}
+
+to planetX_joystickButton button {
+  local 'code' (_planetX_attentionCode button)
+  if (code == 0) {
+    return false
+  }
+  return ((_planetX_attentionRequest code) == 1)
+}
+
 to planetX_lightSensor port {
   local 'pin' (_planetX_analogPinForPort port)
   local 'value' 0
@@ -1535,9 +1807,9 @@ to planetX_lightSensor port {
   }
   value = (value / 100)
   if (value < 200) {
-    value = ([misc:rescale] value 0 200 0 1600)
+    value = ('[misc:rescale]' value 0 200 0 1600)
   } else {
-    value = ([misc:rescale] value 200 1023 1600 14000)
+    value = ('[misc:rescale]' value 200 1023 1600 14000)
   }
   return (maximum 0 value)
 }
@@ -1575,23 +1847,23 @@ to planetX_noiseSensor port {
   }
   local 'noise' (sumHigh - sumLow)
   if (noise <= 4) {
-    noise = ([misc:rescale] noise 0 4 30 50)
+    noise = ('[misc:rescale]' noise 0 4 30 50)
   } (noise <= 8) {
-    noise = ([misc:rescale] noise 4 8 50 55)
+    noise = ('[misc:rescale]' noise 4 8 50 55)
   } (noise <= 14) {
-    noise = ([misc:rescale] noise 9 14 55 60)
+    noise = ('[misc:rescale]' noise 9 14 55 60)
   } (noise <= 32) {
-    noise = ([misc:rescale] noise 15 32 60 70)
+    noise = ('[misc:rescale]' noise 15 32 60 70)
   } (noise <= 60) {
-    noise = ([misc:rescale] noise 33 60 70 75)
+    noise = ('[misc:rescale]' noise 33 60 70 75)
   } (noise <= 100) {
-    noise = ([misc:rescale] noise 61 100 75 80)
+    noise = ('[misc:rescale]' noise 61 100 75 80)
   } (noise <= 150) {
-    noise = ([misc:rescale] noise 101 150 80 85)
+    noise = ('[misc:rescale]' noise 101 150 80 85)
   } (noise <= 231) {
-    noise = ([misc:rescale] noise 151 231 85 90)
+    noise = ('[misc:rescale]' noise 151 231 85 90)
   } else {
-    noise = ([misc:rescale] noise 231 1023 90 120)
+    noise = ('[misc:rescale]' noise 231 1023 90 120)
   }
   return noise
 }
@@ -1602,12 +1874,12 @@ to planetX_pir port {
 
 to planetX_pm25 port {
   local 'pin' (_planetX_pinForPort port 'B')
-  [sensors:captureStart] pin
+  '[sensors:captureStart]' pin
   local 'start' (millisOp)
-  repeatUntil (or (([sensors:captureCount]) >= 3) ((millisSince start) > 1000)) {
+  repeatUntil (or (('[sensors:captureCount]') >= 3) ((millisSince start) > 1000)) {
     waitMillis 1
   }
-  local 'pulses' ([sensors:captureEnd])
+  local 'pulses' ('[sensors:captureEnd]')
   if ((size pulses) < 2) {
     return 0
   }
@@ -1631,63 +1903,31 @@ to planetX_rfidWriteData text {
 }
 
 to planetX_rtcReadData data {
-  if (not (_planetX_rtcEnsure)) {
-    return 0
-  }
-  if (or (data == 'year') (data == '年')) {
-    return ((minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 6)) 99) + 2000)
-  }
-  if (or (data == 'month') (data == '月')) {
-    return (maximum (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 5)) 12) 1)
-  }
-  if (or (data == 'day') (data == '日')) {
-    return (maximum (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 4)) 31) 1)
-  }
-  if (or (data == 'weekday') (data == '星期')) {
-    return (maximum (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 3)) 7) 1)
-  }
-  if (or (data == 'hour') (data == '时')) {
-    return (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 2)) 23)
-  }
-  if (or (data == 'minute') (data == '分')) {
-    return (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 1)) 59)
-  }
-  if (or (data == 'seconds') (data == '秒')) {
-    return (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 0)) 59)
-  }
+  if (not (_planetX_rtcEnsure)) {return 0}
+  if (or (data == 'year') (data == '年')) {return ((minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 6)) 99) + 2000)}
+  if (or (data == 'month') (data == '月')) {return (maximum (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 5)) 12) 1)}
+  if (or (data == 'day') (data == '日')) {return (maximum (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 4)) 31) 1)}
+  if (or (data == 'weekday') (data == '星期')) {return (maximum (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 3)) 7) 1)}
+  if (or (data == 'hour') (data == '时')) {return (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 2)) 23)}
+  if (or (data == 'minute') (data == '分')) {return (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 1)) 59)}
+  if (or (data == 'seconds') (data == '秒')) {return (minimum (_planetX_rtcHexToDec (_planetX_rtcReadReg 0)) 59)}
   return 0
 }
 
 to planetX_rtcSetData num data {
-  if (not (_planetX_rtcEnsure)) {
-    return
-  }
-  if (or (data == 'year') (data == '年')) {
-    _planetX_rtcWriteReg 6 (_planetX_rtcDecToHex (num % 100))
-  }
-  if (or (data == 'month') (data == '月')) {
-    _planetX_rtcWriteReg 5 (_planetX_rtcDecToHex (num % 13))
-  }
-  if (or (data == 'day') (data == '日')) {
-    _planetX_rtcWriteReg 4 (_planetX_rtcDecToHex (num % 32))
-  }
-  if (or (data == 'weekday') (data == '星期')) {
-    _planetX_rtcWriteReg 3 (_planetX_rtcDecToHex (num % 8))
-  }
-  if (or (data == 'hour') (data == '时')) {
-    _planetX_rtcWriteReg 2 (_planetX_rtcDecToHex (num % 24))
-  }
-  if (or (data == 'minute') (data == '分')) {
-    _planetX_rtcWriteReg 1 (_planetX_rtcDecToHex (num % 60))
-  }
-  if (or (data == 'seconds') (data == '秒')) {
-    _planetX_rtcWriteReg 0 (_planetX_rtcDecToHex (num % 60))
-  }
+  if (not (_planetX_rtcEnsure)) {return}
+  if (or (data == 'year') (data == '年')) {_planetX_rtcWriteReg 6 (_planetX_rtcDecToHex (num % 100))}
+  if (or (data == 'month') (data == '月')) {_planetX_rtcWriteReg 5 (_planetX_rtcDecToHex (num % 13))}
+  if (or (data == 'day') (data == '日')) {_planetX_rtcWriteReg 4 (_planetX_rtcDecToHex (num % 32))}
+  if (or (data == 'weekday') (data == '星期')) {_planetX_rtcWriteReg 3 (_planetX_rtcDecToHex (num % 8))}
+  if (or (data == 'hour') (data == '时')) {_planetX_rtcWriteReg 2 (_planetX_rtcDecToHex (num % 24))}
+  if (or (data == 'minute') (data == '分')) {_planetX_rtcWriteReg 1 (_planetX_rtcDecToHex (num % 60))}
+  if (or (data == 'seconds') (data == '秒')) {_planetX_rtcWriteReg 0 (_planetX_rtcDecToHex (num % 60))}
   _planetX_rtcStart
 }
 
 to planetX_soilHumidity port {
-  local 'value' ([misc:rescale] (analogReadOp (_planetX_analogPinForPort port)) 0 1023 0 100)
+  local 'value' ('[misc:rescale]' (analogReadOp (_planetX_analogPinForPort port)) 0 1023 0 100)
   return (maximum 0 (minimum (100 - value) 100))
 }
 
@@ -1784,74 +2024,20 @@ to planetX_trimpot port {
   return (analogReadOp (_planetX_analogPinForPort port))
 }
 
-to '_planetX_sr04PulseWidth' trig echo polling {
-  comment 'Configure echo before triggering; wait for an old echo to finish.'
-  digitalWriteOp trig false
-  local 'start' (millisOp)
-  repeatUntil (not (digitalReadOp echo 'none')) {
-    if ((millisSince start) > 25) {
-      return 0
-    }
-  }
-  if (not polling) {
-    [sensors:captureStart] echo
-  }
-  waitMicros 2
-  digitalWriteOp trig true
-  comment '10 us stays in the VM busy wait; 50 us yields to other tasks.'
-  waitMicros 10
-  digitalWriteOp trig false
-  start = (millisOp)
-  if polling {
-    comment 'Nordic interrupt capture is unreliable on some edge pins. Read GPIO directly.'
-    repeatUntil (digitalReadOp echo 'none') {
-      if ((millisSince start) > 25) {
-        return 0
-      }
-    }
-    local 'rise' (microsOp)
-    repeatUntil (not (digitalReadOp echo 'none')) {
-      if ((microsSince rise) > 25000) {
-        return 0
-      }
-    }
-    return (microsSince rise)
-  }
-  repeatUntil (([sensors:captureCount]) >= 2) {
-    if ((millisSince start) > 25) {
-      exitLoop
-    }
-    waitMillis 1
-  }
-  local 'pulses' ([sensors:captureEnd])
-  if (not (isType pulses 'list')) {
-    return 0
-  }
-  if ((size pulses) < 2) {
-    return 0
-  }
-  if ((at 1 pulses) >= 0) {
-    return 0
-  }
-  return (maximum 0 (at 2 pulses))
-}
-
 to planetX_ultrasoundSensor port unit {
   _planetX_inputEnsureState
   local 'trig' (_planetX_pinForPort port 'A')
   local 'echo' (_planetX_pinForPort port 'B')
   if ((at 4 _planetX_inputState) == 0) {
-    atPut 4 _planetX_inputState ([data:makeList])
+    atPut 4 _planetX_inputState ('[data:makeList]')
   }
   local 'entry' 0
   for item (at 4 _planetX_inputState) {
-    if ((at 1 item) == trig) {
-      entry = item
-    }
+    if ((at 1 item) == trig) {entry = item}
   }
   if (entry == 0) {
-    entry = ([data:makeList] trig 400 9 -61)
-    [data:addLast] entry (at 4 _planetX_inputState)
+    entry = ('[data:makeList]' trig 400 9 -61)
+    '[data:addLast]' entry (at 4 _planetX_inputState)
   }
   comment 'Allow 60 ms recovery after each read; 1 ms covers clock rounding.'
   local 'elapsed' (millisSince (at 4 entry))
@@ -1888,7 +2074,7 @@ to planetX_ultrasoundSensor port unit {
 
 to planetX_uvLevel port {
   local 'value' (minimum (analogReadOp (_planetX_analogPinForPort port)) 625)
-  return ([misc:rescale] value 0 625 0 15)
+  return ('[misc:rescale]' value 0 625 0 15)
 }
 
 to planetX_waterLevel port optionalSpeed {
@@ -1911,385 +2097,7 @@ to planetX_waterLevel port optionalSpeed {
     }
   }
   local 'rawValue' (total / sampleCount)
-  local 'value' ([misc:rescale] rawValue 50 600 0 100)
+  local 'value' ('[misc:rescale]' rawValue 50 600 0 100)
   return (maximum 0 (minimum value 100))
 }
 
-to _planetX_rfidSCLHigh {
-  _planetX_inputEnsureState
-  local 'start' (millisOp)
-  repeatUntil (digitalReadOp 19 'up') {
-    if ((millisSince start) >= 25) {
-      atPut 59 _planetX_inputState false
-      return false
-    }
-    waitMicros 2
-  }
-  return true
-}
-
-to _planetX_rfidStartBus {
-  local 'released' (digitalReadOp 20 'up')
-  if (not (_planetX_rfidSCLHigh)) {
-    return false
-  }
-  if (not (digitalReadOp 20 'up')) {
-    return false
-  }
-  waitMicros 5
-  digitalWriteOp 20 false
-  comment 'Hold START for 200 us to allow PN532 I2C wakeup before the address.'
-  waitMicros 200
-  digitalWriteOp 19 false
-  return true
-}
-
-to _planetX_rfidStopBus {
-  digitalWriteOp 19 false
-  digitalWriteOp 20 false
-  local 'released' (_planetX_rfidSCLHigh)
-  waitMicros 5
-  released = (digitalReadOp 20 'up')
-  waitMicros 5
-}
-
-to _planetX_rfidWriteByte byte {
-  local 'mask' 128
-  repeat 8 {
-    if ((byte & mask) == 0) {
-      digitalWriteOp 20 false
-    } else {
-      local 'released' (digitalReadOp 20 'up')
-    }
-    waitMicros 5
-    if (not (_planetX_rfidSCLHigh)) {
-      return false
-    }
-    waitMicros 5
-    digitalWriteOp 19 false
-    mask = (mask >> 1)
-  }
-  local 'released' (digitalReadOp 20 'up')
-  waitMicros 5
-  if (not (_planetX_rfidSCLHigh)) {
-    return false
-  }
-  local 'ack' (not (digitalReadOp 20 'up'))
-  digitalWriteOp 19 false
-  return ack
-}
-
-to _planetX_rfidReadByte ack {
-  local 'released' (digitalReadOp 20 'up')
-  local 'byte' 0
-  repeat 8 {
-    waitMicros 5
-    if (not (_planetX_rfidSCLHigh)) {
-      return 255
-    }
-    byte = (byte << 1)
-    if (digitalReadOp 20 'up') {
-      byte += 1
-    }
-    digitalWriteOp 19 false
-  }
-  if ack {
-    digitalWriteOp 20 false
-  }
-  waitMicros 5
-  if (not (_planetX_rfidSCLHigh)) {
-    return 255
-  }
-  waitMicros 5
-  digitalWriteOp 19 false
-  released = (digitalReadOp 20 'up')
-  return byte
-}
-
-to _planetX_rfidRecover {
-  _planetX_inputEnsureState
-  atPut 59 _planetX_inputState true
-  local 'released' (digitalReadOp 20 'up')
-  repeat 9 {
-    digitalWriteOp 19 false
-    waitMicros 5
-    if (not (_planetX_rfidSCLHigh)) {
-      return
-    }
-    waitMicros 5
-  }
-  _planetX_rfidStopBus
-}
-
-to _planetX_rfidFirmwareOK frame {
-  if ((size frame) != 14) {
-    return false
-  }
-  local 'header' ([data:makeList] 1 0 0 255 6 250 213 3 50)
-  for i 9 {
-    if ((at i frame) != (at i header)) {
-      return false
-    }
-  }
-  local 'checksum' 0
-  for i 7 {
-    checksum += (at (i + 6) frame)
-  }
-  return (and ((checksum & 255) == 0) ((at 14 frame) == 0))
-}
-
-to '_planetX_rfidBusRead' buffer {
-  _planetX_inputEnsureState
-  if ((at 56 _planetX_inputState) == 0) {
-    return ([sensors:i2cRead] 36 buffer)
-  }
-  atPut 'all' buffer 255
-  if (not (_planetX_rfidStartBus)) {
-    _planetX_rfidStopBus
-    return 0
-  }
-  if (not (_planetX_rfidWriteByte 73)) {
-    _planetX_rfidStopBus
-    return 0
-  }
-  for i (size buffer) {
-    atPut i buffer (_planetX_rfidReadByte (i < (size buffer)))
-    if (not (at 59 _planetX_inputState)) {
-      exitLoop
-    }
-  }
-  _planetX_rfidStopBus
-  if (not (at 59 _planetX_inputState)) {
-    return 0
-  }
-  return (size buffer)
-}
-
-to '_planetX_rfidBusWrite' frame {
-  _planetX_inputEnsureState
-  if ((at 56 _planetX_inputState) == 0) {
-    [sensors:i2cWrite] 36 frame true
-    return true
-  }
-  if (not (_planetX_rfidStartBus)) {
-    _planetX_rfidStopBus
-    return false
-  }
-  if (not (_planetX_rfidWriteByte 72)) {
-    _planetX_rfidStopBus
-    return false
-  }
-  for byte frame {
-    if (not (_planetX_rfidWriteByte byte)) {
-      _planetX_rfidStopBus
-      return false
-    }
-  }
-  _planetX_rfidStopBus
-  return (at 59 _planetX_inputState)
-}
-
-to '_planetX_rfidSoftBegin' {
-  _planetX_inputEnsureState
-  if ((boardType) != 'micro:bit v2') {
-    return false
-  }
-  if (_planetX_rfidExpired) {
-    return false
-  }
-  atPut 56 _planetX_inputState 1
-  atPut 57 _planetX_inputState 1
-  atPut 52 _planetX_inputState 'firmware'
-  atPut 53 _planetX_inputState ''
-  comment 'Park both idle TWIM signals on unused P0 to free P20/P19 without touching any J port.'
-  [sensors:i2cSetPins] 0 0
-  _planetX_rfidRecover
-  if (not (at 59 _planetX_inputState)) {
-    atPut 53 _planetX_inputState 'SCL timeout'
-    return false
-  }
-  repeat 3 {
-    if (_planetX_rfidExpired) {
-      atPut 53 _planetX_inputState 'operation timeout'
-      return false
-    }
-    waitMillis 100
-    if (_planetX_rfidWriteAndRead ([data:makeList] 0 0 255 2 254 212 2 42 0) 14) {
-      if (_planetX_rfidFirmwareOK (at 17 _planetX_inputState)) {
-        atPut 58 _planetX_inputState true
-        atPut 53 _planetX_inputState ''
-        return true
-      }
-      atPut 53 _planetX_inputState 'firmware frame'
-    }
-  }
-  return false
-}
-
-to '_planetX_rfidSoftEnd' {
-  _planetX_inputEnsureState
-  if ((at 56 _planetX_inputState) != 1) {
-    return
-  }
-  _planetX_rfidStopBus
-  [sensors:i2cSetPins] 20 19
-  local 'released' (digitalReadOp 0)
-  atPut 56 _planetX_inputState 0
-  _planetX_i2cSetClock
-}
-
-to '_planetX_rfidTryPn' operation {
-  _planetX_inputEnsureState
-  if (_planetX_rfidPnOperation operation) {
-    return true
-  }
-  if (or ((boardType) != 'micro:bit v2') ((at 56 _planetX_inputState) == 1)) {
-    return false
-  }
-  local 'transportError' (or ((at 53 _planetX_inputState) == 'ACK timeout') (or ((at 53 _planetX_inputState) == 'ACK frame') ((at 53 _planetX_inputState) == 'response timeout')))
-  comment 'Never replay a card write after its result becomes uncertain.'
-  if (or (not transportError) ((at 52 _planetX_inputState) == 'write8')) {
-    return false
-  }
-  if (not (_planetX_rfidSoftBegin)) {
-    return false
-  }
-  return (_planetX_rfidPnOperation operation)
-}
-
-to planetX_joystickAnalog axis {
-  local 'value' (_planetX_attentionRequest (_planetX_joystickAnalogCode axis))
-  if (value < 0) {
-    return 0
-  }
-  if (or (axis == 'RY') (axis == 'LY')) {
-    if (value != 0) {
-      value += 1
-    }
-  } else {
-    if (and (value != 128) (value != 0)) {
-      value += 1
-    }
-  }
-  return (value * 4)
-}
-
-to planetX_joystickButton button {
-  local 'code' (_planetX_attentionCode button)
-  if (code == 0) {
-    return false
-  }
-  return ((_planetX_attentionRequest code) == 1)
-}
-
-to '_planetX_attentionCode' button {
-  if (button == '⬆') {
-    return 5
-  }
-  if (button == '⬇') {
-    return 7
-  }
-  if (button == '⬅') {
-    return 8
-  }
-  if (button == '➡') {
-    return 6
-  }
-  if (button == '▷') {
-    return 13
-  }
-  if (button == '☐') {
-    return 16
-  }
-  if (button == '𐤏') {
-    return 14
-  }
-  if (button == '⨉') {
-    return 15
-  }
-  if (button == 'L1') {
-    return 11
-  }
-  if (button == 'R1') {
-    return 12
-  }
-  if (button == 'L2') {
-    return 9
-  }
-  if (button == 'R2') {
-    return 10
-  }
-  if (button == 'SELECT') {
-    return 1
-  }
-  if (button == 'START') {
-    return 4
-  }
-  if (button == 'L3') {
-    return 2
-  }
-  if (button == 'R3') {
-    return 3
-  }
-  return 0
-}
-
-to '_planetX_attentionReadByte' {
-  local 'response' ([data:newByteArray] 1 0)
-  if (([sensors:i2cRead] 8 response) != 1) {
-    return -1
-  }
-  return (at 1 response)
-}
-
-to '_planetX_attentionRequest' command {
-  _planetX_inputEnsureState
-  if (not (_planetX_i2cAcquire)) {
-    return -1
-  }
-  local 'board' (boardType)
-  local 'pace' (or (board == 'micro:bit v2') (board == 'micro:bit'))
-  if (and pace (at 1 _planetX_inputState)) {
-    comment 'A 10 ms gap improved sequential micro:bit reads in the hardware comparison. Recheck under the FIFO lock so parallel callers cannot bypass the gap.'
-    local 'remaining' (10 - (millisSince (at 2 _planetX_inputState)))
-    if (remaining > 0) {
-      waitMillis remaining
-    }
-  }
-  _planetX_i2cSetClock
-  local 'value' -1
-  if (_planetX_attentionWaitReady) {
-    [sensors:i2cWrite] 8 command
-    value = (_planetX_attentionReadByte)
-  }
-  if pace {
-    atPut 2 _planetX_inputState (millisOp)
-    atPut 1 _planetX_inputState true
-  }
-  _planetX_i2cRelease
-  return value
-}
-
-to '_planetX_attentionWaitReady' {
-  local 'start' (millisOp)
-  repeatUntil ((_planetX_attentionReadByte) == 16) {
-    if ((millisSince start) >= 250) {
-      return false
-    }
-    waitMillis 1
-  }
-  return true
-}
-
-to '_planetX_joystickAnalogCode' axis {
-  if (axis == 'RX') {
-    return 25
-  }
-  if (axis == 'RY') {
-    return 26
-  }
-  if (axis == 'LY') {
-    return 28
-  }
-  return 27
-}

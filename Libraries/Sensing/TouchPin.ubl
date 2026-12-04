@@ -1,9 +1,9 @@
 module TouchPin Input
 author MicroBlocks
-version 1 0 
+version 1 0
 description 'Capacitive pin touch sensing for micro:bit, Calliope mini, and other boards with touch pins. Works with pins that have 1M ohm external pullup resistors.
 '
-variables _touchPin_isTouched _touchPin_releaseCount 
+variables _touchPin_isTouched _touchPin_releaseCount
 
   spec 'r' 'touchPin_pinTouched' 'pin _ touched' 'num' 0
   spec 'r' 'touchPin_logoTouched' 'logo touched'

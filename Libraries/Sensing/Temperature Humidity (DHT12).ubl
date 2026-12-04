@@ -1,7 +1,7 @@
 module 'Temperature Humidity (DHT12)' Input
 author MicroBlocks
-version 1 1 
-tags environmental temperature humidity d1mini 
+version 1 1
+tags environmental temperature humidity d1mini
 description 'Support for the DHT12 sensor, I2C version.
 
 This is the one that comes as a shield for the WEMOS D1 Mini.
@@ -11,7 +11,7 @@ Reads temperature in °C and humidity as a percentage.
 Both values are returned as a list with the first item as the integer part and the second item as the fractional part.
 For instance, a temperature of 33.12°C will be returned as a list with 33 as the first item and 12 as the second item.
 '
-variables '_DHT data' 
+variables '_DHT data'
 
   spec 'r' 'DHT humidity' 'DHT humidity'
   spec 'r' 'DHT temperature' 'DHT temperature'

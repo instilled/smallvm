@@ -1,9 +1,9 @@
 module 'SmartIoT Space' Comm
 author MicroBlocks
-version 1 0 
-depends WiFi '_HTTP client' 
-tags iot cloud internet elecfreaks smartiot network dashboard 
-choices smartiot_switchMenu on off 
+version 1 0
+depends WiFi '_HTTP client'
+tags iot cloud internet elecfreaks smartiot network dashboard
+choices smartiot_switchMenu on off
 description 'Send data to the ELECFREAKS SmartIoT cloud (smartiot.space) and read its on/off switch.
 
 Sign in at smartiot.space, create a device, and copy your user token and the device''s topic. Connect to WiFi first, then use the connect block.
@@ -11,7 +11,7 @@ Sign in at smartiot.space, create a device, and copy your user token and the dev
 Upload up to eight numbers at once and see them as charts on the SmartIoT site. To react when someone flips the switch on the site, use ( SmartIoT switch on ) in a "when" block and end the script with "wait until" the switch changes back, so it runs once per flip. Or use ( when SmartIoT switch _ send broadcast _ ) and "when I receive" scripts.
 
 SmartIoT uses plain HTTP on port 8080, so the token is not encrypted and some school networks may block it.'
-variables _smartiot_userToken _smartiot_topicName _smartiot_server _smartiot_serverPort _smartiot_isConnected _smartiot_data _smartiot_reply _smartiot_busy _smartiot_lastUpload _smartiot_lastPoll _smartiot_switchOn _smartiot_listeners 
+variables _smartiot_userToken _smartiot_topicName _smartiot_server _smartiot_serverPort _smartiot_isConnected _smartiot_data _smartiot_reply _smartiot_busy _smartiot_lastUpload _smartiot_lastPoll _smartiot_switchOn _smartiot_listeners
 
   spec ' ' 'smartiot switch broadcast' 'when SmartIoT switch _ send broadcast _' 'menu.smartiot_switchMenu str' 'on' ''
   spec ' ' 'smartiot connect' 'connect SmartIoT with usertoken _ topic _' 'str str' 'YourUserToken' '1'
@@ -47,9 +47,9 @@ to '_smartiot get' path {
   if (_smartiot_server == 0) {
     'smartiot set server' 'www.smartiot.space' 8080
   }
-  local 'response' ('_request_url' ('[data:join]' _smartiot_server path) 'GET' '' _smartiot_serverPort false)
+  local 'response' (_request_url ('[data:join]' _smartiot_server path) 'GET' '' _smartiot_serverPort false)
   _smartiot_busy = false
-  return ('_httpResponseBody' response)
+  return (_httpResponseBody response)
 }
 
 to '_smartiot poll switch' {

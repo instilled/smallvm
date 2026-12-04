@@ -1,6 +1,6 @@
 module Touch Input
 author MicroBlocks
-version 1 15 
+version 1 15
 description 'Support for one or two MPR121 12-channel i2c touch sensors.
 Detects MPR121 chips at I2C addresses 90 and, optionally 91 or 92 to handle up to 24 touch pins.
 '
@@ -21,7 +21,7 @@ variables _touch_pinCount _touch_state _touch_isTouched _touch_eventPending _tou
   spec ' ' '_touch_setRegister' '_touch_setRegister _ to _' 'auto auto' 'hex register' 'hex value'
   spec 'r' '_touch_readState' '_touch_readState _' 'num' 90
 
-to '_touch_init' {
+to _touch_init {
   if (isType _touch_isTouched 'list') {
     comment 'Already initialized.'
     return 0
@@ -48,44 +48,44 @@ multiple calls to _touch_init at startup'
   _touch_last_released_pin = -1
   comment 'Soft reset -- sets all registers to defaults
 and turns off pin sensing'
-  '_touch_setRegister' '0x80' '0x63'
+  _touch_setRegister '0x80' '0x63'
   waitMillis 5
   comment 'Set filter parameters'
-  '_touch_setRegister' '0x2B' '0x01'
-  '_touch_setRegister' '0x2C' '0x01'
-  '_touch_setRegister' '0x2D' '0x10'
-  '_touch_setRegister' '0x2E' '0x20'
-  '_touch_setRegister' '0x2F' '0x01'
-  '_touch_setRegister' '0x30' '0x01'
-  '_touch_setRegister' '0x31' '0x10'
-  '_touch_setRegister' '0x32' '0x20'
-  '_touch_setRegister' '0x33' '0x01'
-  '_touch_setRegister' '0x34' '0x10'
-  '_touch_setRegister' '0x35' '0xFF'
+  _touch_setRegister '0x2B' '0x01'
+  _touch_setRegister '0x2C' '0x01'
+  _touch_setRegister '0x2D' '0x10'
+  _touch_setRegister '0x2E' '0x20'
+  _touch_setRegister '0x2F' '0x01'
+  _touch_setRegister '0x30' '0x01'
+  _touch_setRegister '0x31' '0x10'
+  _touch_setRegister '0x32' '0x20'
+  _touch_setRegister '0x33' '0x01'
+  _touch_setRegister '0x34' '0x10'
+  _touch_setRegister '0x35' '0xFF'
   comment 'Init debounce and config registers'
-  '_touch_setRegister' '0x5B' '0x11'
-  '_touch_setRegister' '0x5C' '0xFF'
-  '_touch_setRegister' '0x5D' '0x30'
+  _touch_setRegister '0x5B' '0x11'
+  _touch_setRegister '0x5C' '0xFF'
+  _touch_setRegister '0x5D' '0x30'
   comment 'Set touch/release thresholds'
   local 'touchThreshold' 40
   local 'releaseThreshold' 20
   for i 12 {
     local 'reg' ((hexToInt '40') + (2 * i))
-    '_touch_setRegister' (reg - 1) touchThreshold
-    '_touch_setRegister' reg releaseThreshold
+    _touch_setRegister (reg - 1) touchThreshold
+    _touch_setRegister reg releaseThreshold
   }
   comment 'Start tracking all inputs (proximity detection disabled)'
-  '_touch_setRegister' '0x5E' '0xCC'
+  _touch_setRegister '0x5E' '0xCC'
 }
 
-to '_touch_readState' addr {
+to _touch_readState addr {
   '[sensors:i2cWrite]' addr ('[data:makeList]' 0)
   local 'bytes' (newList 2)
   '[sensors:i2cRead]' addr bytes
   return (((at 2 bytes) << 8) | (at 1 bytes))
 }
 
-to '_touch_setRegister' reg value {
+to _touch_setRegister reg value {
   local 'addr1' 90
   if (isType reg 'string') {
     reg = (hexToInt reg)
@@ -99,14 +99,14 @@ to '_touch_setRegister' reg value {
   }
 }
 
-to '_touch_update' {
-  '_touch_init'
+to _touch_update {
+  _touch_init
   _touch_state = 0
   if (_touch_pinCount > 0) {
-    _touch_state = ('_touch_readState' 90)
+    _touch_state = (_touch_readState 90)
   }
   if (_touch_pinCount > 12) {
-    _touch_state = ((('_touch_readState' _touch_reg2) << 12) | _touch_state)
+    _touch_state = (((_touch_readState _touch_reg2) << 12) | _touch_state)
   }
   for i _touch_pinCount {
     local 'isTouchedNow' ((_touch_state & (1 << (i - 1))) != 0)
@@ -120,28 +120,28 @@ to '_touch_update' {
 }
 
 to touch_isTouched pin {
-  '_touch_init'
+  _touch_init
   if (or (pin < 1) (pin > _touch_pinCount)) {
     return (booleanConstant false)
   }
-  '_touch_update'
+  _touch_update
   return ((_touch_state & (1 << (pin - 1))) != 0)
 }
 
 to touch_last_released_pin {
   comment 'Return the pin that triggered the last release event.'
-  '_touch_init'
+  _touch_init
   return _touch_last_released_pin
 }
 
 to touch_last_touched_pin {
   comment 'Return the pin that triggered the last touch event.'
-  '_touch_init'
+  _touch_init
   return _touch_last_touched_pin
 }
 
 to touch_release_event {
-  '_touch_update'
+  _touch_update
   for i _touch_pinCount {
     if (and (at i _touch_eventPending) ((_touch_state & (1 << (i - 1))) == 0)) {
       atPut i _touch_eventPending (booleanConstant false)
@@ -154,7 +154,7 @@ to touch_release_event {
 }
 
 to touch_state_string {
-  '_touch_update'
+  _touch_update
   local 'pin states' ('[data:makeList]')
   for i _touch_pinCount {
     if ((_touch_state & (1 << (i - 1))) != 0) {
@@ -167,7 +167,7 @@ to touch_state_string {
 }
 
 to touch_touch_event {
-  '_touch_update'
+  _touch_update
   for i _touch_pinCount {
     if (and (at i _touch_eventPending) ((_touch_state & (1 << (i - 1))) != 0)) {
       atPut i _touch_eventPending (booleanConstant false)

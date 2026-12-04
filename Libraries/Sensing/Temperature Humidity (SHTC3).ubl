@@ -1,6 +1,6 @@
 module 'Temperature Humidity (SHTC3)' Input
 author MicroBlocks
-version 1 4 
+version 1 4
 description 'Support for the SHTC3 temperature and relative humidity sensor.'
 
   spec 'r' 'shtc3_temperature' 'SHTC3 temperature (°C)'
@@ -10,7 +10,7 @@ description 'Support for the SHTC3 temperature and relative humidity sensor.'
   spec 'r' '_shtc3_read' '_shtc3_read'
   spec 'r' '_shtc3_crcOkay' '_shtc3_crcOkay _ _ _' 'num num num' 0 0 0
 
-to '_shtc3_crcOkay' b1 b2 b3 {
+to _shtc3_crcOkay b1 b2 b3 {
   local 'crc' 255
   for i 2 {
     if (1 == i) {
@@ -29,12 +29,12 @@ to '_shtc3_crcOkay' b1 b2 b3 {
   return (0 == (crc ^ b3))
 }
 
-to '_shtc3_read' {
+to _shtc3_read {
   local 'SHTC addr' (hexToInt '70')
   comment 'Wakeup'
-  '_shtc3_send_cmd' (hexToInt '3517')
+  _shtc3_send_cmd (hexToInt '3517')
   comment 'Read data, temperature first. Do not use clock stretching; it blocks the CPU for ~12 msecs!'
-  '_shtc3_send_cmd' (hexToInt '7866')
+  _shtc3_send_cmd (hexToInt '7866')
   waitMillis 13
   local 'sixBytes' (newList 6)
   '[sensors:i2cRead]' (v 'SHTC addr') sixBytes
@@ -42,16 +42,16 @@ to '_shtc3_read' {
   return sixBytes
 }
 
-to '_shtc3_send_cmd' cmd {
+to _shtc3_send_cmd cmd {
   local 'SHTC addr' (hexToInt '70')
   '[sensors:i2cWrite]' (v 'SHTC addr') ('[data:makeList]' ((cmd >> 8) & 255) (cmd & 255))
 }
 
 to shtc3_humidity {
-  local 'data' ('_shtc3_read')
+  local 'data' (_shtc3_read)
   local 'high' (at 4 data)
   local 'low' (at 5 data)
-  if (not ('_shtc3_crcOkay' high low (at 6 data))) {
+  if (not (_shtc3_crcOkay high low (at 6 data))) {
     return 0
   }
   local 'humidity' ((100 * ((high << 8) | low)) >> 16)
@@ -63,10 +63,10 @@ to shtc3_humidity {
 }
 
 to shtc3_temperature {
-  local 'data' ('_shtc3_read')
+  local 'data' (_shtc3_read)
   local 'high' (at 1 data)
   local 'low' (at 2 data)
-  if (not ('_shtc3_crcOkay' high low (at 3 data))) {
+  if (not (_shtc3_crcOkay high low (at 3 data))) {
     return 0
   }
   local 'temperature' (((175 * ((high << 8) | low)) >> 16) - 45)

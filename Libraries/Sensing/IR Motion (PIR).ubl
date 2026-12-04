@@ -1,9 +1,9 @@
 module 'IR Motion (PIR)' Input
 author MicroBlocks
-version 1 1 
-tags sensor motion presence 
+version 1 1
+tags sensor motion presence
 description 'Detect motion with a passive infrared (PIR) sensor.'
-variables _PIRs 
+variables _PIRs
 
   spec 'r' 'PIR' 'PIR at pin _ detected movement' 'auto' '10'
   spec 'r' '_PIR' '_PIR at pin _' 'auto' '10'
@@ -12,10 +12,10 @@ variables _PIRs
 to PIR pin {
   sendBroadcast '_pirLoop'
   waitUntil (_PIRs != 0)
-  return (at 2 ('_PIR' pin))
+  return (at 2 (_PIR pin))
 }
 
-to '_PIR' pin {
+to _PIR pin {
   for PIR _PIRs {
     if ((at 1 PIR) == pin) {return PIR}
   }
@@ -24,7 +24,7 @@ to '_PIR' pin {
   return PIR
 }
 
-to '_pirLoop' {
+to _pirLoop {
   if (_PIRs == 0) {_PIRs = ('[data:makeList]')}
   forever {
     for PIR _PIRs {

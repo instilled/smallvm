@@ -1,12 +1,12 @@
 module 'Distance (VL6180x)' Input
 author 'José García Yeste'
-version 1 1 
-tags sensor distance 
+version 1 1
+tags sensor distance
 description 'Support for VL6180x distance sensor.
 
 Based on:
 https://github.com/adafruit/Adafruit_VL6180X'
-variables '_vl6180x initalized' 
+variables '_vl6180x initalized'
 
   spec 'r' 'vl6180x connected' 'vl6180x connected'
   spec 'r' 'vl6180x read mm' 'vl6180x read (mm)'

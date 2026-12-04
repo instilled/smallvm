@@ -1,6 +1,6 @@
 module 'Soil Moisture (Adafruit)'
 author unknown
-version 1 0 
+version 1 0
 description 'Support for the Adafruit I2C Capacitive Soil Moisture sensor.
 https://www.adafruit.com/product/4026
 

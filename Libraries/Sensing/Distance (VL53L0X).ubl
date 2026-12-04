@@ -1,7 +1,7 @@
 module 'Distance (VL53L0X)' Input
 author 'José García Yeste'
-version 1 2 
-tags sensor distance 
+version 1 2
+tags sensor distance
 description 'Support for VL53L0X distance sensor.
 TOF laser based.
 Range 3-200mm.
