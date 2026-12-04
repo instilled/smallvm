@@ -1,11 +1,11 @@
 module NeoPixel Output
 author MicroBlocks
-version 1 16 
+version 1 16
 description 'Control NeoPixel (WS2812) RGB LED strips and rings.
 
 Visit our [wiki](https://wiki.microblocks.fun/en/libraries "wiki") for more information.
 '
-variables _np_pixels _np_pin _np_hasWhite 
+variables _np_pixels _np_pin _np_hasWhite
 
   spec ' ' 'neoPixelAttach' 'attach _ LED NeoPixel strip to pin _ : has white _' 'num auto bool' 10 '' false
   spec ' ' 'setNeoPixelColors10' 'set NeoPixels _ _ _ _ _ _ _ _ _ _' 'color color color color color color color color color color'
@@ -32,30 +32,30 @@ variables _np_pixels _np_pin _np_hasWhite
   spec ' ' '_NeoPixel_shift_hue' '_NeoPixel_shift_hue of _ by _' 'auto auto' '10' '10'
 
 to NeoPixel_brighten i delta {
-  '_NeoPixel_increaseRGB' i delta
-  '_NeoPixel_update'
+  _NeoPixel_increaseRGB i delta
+  _NeoPixel_update
 }
 
 to NeoPixel_brighten_all delta {
   for i (size _np_pixels) {
-    '_NeoPixel_increaseRGB' i delta
+    _NeoPixel_increaseRGB i delta
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to NeoPixel_shift_all_colors delta {
   for i (size _np_pixels) {
-    '_NeoPixel_shift_hue' i delta
+    _NeoPixel_shift_hue i delta
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to NeoPixel_shift_color i delta {
-  '_NeoPixel_shift_hue' i delta
-  '_NeoPixel_update'
+  _NeoPixel_shift_hue i delta
+  _NeoPixel_update
 }
 
-to '_NeoPixel_ensureInitialized' {
+to _NeoPixel_ensureInitialized {
   if (_np_pixels == 0) {if (or ((boardType) == 'M5Atom-Matrix') (or ((boardType) == 'Mbits') ((boardType) == 'micro:STEAMakers'))) {
     neoPixelAttach 25 '' false
   } ((boardType) == 'D1-Mini') {
@@ -70,7 +70,7 @@ to '_NeoPixel_ensureInitialized' {
   }}
 }
 
-to '_NeoPixel_increaseRGB' i delta {
+to _NeoPixel_increaseRGB i delta {
   if (or (i < 1) (i > (size _np_pixels))) {return}
   local 'rgb' (at i _np_pixels)
   if (rgb != 0) {
@@ -82,8 +82,8 @@ to '_NeoPixel_increaseRGB' i delta {
   }
 }
 
-to '_NeoPixel_rotate' left {
-  '_NeoPixel_ensureInitialized'
+to _NeoPixel_rotate left {
+  _NeoPixel_ensureInitialized
   local 'length' (size _np_pixels)
   if left {
     local 'first' (at 1 _np_pixels)
@@ -100,7 +100,7 @@ to '_NeoPixel_rotate' left {
   }
 }
 
-to '_NeoPixel_shift_hue' i delta {
+to _NeoPixel_shift_hue i delta {
   if (or (i < 1) (i > (size _np_pixels))) {return}
   local 'rgb' (at i _np_pixels)
   if (rgb != 0) {
@@ -111,7 +111,7 @@ to '_NeoPixel_shift_hue' i delta {
   }
 }
 
-to '_NeoPixel_update' {
+to _NeoPixel_update {
   comment 'NeoPixel pin and hasWhite may have been changed by another library.'
   '[display:neoPixelSetPin]' _np_pin _np_hasWhite
   '[display:neoPixelSend]' _np_pixels
@@ -119,9 +119,9 @@ to '_NeoPixel_update' {
 }
 
 to clearNeoPixels {
-  '_NeoPixel_ensureInitialized'
+  _NeoPixel_ensureInitialized
   atPut 'all' _np_pixels 0
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to colorFromRGB r g b {
@@ -145,9 +145,9 @@ to neoPixelAttach number pinNumber optionalHasWhite {
 }
 
 to neoPixelSetAllToColor color {
-  '_NeoPixel_ensureInitialized'
+  _NeoPixel_ensureInitialized
   atPut 'all' _np_pixels color
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to neoPixel_colorSwatch color {
@@ -167,38 +167,38 @@ to randomColor {
 }
 
 to rotateNeoPixelsBy n {
-  '_NeoPixel_ensureInitialized'
+  _NeoPixel_ensureInitialized
   local 'rotateLeft' (n < 0)
   if (or ((boardType) == 'CircuitPlayground') ((boardType) == 'CircuitPlayground Bluefruit')) {
     rotateLeft = (n > 0)
   }
   repeat (absoluteValue n) {
-    '_NeoPixel_rotate' rotateLeft
+    _NeoPixel_rotate rotateLeft
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to setNeoPixelColor i color {
-  '_NeoPixel_ensureInitialized'
+  _NeoPixel_ensureInitialized
   if (and (1 <= i) (i <= (size _np_pixels))) {
     atPut i _np_pixels color
-    '_NeoPixel_update'
+    _NeoPixel_update
   }
 }
 
 to setNeoPixelColors10 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 {
-  '_NeoPixel_ensureInitialized'
+  _NeoPixel_ensureInitialized
   for i (minimum (size _np_pixels) (pushArgCount)) {
     atPut i _np_pixels (getArg i)
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to setNeoPixelColors25 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23 c24 c25 {
-  '_NeoPixel_ensureInitialized'
+  _NeoPixel_ensureInitialized
   for i (minimum (size _np_pixels) (pushArgCount)) {
     atPut i _np_pixels (getArg i)
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 

@@ -1,12 +1,12 @@
 module Servo Output
 author MicroBlocks
-version 1 4 
-tags servo motor angle rotation position 
+version 1 4
+tags servo motor angle rotation position
 description 'Control both positional (angle) and rotational servo motors.
 
 Visit our [wiki](https://wiki.microblocks.fun/en/libraries "wiki") for more information.
 '
-variables _servoPin _servoPulseWidth 
+variables _servoPin _servoPulseWidth
 
   spec ' ' 'setServoAngle' 'set servo _ to _ degrees (-90 to 90)' 'num num' 1 90
   spec ' ' 'setServoSpeed' 'set servo _ to speed _ (-100 to 100)' 'num num' 1 100
@@ -15,7 +15,7 @@ variables _servoPin _servoPulseWidth
   spec ' ' '_servoPulse' '_servoPulse pin _ usecs _' 'num num' 1 1500
   spec ' ' '_servoUpdateLoop' '_servoUpdateLoop'
 
-to '_servoIndex' which {
+to _servoIndex which {
   if (_servoPin == 0) {
     _servoPin = ('[data:makeList]')
     _servoPulseWidth = ('[data:makeList]')
@@ -31,7 +31,7 @@ to '_servoIndex' which {
   return i
 }
 
-to '_servoPulse' pin usecs {
+to _servoPulse pin usecs {
   if (usecs == 0) {
     comment 'Servo stopped; do nothing'
     return 0
@@ -45,7 +45,7 @@ to '_servoPulse' pin usecs {
   digitalWriteOp pin false
 }
 
-to '_servoUpdateLoop' {
+to _servoUpdateLoop {
   forever {
     if (_servoPin != 0) {
       comment 'If the _servoPin list is not 0, update the servos'
@@ -53,7 +53,7 @@ to '_servoUpdateLoop' {
         local 'pin' (at i _servoPin)
         local 'usecs' (at i _servoPulseWidth)
         if (and (pin >= 0) (usecs != 0)) {
-          '_servoPulse' pin usecs
+          _servoPulse pin usecs
         }
       }
       waitMillis 15
@@ -73,7 +73,7 @@ to setServoAngle which degrees optionalReverse {
   if ('[io:hasServo]') {
     '[io:setServo]' which pulseWidth
   } else {
-    atPut ('_servoIndex' which) _servoPulseWidth pulseWidth
+    atPut (_servoIndex which) _servoPulseWidth pulseWidth
   }
 }
 
@@ -92,7 +92,7 @@ to setServoSpeed which speed optionalReverse {
   if ('[io:hasServo]') {
     '[io:setServo]' which pulseWidth
   } else {
-    atPut ('_servoIndex' which) _servoPulseWidth pulseWidth
+    atPut (_servoIndex which) _servoPulseWidth pulseWidth
   }
 }
 
@@ -100,7 +100,7 @@ to stopServo which {
   if ('[io:hasServo]') {
     '[io:setServo]' which 0
   } else {
-    atPut ('_servoIndex' which) _servoPulseWidth 0
+    atPut (_servoIndex which) _servoPulseWidth 0
   }
 }
 

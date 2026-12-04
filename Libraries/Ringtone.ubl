@@ -1,19 +1,19 @@
 module Ringtone Output
 author MicroBlocks
-version 1 3 
-depends _Tone 
+version 1 3
+depends _Tone
 description 'Plays tunes in RTTTL (Ringtone Text Transfer Language) a language developed by Nokia to store ringtones.
 Also known as Nokring.
 
 Visit our [wiki](https://wiki.microblocks.fun/en/libraries "wiki") for more information.
 '
-variables '_RTTTL default duration' '_RTTTL default octave' '_RTTTL bpm' '_RTTTL song name' 
+variables '_RTTTL default duration' '_RTTTL default octave' '_RTTTL bpm' '_RTTTL song name'
 
-	spec 'r' '_RTTTL parse control from' '_RTTTL parse control from _' 'str' ''
-	spec ' ' 'play ringtone' 'play ringtone _' 'str' 'Pacman:d=16,o=6,b=140:
+  spec 'r' '_RTTTL parse control from' '_RTTTL parse control from _' 'str' ''
+  spec ' ' 'play ringtone' 'play ringtone _' 'str' 'Pacman:d=16,o=6,b=140:
 b5,b,f#,d#,8b,8d#,c,c7,g,f,8c7,8e,b5,b,f#,d#,8b,8d#,32d#,32e,f,32f,32f#,g,32g,32g#,a,8b'
-	spec 'r' 'current song name' 'current song name'
-	spec ' ' '_RTTTL play note' '_RTTTL play note _' 'str' '8c#'
+  spec 'r' 'current song name' 'current song name'
+  spec ' ' '_RTTTL play note' '_RTTTL play note _' 'str' '8c#'
 
 to '_RTTTL parse control from' 'control section' {
   comment 'Extract control section'
@@ -48,7 +48,7 @@ to '_RTTTL play note' note {
   local 'octave' (v '_RTTTL default octave')
   local 'ms / whole note' (240000 / (v '_RTTTL bpm'))
   local 'isDotted' (('[data:find]' '.' note) > -1)
-  note = ('_trimmedLowercase' note)
+  note = (_trimmedLowercase note)
   if (note == '') {
     comment 'empty note string; skip'
     return 0
@@ -87,7 +87,7 @@ to 'current song name' {
 
 to 'play ringtone' RTTTL {
   comment 'Initialize frequency map.'
-  ignoreArgs ('_baseFreqForNote' 'c')
+  ignoreArgs (_baseFreqForNote 'c')
   comment 'Remove song name'
   '_RTTTL song name' = ('[data:copyFromTo]' RTTTL 1 (('[data:find]' ':' RTTTL) - 1))
   RTTTL = ('[data:copyFromTo]' RTTTL ((size (v '_RTTTL song name')) + 2))

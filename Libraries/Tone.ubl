@@ -1,13 +1,13 @@
 module Tone Output
 author MicroBlocks
-version 1 11 
-tags tone sound music audio note speaker 
-choices tone_NoteName 'nt;c' 'nt;c#' 'nt;d' 'nt;d#' 'nt;e' 'nt;f' 'nt;f#' 'nt;g' 'nt;g#' 'nt;a' 'nt;a#' 'nt;b' 
+version 1 11
+tags tone sound music audio note speaker
+choices tone_NoteName 'nt;c' 'nt;c#' 'nt;d' 'nt;d#' 'nt;e' 'nt;f' 'nt;f#' 'nt;g' 'nt;g#' 'nt;a' 'nt;a#' 'nt;b'
 description 'Audio tone generation. Make music with MicroBlocks!
 
 Visit our [wiki](https://wiki.microblocks.fun/en/libraries "wiki") for more information.
 '
-variables _tonePin _toneInitalized _toneLoopOverhead _toneNoteNames _toneArezzoNotes _toneFrequencies 
+variables _tonePin _toneInitalized _toneLoopOverhead _toneNoteNames _toneArezzoNotes _toneFrequencies
 
   spec ' ' 'play tone' 'play note _ octave _ for _ ms' 'str.tone_NoteName num num' 'nt;c' 0 500
   spec ' ' 'playMIDIKey' 'play midi key _ for _ ms' 'num num' 60 500
@@ -32,22 +32,22 @@ to '_arp play MIDI note' note ms c vol {
   playMIDIKey note ms
 }
 
-to '_baseFreqForNote' note {
+to _baseFreqForNote note {
   comment 'Return the frequency for the given note in the middle-C octave
 scaled by 1000. For example, return 440000 (440Hz) for A.
 Note names may be upper or lower case. Note names
 may be followed by # for a sharp or b for a flat.'
-  local 'normalized note' ('_trimmedLowercase' note)
+  local 'normalized note' (_trimmedLowercase note)
   'normalized note' = (ifExpression ((at 1 (v 'normalized note')) == 'n') (v 'normalized note') ('[data:join]' 'nt;' (v 'normalized note')))
   '_tone init note names'
   if (('[data:find]' (v 'normalized note') _toneArezzoNotes) > 0) {
-    return ('_baseFreqForSemitone' ('[data:find]' (v 'normalized note') _toneArezzoNotes))
+    return (_baseFreqForSemitone ('[data:find]' (v 'normalized note') _toneArezzoNotes))
   } else {
-    return ('_baseFreqForSemitone' ('[data:find]' (v 'normalized note') _toneNoteNames))
+    return (_baseFreqForSemitone ('[data:find]' (v 'normalized note') _toneNoteNames))
   }
 }
 
-to '_baseFreqForSemitone' semitone {
+to _baseFreqForSemitone semitone {
   if (_toneFrequencies == 0) {_toneFrequencies = ('[data:makeList]' 261626 277183 293665 311127 329628 349228 369994 391995 415305 440000 466164 493883 246942 277183 277183 311127 311127 349228 329628 369994 369994 415305 415305 466164 466164 523252)}
   if (and (1 <= semitone) (semitone <= (size _toneFrequencies))) {
     return (at semitone _toneFrequencies)
@@ -57,7 +57,7 @@ to '_baseFreqForSemitone' semitone {
   }
 }
 
-to '_measureLoopOverhead' {
+to _measureLoopOverhead {
   comment 'Measure the loop overhead on this device'
   local 'halfCycle' 100
   local 'startT' (microsOp)
@@ -78,7 +78,7 @@ to '_tone init note names' {
   }
 }
 
-to '_toneLoop' scaledFreq ms {
+to _toneLoop scaledFreq ms {
   if (_toneInitalized == 0) {'attach buzzer to pin' ''}
   if ('[io:hasTone]') {
     '[io:playTone]' _tonePin (scaledFreq / 1000)
@@ -96,7 +96,7 @@ to '_toneLoop' scaledFreq ms {
   }
 }
 
-to '_trimmedLowercase' s {
+to _trimmedLowercase s {
   comment 'Return a copy of the given string without whitespace
 or periods and all lowercase.'
   local 'result' (newList (size s))
@@ -134,16 +134,16 @@ to 'attach buzzer to pin' pinNumber {
   } else {
     _tonePin = pinNumber
   }
-  _toneLoopOverhead = ('_measureLoopOverhead')
+  _toneLoopOverhead = (_measureLoopOverhead)
   _toneInitalized = (booleanConstant true)
 }
 
 to 'play frequency' freq ms {
-  '_toneLoop' (freq * 1000) ms
+  _toneLoop (freq * 1000) ms
 }
 
 to 'play tone' note octave ms {
-  local 'freq' ('_baseFreqForNote' note)
+  local 'freq' (_baseFreqForNote note)
   if (freq <= 10000) {
     waitMillis ms
     return 0
@@ -156,11 +156,11 @@ to 'play tone' note octave ms {
   repeat octave {
     freq = (freq * 2)
   }
-  '_toneLoop' freq ms
+  _toneLoop freq ms
 }
 
 to playMIDIKey key ms {
-  local 'freq' ('_baseFreqForSemitone' ((key % 12) + 1))
+  local 'freq' (_baseFreqForSemitone ((key % 12) + 1))
   local 'octave' ((key / 12) - 5)
   if (octave < 0) {
     repeat (absoluteValue octave) {
@@ -170,7 +170,7 @@ to playMIDIKey key ms {
   repeat octave {
     freq = (freq * 2)
   }
-  '_toneLoop' freq ms
+  _toneLoop freq ms
 }
 
 to startTone freq {
@@ -183,7 +183,7 @@ to stopTone {
 }
 
 to tone_startMIDIKey key {
-  local 'freq' ('_baseFreqForSemitone' ((key % 12) + 1))
+  local 'freq' (_baseFreqForSemitone ((key % 12) + 1))
   local 'octave' ((key / 12) - 5)
   if (octave < 0) {
     repeat (absoluteValue octave) {
@@ -197,7 +197,7 @@ to tone_startMIDIKey key {
 }
 
 to tone_startNote note octave {
-  local 'freq' ('_baseFreqForNote' note)
+  local 'freq' (_baseFreqForNote note)
   if (freq <= 10000) {
     return 0
   }
