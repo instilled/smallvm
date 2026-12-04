@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-30 06:26+0200\n"
-"PO-Revision-Date: 2026-11-22 20:51+0000\n"
+"PO-Revision-Date: 2026-12-04 22:09+0000\n"
 "Last-Translator: Miroslav Klimoš <user-"
 "97124@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/microblocks/ide/"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #. "Output" blocks category label
 msgid "cat;Output"
@@ -7821,3 +7821,456 @@ msgstr "Přidat"
 #. In Library Information window. Button label
 msgid "Remove"
 msgstr "Odstranit"
+
+#. MicroBlocks IDE 'find uses of this block' message.
+msgid "This block is not being used in this project"
+msgstr "Tento blok není použitý v aktuálním projektu"
+
+#. Library name
+msgid "Nezha ESP32 Speech Recognition"
+msgstr "Nezha ESP32 Rozpoznávání řeči"
+
+#. Library name
+msgid "Planet X Color"
+msgstr "Planet X Barva"
+
+#. Planet X Color library block
+msgid "color sensor detected _ ?"
+msgstr "senzor barvy detekována _ ?"
+
+#. Planet X Color library block
+msgid "color sensor hue (0-360)"
+msgstr "senzor barvy odstín (0-360)"
+
+#. Library name
+msgid "Planet X Gesture"
+msgstr "Planet X Gesta"
+
+#. Planet X Gesture library choice
+msgid "up"
+msgstr "nahoru"
+
+#. Planet X Gesture library choice
+msgid "down"
+msgstr "dolů"
+
+#. Planet X Gesture library choice
+msgid "wave"
+msgstr "vlna"
+
+#. Planet X Gesture library block
+msgid "gesture sensor detected _ ?"
+msgstr "senzor gest detekováno _ ?"
+
+#. Library name
+msgid "Planet X Speech"
+msgstr "Planet X řeč"
+
+#. Planet X Speech library choice
+msgid "hello Xiaoen"
+msgstr "Ahoj Karle"
+
+#. Planet X Speech library choice
+msgid "turn headlights on"
+msgstr "rozsviť přední světla"
+
+#. Planet X Speech library choice
+msgid "turn headlights off"
+msgstr "zhasni přední světla"
+
+#. Planet X Speech library choice
+msgid "move forward"
+msgstr "posun vpřed"
+
+#. Planet X Speech library choice
+msgid "move backward"
+msgstr "posun vzad"
+
+#. Planet X Speech library choice
+msgid "line-tracking mode"
+msgstr "režim sledování čáry"
+
+#. Planet X Speech library choice
+msgid "obstacle-avoidance mode"
+msgstr "režim vyhýbání překážkám"
+
+#. Planet X Speech library choice
+#, fuzzy
+msgid "park"
+msgstr "parkovat"
+
+#. Planet X Speech library choice
+msgid "start device"
+msgstr "spusť zařízení"
+
+#. Planet X Speech library choice
+msgid "stop device"
+msgstr "zastav zařízení"
+
+#. Planet X Speech library choice
+#, fuzzy
+msgid "pause operation"
+msgstr "pozastav funčnost"
+
+#. Planet X Speech library choice
+#, fuzzy
+msgid "resume operation"
+msgstr "obnov funkčnost"
+
+#. Planet X Speech library choice
+msgid "increase level"
+msgstr "zvyš úroveň"
+
+#. Planet X Speech library choice
+msgid "decrease level"
+msgstr "sniž úroveň"
+
+#. Planet X Speech library choice
+msgid "play music"
+msgstr "hraj hudbu"
+
+#. Planet X Speech library choice
+msgid "stop music"
+msgstr "zastav hudbu"
+
+#. Planet X Speech library choice
+msgid "next track"
+msgstr "další záznam"
+
+#. Planet X Speech library choice
+msgid "run function one"
+msgstr "spusť funkci 1"
+
+#. Planet X Speech library choice
+msgid "run function two"
+msgstr "spusť funkci 2"
+
+#. Planet X Speech library choice
+msgid "learned phrase 1"
+msgstr "naučena fráze 1"
+
+#. Planet X Speech library choice
+msgid "learned phrase 2"
+msgstr "naučena fráze 2"
+
+#. Planet X Speech library choice
+msgid "learned phrase 3"
+msgstr "naučena fráze 3"
+
+#. Planet X Speech library choice
+msgid "learned phrase 4"
+msgstr "naučena fráze 4"
+
+#. Planet X Speech library choice
+msgid "learned phrase 5"
+msgstr "naučena fráze 5"
+
+#. Planet X Speech library choice
+msgid "learned phrase 6"
+msgstr "naučena fráze 6"
+
+#. Planet X Speech library choice
+msgid "learned phrase 7"
+msgstr "naučena fráze 7"
+
+#. Planet X Speech library choice
+msgid "learned phrase 8"
+msgstr "naučena fráze 8"
+
+#. Planet X Speech library choice
+msgid "learned phrase 9"
+msgstr "naučena fráze 9"
+
+#. Planet X Speech library choice
+msgid "learned phrase 10"
+msgstr "naučena fráze 10"
+
+#. Planet X Speech library block
+#, fuzzy
+msgid "speech recognition sensor clear learned phrases"
+msgstr "vymazat naučené fráze"
+
+#. Planet X Speech library block
+msgid "speech recognition sensor enter learning mode"
+msgstr "spustit výukový režim senzoru řeči"
+
+#. Planet X Speech library block
+msgid "speech recognition sensor heard _ ?"
+msgstr "senzor řeči zaslechnuto _ ?"
+
+#. Planet X Speech library block
+msgid "speech recognition sensor current code"
+msgstr "aktuální režim senzoru řeči"
+
+#. Library name
+#, fuzzy
+msgid "Planet X AI Lens"
+msgstr "Planet X AI kamera"
+
+#. Planet X AI Lens library choice
+msgid "x coordinate"
+msgstr "souřadnice X"
+
+#. Planet X AI Lens library choice
+msgid "y coordinate"
+msgstr "souřadnice Y"
+
+#. Planet X AI Lens library choice
+msgid "size"
+msgstr "velokost"
+
+#. Planet X AI Lens library choice
+msgid "confidence"
+msgstr "jistota"
+
+#. Planet X AI Lens library choice
+msgid "ball ID"
+msgstr "ID míčku"
+
+#. Planet X AI Lens library choice
+msgid "color ID"
+msgstr "ID barvy"
+
+#. Planet X AI Lens library choice
+msgid "width"
+msgstr "šířka"
+
+#. Planet X AI Lens library choice
+msgid "height"
+msgstr "výška"
+
+#. Planet X AI Lens library choice
+msgid "face ID"
+msgstr "ID obličeje"
+
+#. Planet X AI Lens library choice
+msgid "card recognition"
+msgstr "rozpoznání karty"
+
+#. Planet X AI Lens library choice
+msgid "face recognition"
+msgstr "rozpoznání obličeje"
+
+#. Planet X AI Lens library choice
+msgid "ball recognition"
+msgstr "rozpoznání míčku"
+
+#. Planet X AI Lens library choice
+msgid "line tracking"
+msgstr "sledování čáry"
+
+#. Planet X AI Lens library choice
+msgid "color recognition"
+msgstr "rozpoznání barvy"
+
+#. Planet X AI Lens library choice
+msgid "feature learning"
+msgstr "učení vlastností"
+
+#. Planet X AI Lens library choice
+msgid "ID1"
+msgstr "ID1"
+
+#. Planet X AI Lens library choice
+msgid "ID2"
+msgstr "ID2"
+
+#. Planet X AI Lens library choice
+msgid "ID3"
+msgstr "ID3"
+
+#. Planet X AI Lens library choice
+msgid "ID4"
+msgstr "ID4"
+
+#. Planet X AI Lens library choice
+msgid "ID5"
+msgstr "ID5"
+
+#. Planet X AI Lens library choice
+msgid "offset angle"
+msgstr "posun úhlu"
+
+#. Planet X AI Lens library choice
+msgid "offset distance"
+msgstr "posun vzdálenosti"
+
+#. Planet X AI Lens library choice
+msgid "line length"
+msgstr "délka čáry"
+
+#. Planet X AI Lens library choice
+msgid "mouse"
+msgstr "myš"
+
+#. Planet X AI Lens library choice
+msgid "micro:bit"
+msgstr "micro:bit"
+
+#. Planet X AI Lens library choice
+msgid "ruler"
+msgstr "pravítko"
+
+#. Planet X AI Lens library choice
+msgid "pear"
+msgstr "hruška"
+
+#. Planet X AI Lens library choice
+msgid "boat"
+msgstr "loď"
+
+#. Planet X AI Lens library choice
+msgid "apple"
+msgstr "jablko"
+
+#. Planet X AI Lens library choice
+msgid "car"
+msgstr "auto"
+
+#. Planet X AI Lens library choice
+msgid "pen"
+msgstr "pero"
+
+#. Planet X AI Lens library choice
+msgid "airplane"
+msgstr "letadlo"
+
+#. Planet X AI Lens library choice
+msgid "clock"
+msgstr "hodiny"
+
+#. Planet X AI Lens library choice
+msgid "grapes"
+msgstr "hrozny"
+
+#. Planet X AI Lens library choice
+msgid "cup"
+msgstr "šálek"
+
+#. Planet X AI Lens library choice
+msgid "turn around"
+msgstr "otoč se"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains _ ball?"
+msgstr "Obraz AI kamery obsahuje _ míček?"
+
+#. Planet X AI Lens library block
+#, fuzzy
+msgid "AI camera ball _ value"
+msgstr "AI kamera míček _ hodnota"
+
+#. Planet X AI Lens library block
+msgid "AI camera ball count"
+msgstr "AI kamera počet míčků"
+
+#. Planet X AI Lens library block
+msgid "AI camera capture image"
+msgstr "AI kamera sejmi obraz"
+
+#. Planet X AI Lens library block
+msgid "AI camera any card _ value"
+msgstr "AI kamera hodnota karty _"
+
+#. Planet X AI Lens library block
+msgid "AI camera card count"
+msgstr "AI kamera počet karet"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains a ball?"
+msgstr "Obsahuje snímek AI kamery míček?"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains a face?"
+msgstr "Obsahuje snímek AI kamery obličej?"
+
+#. Planet X AI Lens library block
+msgid "AI camera clear learned objects"
+msgstr "Smaž naučené objekty AI kamery"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains _ color card?"
+msgstr "Obsahuje snímek AI kamery kartu barvy _ ?"
+
+#. Planet X AI Lens library block
+#, fuzzy
+msgid "AI camera color-card _ value"
+msgstr "AI kamera barevná karta _ hodnota"
+
+#. Planet X AI Lens library block
+msgid "AI camera color-card count"
+msgstr "AI kamera počet barevných karet"
+
+#. Planet X AI Lens library block
+msgid "AI camera face _ value"
+msgstr "AI kamera obličej _ hodnota"
+
+#. Planet X AI Lens library block
+msgid "AI camera face count"
+msgstr "AI kamera počet obličejů"
+
+#. Planet X AI Lens library block
+msgid "AI camera learn object in view as _"
+msgstr "AI kamera zapamatuj si objekt v okně jako _"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains letter card _ ?"
+msgstr "Obsahuje obraz AI kamery kartu s písmenem _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera black-line _ value"
+msgstr "AI kamera černá čára _ hodnota"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains black line offset _ ?"
+msgstr "Obsahuje obraz AI kamery černou čáru posun _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains number card _ ?"
+msgstr "Obsahuje obraz AI kamery kartu s číslem _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains object _ ?"
+msgstr "Obsahuje obraz AI kamery objekt _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera object _ confidence"
+msgstr "AI kamera jistota rozpoznání objektu _"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains _ card?"
+msgstr "Obsahuje obraz AI kamery kartu _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera switch function to _"
+msgstr "Přepni AT kameru do režimu _"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains traffic sign card _ ?"
+msgstr "Obsahuje obraz AI kamery kartu _ se semaforem?"
+
+#. Library name
+msgid "Planet X AI Lens Pro"
+msgstr "Planet X AI kamera Pro"
+
+#. Library name
+msgid "Planet X Display"
+msgstr "Planet X Displej"
+
+#. Library name
+#, fuzzy
+msgid "Planet X Execute"
+msgstr "Planet X Provedení akcí"
+
+#. Library name
+msgid "Planet X Input"
+msgstr "Planet X Vstup"
+
+#. Library name
+#, fuzzy
+msgid "Planet X Wireless"
+msgstr "Planet X Bezdrátová komunikace"
+
+#. Library name
+msgid "Planet X Support"
+msgstr "Planet X Pomocné bloky"
