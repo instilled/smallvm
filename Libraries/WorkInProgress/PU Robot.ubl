@@ -15,7 +15,7 @@ choices pu_action 'pu;greet' 'pu;rest' 'pu;explore' 'pu;jump' 'pu;kick' 'pu;danc
 description 'The PU Robot (Elecfreaks) is a 6-DOF educational humanoid robot.
 This library allow to control the servos, execute movements and actions, create custom poses, and control the robot, including through a remote controller (PU Controller library).
 https://wiki.elecfreaks.com/en/microbit/robot/pu-robot-kit/'
-variables _pu_initialized _pu_initializing _pu_trim _pu_current _pu_states _pu_state_speed_indices _pu_speed_profiles _pu_sequences _pu_servo_ctrl _pu_sequence_pos _pu_sequence_length _pu_balance_enabled _pu_imu_roll0_100 _pu_imu_pitch0_100 _pu_imu_head_yaw0 _pu_imu_head_pitch0 _pu_body_roll _pu_body_pitch _pu_body_roll_filtered _pu_body_pitch_filtered _pu_balance_offset _pu_remote_joy_y _pu_remote_joy_x _pu_remote_accel_x _pu_remote_accel_y _pu_remote_accel_z _pu_remote_button _pu_remote_button_pending _pu_remote_task_started _pu_remote_task_heartbeat _pu_remote_joy_y_silence _pu_remote_joy_x_silence _pu_explore_enabled _pu_explore_sampling _pu_explore_turn _pu_turn_bias _pu_explore_distances _pu_motion_generation _pu_dance_active _pu_eyes
+variables _pu_initialized _pu_initializing _pu_trim _pu_current _pu_states _pu_state_speed_indices _pu_speed_profiles _pu_sequences _pu_servo_ctrl _pu_sequence_pos _pu_sequence_length _pu_balance_enabled _pu_imu_roll0_100 _pu_imu_pitch0_100 _pu_imu_head_yaw0 _pu_imu_head_pitch0 _pu_body_roll_filtered _pu_body_pitch_filtered _pu_balance_offset _pu_remote_joy_y _pu_remote_joy_x _pu_remote_accel_x _pu_remote_accel_y _pu_remote_accel_z _pu_remote_button _pu_remote_button_pending _pu_remote_task_heartbeat _pu_remote_joy_y_silence _pu_remote_joy_x_silence _pu_explore_enabled _pu_explore_sampling _pu_explore_turn _pu_turn_bias _pu_explore_distances _pu_motion_generation _pu_dance_active _pu_eyes
 
   spec ' ' 'puInit' 'PU robot initialize'
   spec ' ' 'puRemoteEnable' 'PU robot radio group _' 'num' 160
@@ -52,7 +52,7 @@ variables _pu_initialized _pu_initializing _pu_trim _pu_current _pu_states _pu_s
   spec 'r' '_pu_remoteButtonCode' '_pu_remoteButtonCode _' 'menu.pu_controller_button' 'B1'
   spec ' ' '_pu_remoteProcessOne' '_pu_remoteProcessOne'
   spec ' ' '_pu_remoteLoop' '_pu_remoteLoop'
-  spec ' ' '_pu_updateIMU' '_pu_updateIMU'
+  spec 'r' '_pu_updateIMU' '_pu_updateIMU _' 'str' 'roll'
   spec ' ' '_pu_calibrateIMU' '_pu_calibrateIMU'
   spec 'r' '_pu_balanceOffset' '_pu_balanceOffset'
   spec ' ' '_pu_computeControl' '_pu_computeControl balance _' 'bool' false
@@ -90,8 +90,6 @@ to puInit {
   _pu_sequence_length = 0
   _pu_balance_enabled = (booleanConstant false)
   _pu_balance_offset = 0
-  _pu_body_roll = 0
-  _pu_body_pitch = 0
   _pu_body_roll_filtered = 0
   _pu_body_pitch_filtered = 0
   comment 'Eye state: left brightness, right brightness, left on, right on.'
@@ -110,7 +108,7 @@ to puInit {
 to '_pu_balanceOffset' {
   if _pu_balance_enabled {
     if (_pu_sequence_length < 2) {return 0}
-    '_pu_updateIMU'
+    ignoreArgs ('_pu_updateIMU' 'roll')
     local 'target' 0
     local 'half' (_pu_sequence_length / 2)
     if (_pu_sequence_pos < half) {
@@ -775,7 +773,7 @@ to '_pu_round100' value {
   }
 }
 
-to '_pu_updateIMU' {
+to '_pu_updateIMU' axis {
   comment 'Read the full gravity vector. tiltX/Y/Z are accelerometer components, not angles.'
   local 'x' ('[sensors:tiltX]')
   local 'y' ('[sensors:tiltY]')
@@ -794,12 +792,12 @@ to '_pu_updateIMU' {
   local 'bodyRoll' ('_pu_round100' roll100)
   local 'bodyPitch' ('_pu_round100' pitch100)
 
-  _pu_body_roll = bodyRoll
-  _pu_body_pitch = bodyPitch
-
   comment 'Low-pass filtered angles are used internally by the balance controller.'
   _pu_body_roll_filtered = ((bodyRoll + (9 * _pu_body_roll_filtered)) / 10)
   _pu_body_pitch_filtered = ((bodyPitch + (9 * _pu_body_pitch_filtered)) / 10)
+
+  if (axis == 'pitch') {return bodyPitch}
+  return bodyRoll
 }
 
 to puAction action {
@@ -862,8 +860,6 @@ to '_pu_calibrateIMU' {
   _pu_imu_roll0_100 = ('_pu_bodyTilt100' 'roll' x0 y0 z0 0 0)
   _pu_imu_pitch0_100 = ('_pu_bodyTilt100' 'pitch' x0 y0 z0 0 0)
 
-  _pu_body_roll = 0
-  _pu_body_pitch = 0
   _pu_body_roll_filtered = 0
   _pu_body_pitch_filtered = 0
   _pu_balance_offset = 0
@@ -883,14 +879,12 @@ to puClearLights {
 
 to puBodyRoll {
   '_pu_ensureInit'
-  '_pu_updateIMU'
-  return _pu_body_roll
+  return ('_pu_updateIMU' 'roll')
 }
 
 to puBodyPitch {
   '_pu_ensureInit'
-  '_pu_updateIMU'
-  return _pu_body_pitch
+  return ('_pu_updateIMU' 'pitch')
 }
 
 to puDistance units {
@@ -924,8 +918,8 @@ to puRemoteEnable group {
   _pu_remote_button_pending = (booleanConstant false)
   _pu_remote_joy_y_silence = 0
   _pu_remote_joy_x_silence = 0
-  if (not _pu_remote_task_started) {
-    _pu_remote_task_started = (booleanConstant true)
+  if (_pu_remote_task_heartbeat == 0) {
+    comment 'The heartbeat is 0 only if the receiver task has never run.'
     sendBroadcast '_pu_remoteLoop'
   } else {
     comment 'If the receiver task was stopped, its heartbeat no longer changes. Restart it without creating a duplicate task when it is still alive.'

@@ -1,10 +1,10 @@
 module 'OLED Turtle' Output
 author 'Turgut Guneysu'
-version 1 14 
-depends '_OLED Graphics' _dec2anyBase 
-choices DegMenu '45' '90' '135' '180' '225' '270' '315' 
-choices SizeMenu small large 
-choices PenMenu up down 
+version 1 14
+depends '_OLED Graphics' _dec2anyBase
+choices DegMenu '45' '90' '135' '180' '225' '270' '315'
+choices SizeMenu small large
+choices PenMenu up down
 description 'Turtle Graphics based on the OLED Library.
 Will write text anywhere on screen.
 Degreee turns are restricted to 45degs.
@@ -16,7 +16,7 @@ Changes: Multiline Text support at any x, y with wrap
          Blocks renamed
          Works with OLED Graphics1.11
 '
-variables Tpen Tdir Tx Ty TShapes _TDirs _TSaveGDBuffInfo TpenPrev _GDIndex _dX _dY _bits _charBMPList _convTBL _TSize _TDisp size dir num timer _idx penDirection penX penY points startX startY endX endY x y string turtle col row 
+variables Tpen Tdir Tx Ty TShapes _TSaveGDBuffInfo TpenPrev _GDIndex _TSize _TDisp penDirection penX penY
 
   spec ' ' 'TCircle' 'draw circle radius _' 'auto' '10'
   spec ' ' 'TClear' 'Tclear'
