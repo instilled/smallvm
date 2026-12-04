@@ -10,6 +10,12 @@ set -e
 # switch to the smallvm directory; the listed paths are relative to the webapp folder
 cd "$(dirname "$0")/.."
 
+# remove .DS_Store files
+find Libraries -name ".DS_Store" -type f -delete
+find Examples -name ".DS_Store" -type f -delete
+find precompiled -name ".DS_Store" -type f -delete
+find esp32 -name ".DS_Store" -type f -delete
+
 echo "Creating files.txt"
 rm -f chromeApp/webapp/files.txt
 touch chromeApp/webapp/files.txt
