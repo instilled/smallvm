@@ -1,8 +1,8 @@
 module MQTT Comm
 author wwj718
-version 1 7 
-depends WiFi 
-tags mqtt network 
+version 1 8
+depends WiFi
+tags mqtt network
 description 'A simple MQTT client.
 '
 
@@ -62,6 +62,7 @@ to 'MQTT event topic' event {
 }
 
 to 'MQTT pub' topic payload retain qos {
+  local 'okay' (booleanConstant false)
   if ((pushArgCount) < 4) {
     okay = (callCustomReporter '[net:MQTTPub]' ('[data:makeList]' topic payload))
   } else {
@@ -73,6 +74,7 @@ to 'MQTT pub' topic payload retain qos {
 }
 
 to 'MQTT sub' topic qos {
+  local 'okay' (booleanConstant false)
   if ((pushArgCount) < 2) {
     okay = (callCustomReporter '[net:MQTTSub]' ('[data:makeList]' topic))
   } else {
@@ -88,6 +90,7 @@ to 'MQTT unsub' topic {
 }
 
 to '_MQTT set will' topic payload retain qos buffer_sizes {
+  local 'okay' (booleanConstant false)
   if ('MQTT connected') {
     sayIt 'set will has to be called before calling connect'
     return ''

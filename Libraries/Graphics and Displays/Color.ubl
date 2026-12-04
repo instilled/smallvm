@@ -1,6 +1,6 @@
 module Color Operators
 author MicroBlocks
-version 1 1 
+version 1 2
 description 'Support for color operations, Work with color hue, saturation, and brightness (HSV).'
 
   spec 'r' 'color_colorSwatch' '_' 'color' 15067480
@@ -37,7 +37,7 @@ to color_colorSwatch color {
 }
 
 to color_gray percent {
-  gray = ((percent * 255) / 100)
+  local 'gray' ((percent * 255) / 100)
   gray = (maximum 0 (minimum gray 255))
   return ((gray << 16) | ((gray << 8) | gray))
 }

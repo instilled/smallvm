@@ -1,6 +1,6 @@
 module 'CoCube Sengo2' Input
 author 'You Zhongrui, Liang Shuai'
-version 1 1 
+version 1 2 
 depends 'Robots/CoCube' _Servo '_Distance (VL53L0X)' 
 tags 'cocube robot' 
 choices sg2_result_Menu x y w h 
@@ -419,34 +419,3 @@ to '_sg2_reset_current_algo' {
   i2cSet _sg2_i2c_address (hexToInt '21') 0
   waitMillis 5
 }
-
-to 'csg2_ToF connected' {
-  '[sensors:i2cWrite]' (hexToInt '58') ('[data:asByteArray]' ('[data:makeList]' (hexToInt '3') 255))
-  return ('VL53L0X connected')
-}
-
-to 'csg2_ToF distance' {
-  '[sensors:i2cWrite]' (hexToInt '58') ('[data:asByteArray]' ('[data:makeList]' (hexToInt '3') 255))
-  stopServo 22
-  digitalWriteOp 13 true
-  return ('VL53L0X distance (mm)')
-}
-
-to 'csg2_gripper close' {
-  '[sensors:i2cWrite]' (hexToInt '58') ('[data:asByteArray]' ('[data:makeList]' (hexToInt '2') 0 28))
-}
-
-to 'csg2_gripper degree' degree {
-  stopServo 22
-  local 'hex' (7168 - ((degree * 2048) / 70))
-  '[sensors:i2cWrite]' (hexToInt '58') ('[data:asByteArray]' ('[data:makeList]' (hexToInt '2') (hex & (hexToInt 'FF')) (hex >> 8)))
-}
-
-to 'csg2_gripper open' {
-  '[sensors:i2cWrite]' (hexToInt '58') ('[data:asByteArray]' ('[data:makeList]' (hexToInt '2') 0 20))
-}
-
-to 'csg2_gripper stop' {
-  '[sensors:i2cWrite]' (hexToInt '58') ('[data:asByteArray]' ('[data:makeList]' (hexToInt '2') 0 0))
-}
-

@@ -1,9 +1,9 @@
 module 'OLED Graphics' Output
 author 'Turgut Guneysu and Miroslav Klimos'
-version 1 24 
-choices OnOffMenu On Off 
-choices VideoMenu Inverse Normal 
-choices DispTypeMenu 'OLED_0.42in' 'OLED_0.96in' 'OLED_1.3in' 'OLED_1.54in' 'OLED_2.42in' 
+version 1 25
+choices OnOffMenu On Off
+choices VideoMenu Inverse Normal
+choices DispTypeMenu 'OLED_0.42in' 'OLED_0.96in' 'OLED_1.3in' 'OLED_1.54in' 'OLED_2.42in'
 description 'Supports 0.42in, 0.96in and 1.54in Displays with SSD1306 and 2.42in OLED with SSD1309 chipsets, also 1.3in with SHT1106 chipset. Comm mode is I2C or SPI.
 *** As of version 1.22 character table has been changed to MicroBlocks 5x8 internal characters. ***
 Changes:
@@ -35,7 +35,7 @@ Miroslav Klimos
 
 Visit our [wiki](https://wiki.microblocks.fun/en/extension_libraries/oled "wiki") for more information.
 '
-variables OLEDReady OLEDi2cAddr _GDBuffer _comMode _dcPin _delayGDUpd _displayType _eol _resetPin _textX _textY _dataPrefix _byteCount _imgData _imgWidth _imgHeight _ColumnOffset 
+variables OLEDReady OLEDi2cAddr _GDBuffer _comMode _dcPin _delayGDUpd _displayType _eol _resetPin _textX _textY _dataPrefix _byteCount _imgData _imgWidth _imgHeight _ColumnOffset
 
   spec ' ' 'OLEDInit_I2C_auto' 'initialize i2c(auto) reset pin# _ flip _' 'auto bool' '-' false
   spec ' ' 'OLEDInit_I2C' 'initialize i2c _ address(hex) _ reset pin# _ flip _' 'str.DispTypeMenu auto auto bool' 'OLED_0.96in' '3C' '-' false
@@ -122,11 +122,11 @@ Display type is read from status register'
   if (_displayType == 8) {
     _ColumnOffset = ('[data:toString]' '2')
   }
-  '_initDisplayHW'
+  _initDisplayHW
   if flip {
-    '_OLEDflip' true
+    _OLEDflip true
   }
-  '_initLibrary'
+  _initLibrary
   OLEDclear
   OLEDcontrast 4
 }
@@ -160,11 +160,11 @@ flip setting controls display hardware write direction:
     _displayType = 6
   }
   '[sensors:spiSetup]' 10000000
-  '_initDisplayHW'
+  _initDisplayHW
   if flip {
-    '_OLEDflip' true
+    _OLEDflip true
   }
-  '_initLibrary'
+  _initLibrary
   OLEDclear
   OLEDcontrast 4
 }
@@ -173,19 +173,19 @@ to OLEDclear {
   comment 'Set bounds to FullScreen and CLEARs display
 and GDBuffer.'
   _GDBuffer = ('[data:newByteArray]' (ifExpression (5 == _displayType) 360 1024))
-  '_initCheck'
-  '_OLEDcursorReset'
+  _initCheck
+  _OLEDcursorReset
   OLEDshowGDBuffer
 }
 
 to OLEDcontrast contrast {
   comment 'Sets the brightness control of the display to one of four values.
 1 is the least bright, 4 is the brightest setting.'
-  '_initCheck'
+  _initCheck
   local 'cLevels' ('[data:makeList]' 0 '1F' '2F' 'FF')
   if (and (contrast >= 1) (contrast <= 4)) {
     local 'i2cCmd' ('[data:join]' '81,' (at contrast cLevels))
-    '_sendCmd' i2cCmd
+    _sendCmd i2cCmd
   } else {
     sayIt 'Error in CONTRAST Level'
   }
@@ -209,7 +209,7 @@ void plotCircle(int xm, int ym, int r)
       if (r > x || err > y) err += ++x*2+1; /* e_xy+e_x > 0 or no 2nd y-step */
    } while (x < 0);
 }'
-  '_initCheck'
+  _initCheck
   local 'oldDelayGDUpd' _delayGDUpd
   _delayGDUpd = (booleanConstant true)
   local 'filled' (argOrDefault 5 (booleanConstant false))
@@ -249,13 +249,13 @@ to OLEDdrawImage image x y {
   }
   local 'oldDelayGDUpd' _delayGDUpd
   _delayGDUpd = (booleanConstant true)
-  for row# (maximum 1 ((minimum _imgHeight ((ifExpression (5 == _displayType) 40 64) - y)) / 8)) {
+  for 'row#' (maximum 1 ((minimum _imgHeight ((ifExpression (5 == _displayType) 40 64) - y)) / 8)) {
     local 'GDidx' ((((y / 8) * (ifExpression (5 == _displayType) 72 128)) + x) + 1)
-    local 'imgDispl' ((row# - 1) * _imgWidth)
-    for byte# (minimum _imgWidth ((ifExpression (5 == _displayType) 72 128) - x)) {
+    local 'imgDispl' (((v 'row#') - 1) * _imgWidth)
+    for 'byte#' (minimum _imgWidth ((ifExpression (5 == _displayType) 72 128) - x)) {
       comment 'If y is on page boundary, just copy'
       if (0 == (y % 8)) {
-        atPut GDidx _GDBuffer (at (imgDispl + byte#) image)
+        atPut GDidx _GDBuffer (at (imgDispl + (v 'byte#')) image)
         GDidx += 1
         if (GDidx > (ifExpression (5 == _displayType) 360 1024)) {
           _delayGDUpd = oldDelayGDUpd
@@ -266,7 +266,7 @@ to OLEDdrawImage image x y {
         }
       } else {
         comment 'Else, copy GDLowBits + shiftedByte + GDHiBits to GDBuffer and GDBuffer +128'
-        local 'shiftedByte' ('_dec2hex' ((at (imgDispl + byte#) image) << (y % 8)))
+        local 'shiftedByte' (_dec2hex ((at (imgDispl + (v 'byte#')) image) << (y % 8)))
         local 'temp' 0
         local 'tempHI' ('[data:copyFromTo]' shiftedByte 1 2)
         local 'tempLO' ('[data:copyFromTo]' shiftedByte 3 4)
@@ -320,10 +320,9 @@ plotLine(int x0, int y0, int x1, int y1)
             y0 += sy;
         end if
     end while'
-  '_initCheck'
+  _initCheck
   local 'oldDelayGDUpd' _delayGDUpd
   _delayGDUpd = (booleanConstant true)
-  results = ('[data:makeList]')
   local 'dx' (absoluteValue (x1 - x0))
   local 'dy' (-1 * (absoluteValue (y1 - y0)))
   local 'err' (dx + dy)
@@ -363,7 +362,7 @@ plotLine(int x0, int y0, int x1, int y1)
 to OLEDdrawRect TLx TLy width height erase cornerRad optionalFilled {
   comment 'Draw Rectangle with optional rounded corners with radius R.
 Does not check for reversed rectangle coordinates for round corners.'
-  '_initCheck'
+  _initCheck
   local 'oldDelayGDUpd' _delayGDUpd
   _delayGDUpd = (booleanConstant true)
   local 'BRx' (TLx + width)
@@ -372,10 +371,10 @@ Does not check for reversed rectangle coordinates for round corners.'
   if (cornerRad < 3) {
     cornerRad = 0
   } else {
-    '_corner' 'TL' TLx TLy cornerRad erase filled
-    '_corner' 'TR' BRx TLy cornerRad erase filled
-    '_corner' 'BR' BRx BRy cornerRad erase filled
-    '_corner' 'BL' TLx BRy cornerRad erase filled
+    _corner 'TL' TLx TLy cornerRad erase filled
+    _corner 'TR' BRx TLy cornerRad erase filled
+    _corner 'BR' BRx BRy cornerRad erase filled
+    _corner 'BL' TLx BRy cornerRad erase filled
   }
   comment 'TOP'
   for f ('[data:range]' TLy (ifExpression filled (TLy + cornerRad) TLy)) {
@@ -414,23 +413,23 @@ to OLEDfillRect x y w h erase {
   }
 }
 
-to OLEDmakeImage spr# {
+to OLEDmakeImage 'spr#' {
   comment 'Receives a spr# representing 5x5 image matrix.
 Converts it to a HOR array of 5 VERT bitmap numbers.
 This can be displayed with the draw image block.
 sprNum max is 33554431'
-  '_initCheck'
+  _initCheck
   local 'spriteList' ('[data:newByteArray]' 5)
   local 'val' 0
   for col 5 {
     for row ('[data:asByteArray]' ('[data:makeList]' 0 5 10 15 20)) {
       local 'bit' (col + row)
       local 'vertBit#' (bit / 5)
-      if ((spr# & (1 << (bit - 1))) != 0) {
+      if (((v 'spr#') & (1 << (bit - 1))) != 0) {
         if (col != 5) {
-          val += (1 << vertBit#)
+          val += (1 << (v 'vertBit#'))
         } else {
-          val += (1 << (vertBit# - 1))
+          val += (1 << ((v 'vertBit#') - 1))
         }
       }
     }
@@ -455,12 +454,12 @@ GDIndex: 1-1024
 RangeCheck:
 verify x and y are in range of display limits
 if X <= num <= Y'
-  '_initCheck'
+  _initCheck
   local 'pagePixel#' (y % 8)
   local 'GDIndex' ((x + ((y / 8) * (ifExpression (5 == _displayType) 72 128))) + 1)
   if (GDIndex <= (ifExpression (5 == _displayType) 360 1024)) {
     local 'byteBMP' (at GDIndex _GDBuffer)
-    byteBMP = (ifExpression (not erase) (byteBMP | (1 << pagePixel#)) (byteBMP & ('~' (1 << pagePixel#))))
+    byteBMP = (ifExpression (not erase) (byteBMP | (1 << (v 'pagePixel#'))) (byteBMP & ('~' (1 << (v 'pagePixel#')))))
     atPut GDIndex _GDBuffer byteBMP
   }
 }
@@ -470,13 +469,13 @@ to OLEDsetVideo videoMode {
 Inverse: inverse video mode (bit 0 = on)
 Normal: normal video mode (bit 1 = on).
 Any image on the display will be preserved when mode changes.'
-  '_initCheck'
+  _initCheck
   if (videoMode == 'Inverse') {
     local 'i2cCmd' 'A7'
   } else {
     local 'i2cCmd' 'A6'
   }
-  '_sendCmd' i2cCmd
+  _sendCmd i2cCmd
 }
 
 to OLEDshowGDBuffer {
@@ -492,19 +491,19 @@ ESP32C3OLED with 72x40 display:
 HORIZONTAL Mode: 20,00
 COL Start, End: 21,28,99
 PAGE Start, End: 22,0,4'
-  '_initCheck'
+  _initCheck
   comment 'Set display RAM display start line register from 0-63.
 0x40: 0     0x7F: 63 '
-  '_sendCmd' '40'
+  _sendCmd '40'
   comment 'Set HORIZONTAL Mode (default)'
-  '_sendCmd' ('[data:toString]' '20,0')
+  _sendCmd ('[data:toString]' '20,0')
   if (5 == _displayType) {
     comment 'Set COL and PAGE start/end values'
-    '_sendCmd' ('[data:toString]' '21,1c,63')
-    '_sendCmd' ('[data:toString]' '22,0,4')
+    _sendCmd ('[data:toString]' '21,1c,63')
+    _sendCmd ('[data:toString]' '22,0,4')
   } (8 == _displayType) {
     comment 'Set PAGE Mode'
-    '_sendCmd' ('[data:toString]' '20,10')
+    _sendCmd ('[data:toString]' '20,10')
   }
   if (_comMode == 'i2c') {
     local 'idx' 1
@@ -521,8 +520,8 @@ OR
         '[sensors:i2cWrite]' OLEDi2cAddr ('[data:makeList]' (hexToInt '80') ((hexToInt 'B0') + (j - 1)))
         comment 'Sets COL displacement values for LOW (0-F) and HIGH (10-1F) nibbles of the COL Number Byte.'
         if ((hexToInt _ColumnOffset) < (hexToInt '10')) {
-          '_sendCmd' _ColumnOffset
-          '_sendCmd' ('[data:toString]' '10')
+          _sendCmd _ColumnOffset
+          _sendCmd ('[data:toString]' '10')
         }
       }
       '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:copyFromTo]' _GDBuffer idx (idx + (ifExpression (5 == _displayType) 35 63))))
@@ -531,7 +530,7 @@ OR
       idx += (ifExpression (5 == _displayType) 36 64)
     }
   } else {
-    '_SPIWriteData'
+    _SPIWriteData
     '[sensors:spiExchange]' ('[data:copyFromTo]' _GDBuffer 1)
   }
   _delayGDUpd = (booleanConstant false)
@@ -540,10 +539,10 @@ OR
 to OLEDwrite string x y invFlag optionalScale {
   comment 'Writes strings to display at any x,y; processing CR LF and wrapping at col x.
 _textX and _textY are next write locations.'
-  '_initCheck'
+  _initCheck
   local 'oldDelayGDUpd' _delayGDUpd
   _delayGDUpd = true
-  '_verifyXY' x 0
+  _verifyXY x 0
   local 'origX' x
   local 'scale' (argOrDefault 5 1)
   if (not (isType string 'string')) {
@@ -560,7 +559,7 @@ _textX and _textY are next write locations.'
         y = 0
       }
     } (and (unicode > 31) (unicode < 128)) {
-      '_OLEDwriteChar' char x y invFlag scale
+      _OLEDwriteChar char x y invFlag scale
       x += (6 * scale)
       if (x >= (ifExpression (5 == _displayType) ((72 / (6 * scale)) * (6 * scale)) ((128 / (6 * scale)) * (6 * scale)))) {
         x = origX
@@ -589,48 +588,48 @@ _textY, _textX'
   return ('[data:asByteArray]' ('[data:makeList]' _textY _textX))
 }
 
-to '_GDDRAMoff' {
+to _GDDRAMoff {
   comment 'Displays a full empty screen of reverse video.
 It disengages the hardware GDBuffer. '
   local 'i2cCmd' 'A5'
-  '_sendCmd' i2cCmd
+  _sendCmd i2cCmd
 }
 
-to '_GDDRAMon' {
+to _GDDRAMon {
   comment 'It disables the GDDRAMoff mode and engages the hardware GDBuffer for display content.'
   local 'i2cCmd' 'A4'
-  '_sendCmd' i2cCmd
+  _sendCmd i2cCmd
 }
 
-to '_OLEDcursorReset' {
+to _OLEDcursorReset {
   comment 'Sets display bounds to full range and resets cursor
 to the origin top-left (0,0)
 Rows: 0-7
 Cols: 0-127
 Cursor position is affected by any display operation.'
-  '_initCheck'
+  _initCheck
   if (5 == _displayType) {
     comment 'Set COL and PAGE start/end values'
     local 'cmdString' '21,28,99,22,0,4'
   } else {
     local 'cmdString' '22,00,07,21,00,7F'
   }
-  '_sendCmd' cmdString
+  _sendCmd cmdString
   _textX = 0
   _textY = 0
 }
 
-to '_OLEDflip' flip {
+to _OLEDflip flip {
   comment 'Flips the display initialization horizontally or vertically.
 Horizontal or vertical is based on the pin connector location.'
   if flip {
-    '_sendCmd' 'A0,C0'
+    _sendCmd 'A0,C0'
   } else {
-    '_sendCmd' 'A1,C8'
+    _sendCmd 'A1,C8'
   }
 }
 
-to '_OLEDreset' pin {
+to _OLEDreset pin {
   comment 'Does a power off and on on the display,
 thus forcing a hardware initialization.'
   digitalWriteOp pin false
@@ -639,20 +638,20 @@ thus forcing a hardware initialization.'
   waitMillis 1
 }
 
-to '_OLEDsetDisplay' onoff {
+to _OLEDsetDisplay onoff {
   comment 'Puts the display into
 Off:SLEEP   On:WAKE   mode.
 Images on display are preserved.'
-  '_initCheck'
+  _initCheck
   if (onoff == 'On') {
     local 'i2cCmd' 'AF'
   } else {
     local 'i2cCmd' 'AE'
   }
-  '_sendCmd' i2cCmd
+  _sendCmd i2cCmd
 }
 
-to '_OLEDwriteChar' char x y inverse scale {
+to _OLEDwriteChar char x y inverse scale {
   local 'shape' ('[misc:shapeforChar]' char)
   if (shape == 0) {
     return 0
@@ -684,35 +683,35 @@ to '_OLEDwriteChar' char x y inverse scale {
   }
 }
 
-to '_SPIWriteCmd' {
+to _SPIWriteCmd {
   comment 'In SPI mode, we send either a write command
 or write data control code. Then follow it with
 the appropriate command/data bundle.'
   digitalWriteOp _dcPin false
 }
 
-to '_SPIWriteData' {
+to _SPIWriteData {
   comment 'In SPI mode, we send either a write command
 or write data control code. Then follow it with
 the appropriate command/data bundle.'
   digitalWriteOp _dcPin true
 }
 
-to '_clearDisplay' {
+to _clearDisplay {
   comment 'Clear Screen without initializing _GDBuffer'
-  '_initCheck'
-  '_OLEDcursorReset'
+  _initCheck
+  _OLEDcursorReset
   local 'clearBuff' ('[data:newByteArray]' (ifExpression (5 == _displayType) 36 64) 0)
-  '_sendCmd' '40'
+  _sendCmd '40'
   comment 'Set HORIZONTAL Mode (default)'
-  '_sendCmd' ('[data:toString]' '20,0')
+  _sendCmd ('[data:toString]' '20,0')
   if (5 == _displayType) {
     comment 'Set COL and PAGE start/end values'
-    '_sendCmd' ('[data:toString]' '21,1c,63')
-    '_sendCmd' ('[data:toString]' '22,0,4')
+    _sendCmd ('[data:toString]' '21,1c,63')
+    _sendCmd ('[data:toString]' '22,0,4')
   } (8 == _displayType) {
     comment 'Set PAGE Mode'
-    '_sendCmd' ('[data:toString]' '20,10')
+    _sendCmd ('[data:toString]' '20,10')
   }
   if (_comMode == 'i2c') {
     comment 'This LOOP is for:
@@ -728,15 +727,15 @@ OR
         '[sensors:i2cWrite]' OLEDi2cAddr ('[data:makeList]' (hexToInt '80') ((hexToInt 'B0') + (j - 1)))
         comment 'Sets COL displacement values for LOW (0-F) and HIGH (10-1F) nibbles of the COL Number Byte.'
         if ((hexToInt _ColumnOffset) < (hexToInt '10')) {
-          '_sendCmd' _ColumnOffset
-          '_sendCmd' ('[data:toString]' '10')
+          _sendCmd _ColumnOffset
+          _sendCmd ('[data:toString]' '10')
         }
       }
       '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:copyFromTo]' clearBuff 1))
       '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:copyFromTo]' clearBuff 1))
     }
   } else {
-    '_SPIWriteData'
+    _SPIWriteData
     repeat 8 {
       '[sensors:spiExchange]' ('[data:copyFromTo]' clearBuff 1)
     }
@@ -744,7 +743,7 @@ OR
   _delayGDUpd = (booleanConstant false)
 }
 
-to '_corner' loc cx cy r erase filled {
+to _corner loc cx cy r erase filled {
   comment 'Calculates and displays the rounded corners for the rectangles.
 loc is one of TL, TR, BL, BR ... topLeft, topright, bottomleft, bottomright
 cx,cy are the corner coordinates for the rounded corner.
@@ -799,7 +798,7 @@ r is the radius in pixels of the arc to be calculated.'
   }
 }
 
-to '_dec2hex' num {
+to _dec2hex num {
   comment 'Fast version w/o inversion. (~115uSecs)'
   local '_hexTbl' '0123456789ABCDEF'
   local 'hexNum' ''
@@ -813,7 +812,7 @@ to '_dec2hex' num {
   return hexNum
 }
 
-to '_initCheck' {
+to _initCheck {
   comment 'Verifies Library initialization status.'
   if (not OLEDReady) {
     sayIt 'Display needs to be initialized before using the library blocks.'
@@ -821,7 +820,7 @@ to '_initCheck' {
   }
 }
 
-to '_initDisplayHW' {
+to _initDisplayHW {
   comment '*** DO NOT CHANGE THESE WITHOUT UNDERSTANDING THEIR MEANINGS ***
 *** IT CAN MAKE THE DISPLAY NOT OPERATE CORRECTLY                          ***
 
@@ -847,7 +846,7 @@ DB 20 - Set Vcomh deselect level 20:1306(~0.77xVcc), 34:1309(~0.78xVcc)
 AD 30 - Internal IREF mode. Sets the reference current to 30\mu, resulting in 240\mu for maximum brightness.
 AF    - Display ON/OFF AE:off (sleep mode), AF:on'
   if (_resetPin != '-') {
-    '_OLEDreset' _resetPin
+    _OLEDreset _resetPin
   }
   if (_displayType == 5) {
     comment '72x40 OLED MUX value is 39 : 0x27'
@@ -855,10 +854,10 @@ AF    - Display ON/OFF AE:off (sleep mode), AF:on'
   } else {
     local 'initCmd' 'A8,3F,D3,00,40,A1,C8,DA,12,81,7F,A4,A6,D5,70,D9,22,DB,34,8D,14,20,00,AF'
   }
-  '_sendCmd' initCmd
+  _sendCmd initCmd
 }
 
-to '_initLibrary' {
+to _initLibrary {
   comment 'Sets all Library variables and initializes the display hardware.
 It also initializes the virtual GDBuffer, and clears the display.
 NOTE:
@@ -875,7 +874,7 @@ Max i2c IO is 64 bytes: buffered writes need to be max that size - 16 x 64'
   _textY = 0
   _delayGDUpd = (booleanConstant false)
   OLEDReady = (booleanConstant true)
-  '_OLEDsetDisplay' 'On'
+  _OLEDsetDisplay 'On'
   if (_displayType == 5) {
     repeat 2 {
       digitalWriteOp 8 false
@@ -918,7 +917,7 @@ _imgWidth and _imgHeight (mod8) are dimensions.'
   _byteCount += (_ptr - 1)
 }
 
-to '_sendCmd' cmdString {
+to _sendCmd cmdString {
   comment 'Input is a comma sep. STRING.
 MAKE SURE ALL  INPUT PARAMETERS ARE HEX'
   local '_cList' ('[data:split]' cmdString ',')
@@ -928,14 +927,14 @@ MAKE SURE ALL  INPUT PARAMETERS ARE HEX'
       '[sensors:i2cWrite]' OLEDi2cAddr ('[data:asByteArray]' ('[data:makeList]' cmdPrefix (hexToInt cmd)))
     }
   } else {
-    '_SPIWriteCmd'
+    _SPIWriteCmd
     for cmd _cList {
       spiSend (hexToInt cmd)
     }
   }
 }
 
-to '_verifyXY' x y {
+to _verifyXY x y {
   if (and (and (x >= 0) (x <= 127)) (and (y >= 0) (y <= 63))) {
     return 0
   } else {

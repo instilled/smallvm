@@ -1,6 +1,6 @@
 module 'Cutebot Pro v2' Output
 author 'MicroBlocks & Miroslav Klimoš'
-version 0 2
+version 0 3
 depends 'Distance (HC-SR04)' 'IR Remote' NeoPixel
 choices wheelMenu 'cutebotwheel;left' 'cutebotwheel;right' 'cutebotwheel;both'
 choices leftRightMenu 'cutebotwheel;left' 'cutebotwheel;right'
@@ -201,7 +201,7 @@ Distance range: -1000 to 1000 cm'
 }
 
 to cbpro_setHeadlight led color {
-  whichLEDs = (ifExpression ('cutebotlight;right' == led) 1 (ifExpression ('cutebotlight;left' == led) 0 2))
+  local 'whichLEDs' (ifExpression ('cutebotlight;right' == led) 1 (ifExpression ('cutebotlight;left' == led) 0 2))
   _cbpro_buffer = ('[data:makeList]' whichLEDs ((color >> 16) & 255) ((color >> 8) & 255) (color & 255))
   _cbpro_writeCmd (hexToInt '20') _cbpro_buffer
 }

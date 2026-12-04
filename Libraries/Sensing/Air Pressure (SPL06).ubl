@@ -1,11 +1,11 @@
 module 'Air Pressure (SPL06)' Input
 author 'José García Yeste'
-version 1 1 
+version 1 2
 description 'SPL06-001 Air pressure sensor
 Tested on Springbot Demo Kit
 Base on https://github.com/ArtronShop/ArtronShop_SPL06-001/
 '
-variables _spl06_addr _spl06_coefs _spl06_scaleFactor _spl06_baseAltitude _spl06_basePressure 
+variables _spl06_addr _spl06_coefs _spl06_scaleFactor _spl06_baseAltitude _spl06_basePressure
 
   spec 'r' 'spl06 connected' 'spl06 connected'
   spec 'r' 'spl06 air pressure' 'spl06 air pressure (mBar)'
@@ -84,16 +84,16 @@ to '_spl06 read coefficients' {
   }
 }
 
-to '_spl06_altitudeMillimeters' {
+to _spl06_altitudeMillimeters {
   if (_spl06_basePressure == 0) {
     comment 'if base altitude not set, use zero (useful for relative measurments)'
     'spl06 set current altitude' 0
   }
-  mmChange = ('[misc:pressureToAltitude]' _spl06_basePressure ('_spl06_rawPressure'))
+  local 'mmChange' ('[misc:pressureToAltitude]' _spl06_basePressure (_spl06_rawPressure))
   return ((1000 * _spl06_baseAltitude) + mmChange)
 }
 
-to '_spl06_rawPressure' {
+to _spl06_rawPressure {
   '_spl06 init'
   local 'praw' ('_spl06 get24bits' 0)
   local 'traw' ('_spl06 get24bits' 3)
@@ -104,11 +104,11 @@ to '_spl06_rawPressure' {
 }
 
 to 'spl06 air pressure' {
-  return ((('_spl06_rawPressure') + 50) / 100)
+  return (((_spl06_rawPressure) + 50) / 100)
 }
 
 to 'spl06 altitude' {
-  return ((('_spl06_altitudeMillimeters') + 5) / 10)
+  return (((_spl06_altitudeMillimeters) + 5) / 10)
 }
 
 to 'spl06 connected' {
@@ -120,7 +120,7 @@ to 'spl06 set current altitude' baseMeters {
   '_spl06 init'
   local 'total' 0
   repeat 20 {
-    total += ('_spl06_rawPressure')
+    total += (_spl06_rawPressure)
     waitMillis 1
   }
   _spl06_basePressure = (total / 20)

@@ -1,6 +1,6 @@
 module DrawBot Output
 author 'MicroBlocks and José García'
-version 2 5
+version 2 6
 depends _Files _Servo _Strings
 tags cnc protoneer drawbot plotter
 description 'Control CoreXY DrawBots that use the Protoneer CNC shield.'
@@ -47,14 +47,14 @@ to '_create letters 1' {
 }
 
 to '_create letters 2' {
-  l2 = ('[data:makeList]' 'K:d,t-90,m50,m-22,t50,m32,u,t180,m25,d,t-88,m41' 'L:d,t-90,m50,t180,m50,t-90,m29' 'M:d,t-90,m50,t148,m31,t-120,m30,t152,m50' 'N:d,t-90,m50,t150,m58,u,t-150,m50,t180,d,m50' 'O:u,t-90,m32,d,r11,m4,t15,m22,r11,t15,m4,m18,u,t140,m47' 'P:d,t-90,m50,t90,m18,r9,t18,m4,m14,u,t220,m39' 'Q:u,t-90,m18,d,m20,r8,t20,m5,m20,r8,t20,m5,u,t121,m20,d,m15' 'R:d,t-90,m50,t90,m10,r8,m4,t18,t18,m18,m-18,t-115,m28' 'S:u,t-90,m12,t180,d,r5,t-22,m6,r3,t-30,m6,m14,r3,t30,m6,r3,t22,m6,t22,m5,u,t22,m38' 'T:u,m15,d,t-90,m50,u,t-90,m15,t180,d,m30,u,t90,m50')
+  local 'l2' ('[data:makeList]' 'K:d,t-90,m50,m-22,t50,m32,u,t180,m25,d,t-88,m41' 'L:d,t-90,m50,t180,m50,t-90,m29' 'M:d,t-90,m50,t148,m31,t-120,m30,t152,m50' 'N:d,t-90,m50,t150,m58,u,t-150,m50,t180,d,m50' 'O:u,t-90,m32,d,r11,m4,t15,m22,r11,t15,m4,m18,u,t140,m47' 'P:d,t-90,m50,t90,m18,r9,t18,m4,m14,u,t220,m39' 'Q:u,t-90,m18,d,m20,r8,t20,m5,m20,r8,t20,m5,u,t121,m20,d,m15' 'R:d,t-90,m50,t90,m10,r8,m4,t18,t18,m18,m-18,t-115,m28' 'S:u,t-90,m12,t180,d,r5,t-22,m6,r3,t-30,m6,m14,r3,t30,m6,r3,t22,m6,t22,m5,u,t22,m38' 'T:u,m15,d,t-90,m50,u,t-90,m15,t180,d,m30,u,t90,m50')
   for i l2 {
     '[data:addLast]' i _letters
   }
 }
 
 to '_create letters 3' {
-  l2 = ('[data:makeList]' 'U:u,t-90,m50,t180,d,m38,r8,t-20,m5,m33,u,t180,m50' 'V:u,t-90,m50,d,t162,m52,t-146,m51,u,t164,m49' 'W:u,t-90,m50,d,t172,m50,t-152,m24,t140,m24,t-152,m50,u,t172,m50' 'X:d,t-60,m57,u,t-120,m28,t-120,d,m57' 'Y:u,m15,d,t-90,m25,t-30,m28,m-28,t60,m28,u,t149,m49' 'Z:u,m1,t-90,m50,t90,d,m28,t120,m57,t-120,m29')
+  local 'l2' ('[data:makeList]' 'U:u,t-90,m50,t180,d,m38,r8,t-20,m5,m33,u,t180,m50' 'V:u,t-90,m50,d,t162,m52,t-146,m51,u,t164,m49' 'W:u,t-90,m50,d,t172,m50,t-152,m24,t140,m24,t-152,m50,u,t172,m50' 'X:d,t-60,m57,u,t-120,m28,t-120,d,m57' 'Y:u,m15,d,t-90,m25,t-30,m28,m-28,t60,m28,u,t149,m49' 'Z:u,m1,t-90,m50,t90,d,m28,t120,m57,t-120,m29')
   for i l2 {
     '[data:addLast]' i _letters
   }
@@ -170,8 +170,8 @@ to 'plotter move' x y {
   local 'delta B' (x - y)
   digitalWriteOp 5 ((v 'delta A') >= 0)
   digitalWriteOp 6 ((v 'delta B') >= 0)
-  motorA = ('[data:makeList]')
-  motorB = ('[data:makeList]')
+  local 'motorA' ('[data:makeList]')
+  local 'motorB' ('[data:makeList]')
   local 'relation' 0
   if (and ((v 'delta A') != 0) ((v 'delta B') != 0)) {
     if ((absoluteValue (v 'delta A')) >= (absoluteValue (v 'delta B'))) {

@@ -1,9 +1,9 @@
 module 'Air Pressure (LPS22HB)' Input
 author MicroBlocks
-version 1 5 
+version 1 6
 description 'Sense air pressure and altitude with the LPS22HB air pressure sensor.
 The altimeter can either report changes relative to the starting altitude. If calibrated to a known starting altitude, it can report absolute altitude.'
-variables _lps22hb_basePressure _lps22hb_baseAltitude 
+variables _lps22hb_basePressure _lps22hb_baseAltitude
 
   spec 'r' 'lps22hb_airPressureMbar' 'air pressure (mBar)'
   spec 'r' 'lps22hb_airPressurePSI' 'air pressure (PSI x10)'
@@ -19,29 +19,29 @@ variables _lps22hb_basePressure _lps22hb_baseAltitude
   spec 'r' '_lps22hb_rawPressure' '_lps22hb_rawPressure'
   spec 'r' '_lps22hb_readPressure' '_lps22hb_readPressure'
 
-to '_lps22hb_altitudeMillimeters' {
+to _lps22hb_altitudeMillimeters {
   if (_lps22hb_basePressure == 0) {
     comment 'if base altitude not set, use zero (useful for relative measurments)'
     lps22hb_setBaseAltitude 0
   }
-  mmChange = ('[misc:pressureToAltitude]' _lps22hb_basePressure ('_lps22hb_rawPressure'))
+  local 'mmChange' ('[misc:pressureToAltitude]' _lps22hb_basePressure (_lps22hb_rawPressure))
   return ((1000 * _lps22hb_baseAltitude) + mmChange)
 }
 
-to '_lps22hb_rawPressure' {
+to _lps22hb_rawPressure {
   local 'LPS22HB' (hexToInt '5C')
-  local 'raw' ('_lps22hb_readPressure')
+  local 'raw' (_lps22hb_readPressure)
   if (raw == 0) {
     comment 'LPS22HB sometimes gets stuck returning zero pressure
 This sequence may unstick it.'
     i2cSet LPS22HB (hexToInt '11') 128
     i2cSet LPS22HB (hexToInt '10') 0
-    raw = ('_lps22hb_readPressure')
+    raw = (_lps22hb_readPressure)
   }
   return raw
 }
 
-to '_lps22hb_readPressure' {
+to _lps22hb_readPressure {
   local 'LPS22HB' (hexToInt '5C')
   i2cSet LPS22HB (hexToInt '11') 1
   waitMillis 2
@@ -52,19 +52,19 @@ to '_lps22hb_readPressure' {
 }
 
 to lps22hb_airPressureMbar {
-  return (('_lps22hb_rawPressure') / 4096)
+  return ((_lps22hb_rawPressure) / 4096)
 }
 
 to lps22hb_airPressurePSI {
-  return (('_lps22hb_rawPressure') / 28241)
+  return ((_lps22hb_rawPressure) / 28241)
 }
 
 to lps22hb_altitudeCentimeters {
-  return (('_lps22hb_altitudeMillimeters') / 10)
+  return ((_lps22hb_altitudeMillimeters) / 10)
 }
 
 to lps22hb_altitudeFeet {
-  return (('_lps22hb_altitudeMillimeters') / 305)
+  return ((_lps22hb_altitudeMillimeters) / 305)
 }
 
 to lps22hb_setBaseAltitude baseMeters {
@@ -74,7 +74,7 @@ to lps22hb_setBaseAltitude baseMeters {
   i2cSet LPS22HB (hexToInt '10') (hexToInt '58')
   waitMillis 300
   repeat 20 {
-    total += ('_lps22hb_rawPressure')
+    total += (_lps22hb_rawPressure)
     waitMillis 1
   }
   _lps22hb_basePressure = (total / 20)

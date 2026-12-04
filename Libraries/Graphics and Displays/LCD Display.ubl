@@ -1,6 +1,6 @@
 module 'LCD Display' Output
 author MicroBlocks
-version 1 6 
+version 1 7
 description 'Library for 16x2 LCD text displays with 1602 controller I2C "backpack" like the ones from DFRobot, SunFounder, and others. These displays have two lines of sixteen characters.
 
 Most of these displays require 5 volts to provide sufficient LCD contrast, so you will need an external power source for 3.3v boards like the micro:bit.
@@ -108,7 +108,10 @@ to LCD1602_write_buffer line {
 }
 
 to LCD1602_write_field string line start end {
-  if (not ('_LCD1602 init')) {return}
+  local 'bytes' 0
+  if (not ('_LCD1602 init')) {
+    return
+  }
   string = ('[data:join]' '' string)
   if (or (start < 1) (start > 16)) {
     return
