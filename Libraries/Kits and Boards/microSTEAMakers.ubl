@@ -1,17 +1,17 @@
 module microSTEAMakers
 author 'Joan Guillén'
-version 1 10 
-depends Tone Color 
-tags keyestudio steam 
-choices ms_led_imageMenu heart 'small heart' yes no happy sad confused angry asleep surprised silly fabulous meh 't-shirt' 'roller skate' duck house tortoise butterfly 'stick figure' ghost sword giraffe skull umbrella snake rabbit cow 'quarter note' 'eight note' pitchfork target triangle 'left triangle' 'chess board' diamond 'small diamond' square 'small square' scissors 
-choices ms_inclination 'ms;down' x y 
-choices ms_accel x y z 
-choices ms_energy mA mV mW 
-choices ms_touchPin '0' '1' '2' '4' '6' '8' '12' 
-choices ms_energyMeter 'ms;start' 'ms;stop' 'ms;reset' 
+version 1 10
+depends Tone Color
+tags keyestudio steam
+choices ms_led_imageMenu heart 'small heart' yes no happy sad confused angry asleep surprised silly fabulous meh 't-shirt' 'roller skate' duck house tortoise butterfly 'stick figure' ghost sword giraffe skull umbrella snake rabbit cow 'quarter note' 'eight note' pitchfork target triangle 'left triangle' 'chess board' diamond 'small diamond' square 'small square' scissors
+choices ms_inclination 'ms;down' x y
+choices ms_accel x y z
+choices ms_energy mA mV mW
+choices ms_touchPin '0' '1' '2' '4' '6' '8' '12'
+choices ms_energyMeter 'ms;start' 'ms;stop' 'ms;reset'
 description 'Provides custom blocks for the micro:STEAMakers, an ESP32 board with WiFi, BLE, 5x5 RGB LED matrix, 2 buttons, touch, light, sound, temperature and humidity sensors, six-axis accelerometer/gyroscope, energy control, and GPIO and I2C pins for additional extensions.
 '
-variables _ms_neoPixels _ms_neoPixels_scale _ms_scrolling_stopped _ms_energyReading _ms_energySum _ms_aht20_on _ms_aht20_reading _ms_aht20_data _ms_MPU6050_on _ms_MPU6050_add 
+variables _ms_neoPixels _ms_neoPixels_scale _ms_scrolling_stopped _ms_energyReading _ms_energySum _ms_aht20_on _ms_aht20_reading _ms_aht20_data _ms_MPU6050_on _ms_MPU6050_add
 
   spec ' ' 'ms_display' 'ms display #BR# _ _ _ _ _ #BR# _ _ _ _ _ #BR# _ _ _ _ _ #BR# _ _ _ _ _ #BR# _ _ _ _ _' 'color color color color color color color color color color color color color color color color color color color color color color color color color'
   spec ' ' 'ms_clear_display' 'ms clear display'
@@ -42,7 +42,7 @@ variables _ms_neoPixels _ms_neoPixels_scale _ms_scrolling_stopped _ms_energyRead
   spec ' ' '_ms_MPU6050_setup' '_ms_MPU6050_setup'
   spec ' ' '_ms_energy_read_loop' '_ms_energy_read_loop'
 
-to '_ms_MPU6050_setup' {
+to _ms_MPU6050_setup {
   _ms_MPU6050_add = (hexToInt '68')
   comment 'setclockSource  0x01'
   local 'value' (i2cGet _ms_MPU6050_add (hexToInt '6b'))
@@ -68,8 +68,8 @@ to '_ms_MPU6050_setup' {
   '[sensors:i2cWrite]' _ms_MPU6050_add ('[data:makeList]' (hexToInt '6B') value)
 }
 
-to '_ms_aht20_getData' {
-  if (not _ms_aht20_on) {'_ms_aht20_setup'}
+to _ms_aht20_getData {
+  if (not _ms_aht20_on) {_ms_aht20_setup}
   _ms_aht20_reading = (booleanConstant true)
   local 'aht20_read' (newList 6)
   '[sensors:i2cWrite]' (hexToInt '38') ('[data:makeList]' (hexToInt 'AC') (hexToInt '33') (hexToInt '00'))
@@ -79,25 +79,25 @@ to '_ms_aht20_getData' {
   _ms_aht20_reading = (booleanConstant false)
 }
 
-to '_ms_aht20_setup' {
+to _ms_aht20_setup {
   '[sensors:i2cWrite]' (hexToInt '38') ('[data:makeList]' (hexToInt 'BE') (hexToInt '08') (hexToInt '00'))
   '[sensors:i2cWrite]' (hexToInt '38') ('[data:makeList]' (hexToInt 'AC') (hexToInt '33') (hexToInt '00'))
   _ms_aht20_on = (booleanConstant true)
   waitMillis 75
 }
 
-to '_ms_energy_read_loop' {
+to _ms_energy_read_loop {
   repeatUntil (not _ms_energyReading) {
     _ms_energySum = (_ms_energySum + (ms_energy 'mA'))
     waitMillis 1000
   }
 }
 
-to '_ms_imageNames' {
+to _ms_imageNames {
   return '{"heart":4685802, "small heart":145728, "yes":2269696, "no":18157905, "happy":15237440, "sad":18284864, "confused":22348096, "angry":23036241, "asleep":459616, "surprised":4526090, "silly":25984017, "fabulous":15008639, "meh":2236443, "t-shirt":15154043, "roller skate":11534104, "duck":489702, "house":10976708, "tortoise":359872, "butterfly":29332475, "stick figure":18158564, "ghost":23068334, "sword":4657284, "giraffe":10946627, "skull":15171246, "umbrella":6460398, "snake":469859, "rabbit":16104613, "cow":4685361, "quarter note":7573636, "eight note":7590276, "pitchfork":4357813, "target":4681156, "triangle":1026176, "left triangle":32805985, "chess board":11184810, "diamond":4539716, "small diamond":141440, "square":33080895, "small square":469440, "scissors":20287859}'
 }
 
-to '_ms_neoPixels_setup' {
+to _ms_neoPixels_setup {
   '[display:mbDisplayOff]'
   waitMicros 300
   if (_ms_neoPixels == 0) {
@@ -106,7 +106,7 @@ to '_ms_neoPixels_setup' {
   }
 }
 
-to '_ms_neoPixels_update' {
+to _ms_neoPixels_update {
   comment 'Alway set the NeoPixel pin; may have been changed by another library.'
   '[display:neoPixelSetPin]' 3 false
   if (100 == _ms_neoPixels_scale) {
@@ -124,7 +124,7 @@ to '_ms_neoPixels_update' {
 }
 
 to ms_accel axis {
-  if (not _ms_MPU6050_on) {'_ms_MPU6050_setup'}
+  if (not _ms_MPU6050_on) {_ms_MPU6050_setup}
   '[sensors:i2cWrite]' _ms_MPU6050_add ('[data:makeList]' (hexToInt '3B'))
   local 'reading' (newList 6)
   '[sensors:i2cRead]' _ms_MPU6050_add reading
@@ -149,18 +149,18 @@ to ms_accel axis {
 }
 
 to ms_clear_display {
-  '_ms_neoPixels_setup'
+  _ms_neoPixels_setup
   atPut 'all' _ms_neoPixels 0
-  '_ms_neoPixels_update'
+  _ms_neoPixels_update
   '[display:mbDisplayOff]'
 }
 
 to ms_display c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23 c24 c25 {
-  '_ms_neoPixels_setup'
+  _ms_neoPixels_setup
   for i 25 {
     atPut i _ms_neoPixels (argOrDefault i 0)
   }
-  '_ms_neoPixels_update'
+  _ms_neoPixels_update
 }
 
 to ms_energy op {
@@ -197,7 +197,7 @@ to ms_energyMeter op {
 }
 
 to ms_gyro axis {
-  if (not _ms_MPU6050_on) {'_ms_MPU6050_setup'}
+  if (not _ms_MPU6050_on) {_ms_MPU6050_setup}
   '[sensors:i2cWrite]' _ms_MPU6050_add ('[data:makeList]' (hexToInt '43'))
   local 'reading' (newList 6)
   '[sensors:i2cRead]' _ms_MPU6050_add reading
@@ -222,7 +222,7 @@ to ms_gyro axis {
 }
 
 to ms_humidity {
-  if (not _ms_aht20_reading) {'_ms_aht20_getData'}
+  if (not _ms_aht20_reading) {_ms_aht20_getData}
   local 'rawData' _ms_aht20_data
   local 'calc' 0
   calc = (at 2 rawData)
@@ -234,7 +234,7 @@ to ms_humidity {
 }
 
 to ms_inclination op {
-  if (not _ms_MPU6050_on) {'_ms_MPU6050_setup'}
+  if (not _ms_MPU6050_on) {_ms_MPU6050_setup}
   if (op == 'x') {return ((ms_accel 'x') * 9)}
   if (op == 'y') {return ((ms_accel 'y') * 9)}
   return (((ms_accel 'z') + 10) * 9)
@@ -245,17 +245,17 @@ to ms_light {
 }
 
 to ms_plot x y color {
-  '_ms_neoPixels_setup'
+  _ms_neoPixels_setup
   if (and (0 < x) (and (0 < y) (and (6 > x) (6 > y)))) {
     atPut (x + ((y - 1) * 5)) _ms_neoPixels color
-    '_ms_neoPixels_update'
+    _ms_neoPixels_update
   }
 }
 
 to ms_setGlobalBrightnessScale scale {
-  '_ms_neoPixels_setup'
+  _ms_neoPixels_setup
   _ms_neoPixels_scale = scale
-  '_ms_neoPixels_update'
+  _ms_neoPixels_update
 }
 
 to ms_sound {
@@ -263,7 +263,7 @@ to ms_sound {
 }
 
 to ms_temperature {
-  if (not _ms_aht20_reading) {'_ms_aht20_getData'}
+  if (not _ms_aht20_reading) {_ms_aht20_getData}
   local 'rawData' _ms_aht20_data
   local 'calc' 0
   calc = ((at 4 rawData) & (hexToInt '0f'))
@@ -283,10 +283,10 @@ to ms_touching_pin edgePin {
 }
 
 to ms_unplot x y {
-  '_ms_neoPixels_setup'
+  _ms_neoPixels_setup
   if (and (0 < x) (and (0 < y) (and (6 > x) (6 > y)))) {
     atPut (x + ((y - 1) * 5)) _ms_neoPixels 0
-    '_ms_neoPixels_update'
+    _ms_neoPixels_update
   }
 }
 

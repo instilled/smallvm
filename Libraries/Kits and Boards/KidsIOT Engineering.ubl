@@ -1,7 +1,7 @@
 module 'KidsIOT Engineering'
 author MicroBlocks
-depends '_IR Remote' _Servo _Tone '_Distance (HC-SR04)' TFT 'LED Display' 
 version 1 1
+depends '_IR Remote' _Servo _Tone '_Distance (HC-SR04)' TFT 'LED Display'
 choices eng_servo_port '1 (io33)' '2 (io32)'
 choices eng_analogSensors 'kiot;potentiometer' 'kiot;steam'
 choices eng_rotation 'kiot;clockwise' 'kiot;counter-clockwise'

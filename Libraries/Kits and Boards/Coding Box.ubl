@@ -1,9 +1,9 @@
 module 'Coding Box'
 author MicroBlocks
-version 1 4 
-depends '_Air Pressure (BMP388)' '_Distance (HC-SR04)' '_Magnetometer (AK8975)' '_RFID (RC522)' '_Temperature Humidity (AHT20)' NeoPixel Tone TFT WebPanel 
-choices cbox_joystick x y 
-choices cbox_ledOrButton red yellow green all 
+version 1 4
+depends '_Air Pressure (BMP388)' '_Distance (HC-SR04)' '_Magnetometer (AK8975)' '_RFID (RC522)' '_Temperature Humidity (AHT20)' NeoPixel Tone TFT WebPanel
+choices cbox_joystick x y
+choices cbox_ledOrButton red yellow green all
 description 'KidsBits Coding Box 2.0
 https://kidsbits.cc/products/kidsbits-maker-educational-esp32-multi-purpose-coding-box-kit-v20
 '
@@ -123,8 +123,8 @@ to cbox_oledWrite text x y isBig {
 to cbox_rfid {
   rc522_initialize_I2C 40
   if (rc522_card_present) {
-    '_rc522_write_reg' (hexToInt '0D') 0
-    local 'res' ('_rc522_send_to_card' (hexToInt '0C') ('[data:makeList]' (hexToInt '93') (hexToInt '20')))
+    _rc522_write_reg (hexToInt '0D') 0
+    local 'res' (_rc522_send_to_card (hexToInt '0C') ('[data:makeList]' (hexToInt '93') (hexToInt '20')))
     '[data:delete]' 1 res
     '[data:delete]' 'last' res
     return ('[data:joinStrings]' res '.')
@@ -169,7 +169,7 @@ to cbox_setNeoPixelColors c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 {
   for i 12 {
     atPut i _np_pixels (argOrDefault i (neoPixel_colorSwatch (colorSwatch 35 190 30 255)))
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to cbox_setServo degrees {

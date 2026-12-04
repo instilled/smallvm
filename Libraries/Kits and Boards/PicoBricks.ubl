@@ -1,9 +1,9 @@
 module PicoBricks
 author 'Turgut Guneysu'
-version 2 8 
-depends 'Temperature Humidity (DHT11, DHT22)' 'Temperature Humidity (SHTC3)' 'IR Remote' 
-choices servoNumMenu '1' '2' '3' '4' ALL 
-choices dcNumMenu 'M1:1' 'M2:2' ALL 
+version 2 8
+depends 'Temperature Humidity (DHT11, DHT22)' 'Temperature Humidity (SHTC3)' 'IR Remote'
+choices servoNumMenu '1' '2' '3' '4' ALL
+choices dcNumMenu 'M1:1' 'M2:2' ALL
 description 'Robotistan PicoBricks Library
 
 This library controls these Pico Bricks components:
@@ -38,7 +38,7 @@ CHANGES:
 - uses: i2c device exists
 - Added IR Remote for new boards
 '
-variables _pb_initialized _pb_pin_RedLED _pb_pin_Button _pb_pin_DHT _pb_pin_IRrecv _pb_pin_Relay _pb_pin_Pot _pb_pin_LDR _pb_pin_Buzzer _pb_pin_Motor1 _pb_pin_Motor2 _pb_pin_RGB_LED _pb_pin_TX _pb_pin_RX _pb_motor_i2c 
+variables _pb_initialized _pb_pin_RedLED _pb_pin_Button _pb_pin_DHT _pb_pin_IRrecv _pb_pin_Relay _pb_pin_Pot _pb_pin_LDR _pb_pin_Buzzer _pb_pin_Motor1 _pb_pin_Motor2 _pb_pin_RGB_LED _pb_pin_TX _pb_pin_RX _pb_motor_i2c
 
   spec ' ' 'pb_set_rgb_color' 'PicoBricks set RGB LED color _' 'color'
   spec 'r' 'pb_rgb_color' 'PicoBricks color r _ g _ b _ (0-255)' 'auto auto auto' 0 0 0
@@ -69,7 +69,7 @@ variables _pb_initialized _pb_pin_RedLED _pb_pin_Button _pb_pin_DHT _pb_pin_IRre
   spec ' ' '_pb_init_pins' '_pb_init_pins'
   spec 'r' '_pb_new_controller?' '_pb_new_controller?'
 
-to '_pb_init_pins' {
+to _pb_init_pins {
   if _pb_initialized {return}
   _pb_pin_RGB_LED = 6
   _pb_pin_RedLED = 7
@@ -105,12 +105,12 @@ to pb_beep duration {
 }
 
 to pb_button {
-  '_pb_init_pins'
+  _pb_init_pins
   return (digitalReadOp _pb_pin_Button)
 }
 
 to pb_humidity {
-  '_pb_init_pins'
+  _pb_init_pins
   if (and ((humidity_DHT11 11) == 0) ((temperature_DHT11 11) == 0)) {
     return (shtc3_humidity)
   } else {
@@ -119,29 +119,29 @@ to pb_humidity {
 }
 
 to pb_ir_code {
-  '_pb_init_pins'
+  _pb_init_pins
   return (ir_last_code)
 }
 
 to pb_ir_code_received {
-  '_pb_init_pins'
+  _pb_init_pins
   return (ir_code_received)
 }
 
 to pb_ir_recv_code {
-  '_pb_init_pins'
+  _pb_init_pins
   return (receiveIR)
 }
 
 to pb_light_sensor {
   comment 'Returns Light Values s a percentage:
 0: dark,  100: light'
-  '_pb_init_pins'
+  _pb_init_pins
   return ('[misc:rescale]' (analogReadOp _pb_pin_LDR) 0 1023 100 0)
 }
 
 to pb_potentiometer {
-  '_pb_init_pins'
+  _pb_init_pins
   return (analogReadOp _pb_pin_Pot)
 }
 
@@ -172,7 +172,7 @@ Fwd:0 Bwd:1
 WORKING Motor Control
 Does not drive single motor @ 60 and below
 and dual motors @128 and below'
-  '_pb_init_pins'
+  _pb_init_pins
   if ('_pb_new_controller?') {
     speed = (ifExpression (speed < -100) -100 (ifExpression (speed > 100) 100 speed))
     local 'dir' (ifExpression (speed >= 0) 0 1)
@@ -202,17 +202,17 @@ and dual motors @128 and below'
 }
 
 to pb_set_red_LED aBoolean {
-  '_pb_init_pins'
+  _pb_init_pins
   digitalWriteOp _pb_pin_RedLED aBoolean
 }
 
 to pb_set_relay aBoolean {
-  '_pb_init_pins'
+  _pb_init_pins
   digitalWriteOp _pb_pin_Relay aBoolean
 }
 
 to pb_set_rgb_color color {
-  '_pb_init_pins'
+  _pb_init_pins
   '[display:neoPixelSetPin]' _pb_pin_RGB_LED false
   '[display:neoPixelSend]' color
   waitMillis 1
@@ -220,7 +220,7 @@ to pb_set_rgb_color color {
 
 to pb_set_servo_angle which angle {
   comment 'S1:3 S2:4 S3:5 S4:6 ALL'
-  '_pb_init_pins'
+  _pb_init_pins
   if ('_pb_new_controller?') {
     angle = (ifExpression (angle < -90) -90 (ifExpression (angle > 90) 90 angle))
     angle = (90 - angle)
@@ -229,7 +229,7 @@ to pb_set_servo_angle which angle {
       local 'to' 6
     } else {
       local 's#' ('[data:makeList]' 3 4 5 6)
-      which = (at which s#)
+      which = (at which (v 's#'))
       local 'from' which
       local 'to' which
     }
@@ -244,7 +244,7 @@ please use SERVO Library.'
 }
 
 to pb_temperature {
-  '_pb_init_pins'
+  _pb_init_pins
   if (and ((humidity_DHT11 11) == 0) ((temperature_DHT11 11) == 0)) {
     return (shtc3_temperature)
   } else {
@@ -253,7 +253,7 @@ to pb_temperature {
 }
 
 to pb_turn_off_RGB {
-  '_pb_init_pins'
+  _pb_init_pins
   '[display:neoPixelSetPin]' _pb_pin_RGB_LED false
   '[display:neoPixelSend]' 0
   waitMillis 1

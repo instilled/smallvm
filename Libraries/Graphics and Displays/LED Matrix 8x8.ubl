@@ -1,13 +1,13 @@
 module 'LED Matrix 8x8' Output
 author 'José García Yeste'
-version 1 4 
-choices rotationMenu '0' '90' '180' '270' 
+version 1 4
+choices rotationMenu '0' '90' '180' '270'
 description 'Suport for Keystudio KS0396 8x8 LED Matrix
 It''s possible to use up to 8 modules
 
 https://wiki.keyestudio.com/KS0396_keyestudio_8x8_LED_Matrix_Module_Address_Select
 '
-variables _lm8x8_buf _lm8x8_rotation _lm8x8_flip 
+variables _lm8x8_buf _lm8x8_rotation _lm8x8_flip
 
   spec ' ' 'lm8x8 clear' 'LED Matrix 8x8 _ clear' 'menu.range:1-8' 1
   spec ' ' 'lm8x8 plot' 'LED Matrix 8x8 _ plot x _ y _' 'menu.range:1-8 num num' 1 1 1
@@ -58,7 +58,7 @@ to '_lm8x8 write' i2c data {
   '[sensors:i2cWrite]' (i2c + 111) data
 }
 
-to '_lm8x8_set_pixel' i2c x y on {
+to _lm8x8_set_pixel i2c x y on {
   if (and (x > 0) (and (y > 0) (and (x < 9) (y < 9)))) {
     if ((at i2c _lm8x8_rotation) == 180) {
       y = (9 - y)
@@ -102,13 +102,13 @@ to 'lm8x8 clear' i2c {
 
 to 'lm8x8 plot' i2c x y {
   '_lm8x8 setup' i2c
-  '_lm8x8_set_pixel' i2c x y true
+  _lm8x8_set_pixel i2c x y true
   '_lm8x8 update' i2c
 }
 
 to 'lm8x8 unplot' i2c x y {
   '_lm8x8 setup' i2c
-  '_lm8x8_set_pixel' i2c x y false
+  _lm8x8_set_pixel i2c x y false
   '_lm8x8 update' i2c
 }
 
@@ -120,7 +120,7 @@ to lm8x8_display_ascii i2c char {
     for x 5 {
       local 'mask' 1
       for y 8 {
-        if (((at x shape) & mask) != 0) {'_lm8x8_set_pixel' i2c (x + 1) y true}
+        if (((at x shape) & mask) != 0) {_lm8x8_set_pixel i2c (x + 1) y true}
         mask = (mask << 1)
       }
     }
@@ -139,10 +139,10 @@ to lm8x8_draw_circle i2c x0 y0 radius filled {
     if filled {
       lm8x8_draw_line i2c (x0 + w) (y0 + y) (x0 + (0 - w)) (y0 + y)
     } else {
-      '_lm8x8_set_pixel' i2c (x0 + w) (y0 + y) true
-      '_lm8x8_set_pixel' i2c (x0 + y) (y0 + w) true
-      '_lm8x8_set_pixel' i2c (x0 + (0 - w)) (y0 + y) true
-      '_lm8x8_set_pixel' i2c (x0 + y) (y0 + (0 - w)) true
+      _lm8x8_set_pixel i2c (x0 + w) (y0 + y) true
+      _lm8x8_set_pixel i2c (x0 + y) (y0 + w) true
+      _lm8x8_set_pixel i2c (x0 + (0 - w)) (y0 + y) true
+      _lm8x8_set_pixel i2c (x0 + y) (y0 + (0 - w)) true
       '_lm8x8 update' i2c
     }
   }
@@ -157,7 +157,7 @@ to lm8x8_draw_line i2c x0 y0 x1 y1 {
   local 'sx' (ifExpression (x0 < x1) 1 -1)
   local 'sy' (ifExpression (y0 < y1) 1 -1)
   forever {
-    '_lm8x8_set_pixel' 1 x0 y0 true
+    _lm8x8_set_pixel 1 x0 y0 true
     local 'e2' (error * 2)
     if (e2 >= dy) {
       if (x0 == x1) {exitLoop}

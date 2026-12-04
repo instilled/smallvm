@@ -1,13 +1,13 @@
 module 'ED1 Stepper Motor' Output
 author MicroBlocks
-version 1 2 
-tags '28byj-48' stepper motor fantastic ed1 
-choices directions clockwise 'counter-clockwise' 
+version 1 2
+tags '28byj-48' stepper motor fantastic ed1
+choices directions clockwise 'counter-clockwise'
 description 'Provides blocks to control 28BYJ-48 stepper motors, like the ones included in the Fantastic robot kit for the Citilab ED1 board.
 
 It also exposes the IO expander pins to be used as extra digital pins.
 '
-variables _ED1_stepper_init _ED1_CW1 _ED1_CW2 _ED1_CCW1 _ED1_CCW2 _ED1_motor_running _ED1_exp_register 
+variables _ED1_stepper_init _ED1_CW1 _ED1_CW2 _ED1_CCW1 _ED1_CCW2 _ED1_motor_running _ED1_exp_register
 
   spec ' ' 'motor step' 'move motor _ _ steps _' 'auto auto menu.directions' 1 '128' 'clockwise'
   spec ' ' 'move motor ' 'move motor 1 _ and motor 2 _ _ steps' 'menu.directions menu.directions auto' 'clockwise' 'counter-clockwise' '64'
@@ -20,7 +20,20 @@ variables _ED1_stepper_init _ED1_CW1 _ED1_CW2 _ED1_CCW1 _ED1_CCW2 _ED1_motor_run
   spec ' ' '_ED1_stepper_init' '_ED1_stepper_init'
   spec ' ' '_ED1 init motor pins' '_ED1 init motor pins'
 
-to '_ED1_stepper_init' {
+to '_ED1 init motor pins' {
+  if (_ED1_stepper_init == 0) {
+    if ((i2cGet (hexToInt '20') 1) == 0) {
+      _ED1_exp_register = (hexToInt 'A')
+    } else {
+      _ED1_exp_register = (hexToInt '14')
+    }
+    _ED1_stepper_init = true
+    i2cSet (hexToInt '20') 0 0
+    i2cSet (hexToInt '20') 6 255
+  }
+}
+
+to _ED1_stepper_init {
   if (_ED1_stepper_init == 0) {
     comment '0 for ED1 V2'
     if ((i2cGet (hexToInt '20') 1) == 0) {
@@ -38,19 +51,6 @@ to '_ED1_stepper_init' {
   }
 }
 
-to '_ED1 init motor pins' {
-  if (_ED1_stepper_init == 0) {
-    if ((i2cGet (hexToInt '20') 1) == 0) {
-      _ED1_exp_register = (hexToInt 'A')
-    } else {
-      _ED1_exp_register = (hexToInt '14')
-    }
-    _ED1_stepper_init = true
-    i2cSet (hexToInt '20') 0 0
-    i2cSet (hexToInt '20') 6 255
-  }
-}
-
 to 'motor angle' 'motor number' angle {
   local 'direction' 'clockwise'
   if (angle < 0) {
@@ -61,7 +61,7 @@ to 'motor angle' 'motor number' angle {
 }
 
 to 'motor step' 'motor number' steps direction {
-  '_ED1_stepper_init'
+  _ED1_stepper_init
   _ED1_motor_running = (booleanConstant true)
   repeat steps {
     if _ED1_motor_running {
@@ -96,7 +96,7 @@ to 'motor turns' 'motor number' turns {
 }
 
 to 'move motor ' 'direction 1' 'direction 2' steps {
-  '_ED1_stepper_init'
+  _ED1_stepper_init
   _ED1_motor_running = (booleanConstant true)
   local 'step 1' 0
   local 'step 2' 0

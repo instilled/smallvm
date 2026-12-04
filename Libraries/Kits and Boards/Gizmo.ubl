@@ -1,12 +1,11 @@
-module 'Gizmo'
+module Gizmo
 author 'Matthew Barulic'
 version 1 1
+depends Servo
 choices gizmo_buttons X A B Y 'Left Shoulder' 'Right Shoulder' 'Left Trigger' 'Right Trigger' Back Start 'Left Stick' 'Right Stick'
 choices gizmo_axes 'Left X' 'Left Y' 'Right X' 'Right Y' 'Dpad X' 'Dpad Y'
-depends Servo
 description 'Provides blocks for using the Gizmo control system.
 More information about the Gizmo at https://github.com/gizmo-platform'
-
 variables _gizmoGamepadState
 
   spec 'r' 'gizmo_get_button' 'gamepad button _' 'menu.gizmo_buttons' 'X'
@@ -19,26 +18,52 @@ variables _gizmoGamepadState
   spec ' ' 'gizmo_set_gpio' 'set GPIO port _ to _' 'menu.range:1-8 bool' 1 true
   spec 'r' 'gizmo_read_adc' 'read ADC port _' 'menu.range:1-3' 1
 
-to '_gizmo_init_gamepad_state' {
+to _gizmo_init_gamepad_state {
   _gizmoGamepadState = ('[data:newByteArray]' 18 0)
   for i 6 {
     atPut i _gizmoGamepadState 127
-  } 
+  }
 }
 
-to '_gizmo_refresh_loop' {
+to _gizmo_refresh_loop {
   forever {
     '[sensors:i2cRead]' 8 _gizmoGamepadState
     waitMillis 20
   }
 }
 
-to 'gizmo_get_button' button_name {
+to gizmo_get_axis axis_name {
   if (_gizmoGamepadState == 0) {
     _gizmo_init_gamepad_state
     sendBroadcast '_gizmo_refresh_loop'
   }
-  local button_index -1
+  local 'axis_index' -1
+  if (axis_name == 'Left X') {
+    axis_index = 1
+  } (axis_name == 'Left Y') {
+    axis_index = 2
+  } (axis_name == 'Right X') {
+    axis_index = 3
+  } (axis_name == 'Right Y') {
+    axis_index = 4
+  } (axis_name == 'Dpad X') {
+    axis_index = 5
+  } (axis_name == 'Dpad Y') {
+    axis_index = 6
+  }
+  if (axis_index == -1) {
+    comment 'Bad axis name.'
+    return 0
+  }
+  return (at axis_index _gizmoGamepadState)
+}
+
+to gizmo_get_button button_name {
+  if (_gizmoGamepadState == 0) {
+    _gizmo_init_gamepad_state
+    sendBroadcast '_gizmo_refresh_loop'
+  }
+  local 'button_index' -1
   if (button_name == 'X') {
     button_index = 7
   } (button_name == 'A') {
@@ -71,49 +96,15 @@ to 'gizmo_get_button' button_name {
   return ((at button_index _gizmoGamepadState) != 0)
 }
 
-to 'gizmo_get_axis' axis_name {
-  if (_gizmoGamepadState == 0) {
-    _gizmo_init_gamepad_state
-    sendBroadcast '_gizmo_refresh_loop'
-  }
-  local axis_index -1
-  if (axis_name == 'Left X') {
-    axis_index = 1
-  } (axis_name == 'Left Y') {
-    axis_index = 2
-  } (axis_name == 'Right X') {
-    axis_index = 3
-  } (axis_name == 'Right Y') {
-    axis_index = 4
-  } (axis_name == 'Dpad X') {
-    axis_index = 5
-  } (axis_name == 'Dpad Y') {
-    axis_index = 6
-  }
-  if (axis_index == -1) {
-    comment 'Bad axis name.'
-    return 0
-  }
-  return (at axis_index _gizmoGamepadState)
-}
-
-to 'gizmo_set_servo_pos' port position {
-  if (or (port < 1) (port > 4)) {
+to gizmo_read_adc port {
+  if (or (port < 1) (port > 8)) {
     comment 'Bad port'
-    return
+    return (booleanConstant false)
   }
-  setServoAngle (port + 17) position
+  return (analogReadOp (port + 25))
 }
 
-to 'gizmo_set_motor_speed' port speed {
-  if (or (port < 1) (port > 4)) {
-    comment 'Bad port'
-    return
-  }
-  setServoSpeed (port + 13) (speed / 2)
-}
-
-to 'gizmo_read_gpio' port {
+to gizmo_read_gpio port {
   if (or (port < 1) (port > 8)) {
     comment 'Bad port'
     return (booleanConstant false)
@@ -121,7 +112,7 @@ to 'gizmo_read_gpio' port {
   return (digitalReadOp (port + 5))
 }
 
-to 'gizmo_set_gpio' port value {
+to gizmo_set_gpio port value {
   if (or (port < 1) (port > 8)) {
     comment 'Bad port'
     return (booleanConstant false)
@@ -129,10 +120,19 @@ to 'gizmo_set_gpio' port value {
   digitalWriteOp (port + 5) value
 }
 
-to 'gizmo_read_adc' port {
-  if (or (port < 1) (port > 8)) {
+to gizmo_set_motor_speed port speed {
+  if (or (port < 1) (port > 4)) {
     comment 'Bad port'
-    return (booleanConstant false)
+    return
   }
-  return (analogReadOp (port + 25))
+  setServoSpeed (port + 13) (speed / 2)
 }
+
+to gizmo_set_servo_pos port position {
+  if (or (port < 1) (port > 4)) {
+    comment 'Bad port'
+    return
+  }
+  setServoAngle (port + 17) position
+}
+

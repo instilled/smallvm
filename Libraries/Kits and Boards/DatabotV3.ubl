@@ -1,13 +1,13 @@
 module DatabotV3
 author MicroBlocks
-version 1 6 
-depends 'Air Pressure (BMP581)' 'Color & Proximity (APDS9151)' 'DatabotV3 Motion' '_Gas (ENS160)' '_Temperature Humidity (SHT40)' '_Gesture (PAJ7620)' '_Distance (VL53L1x)' 
-choices databotV3_tempUnits '°C' '°F' 
+version 1 6
+depends 'Air Pressure (BMP581)' 'Color & Proximity (APDS9151)' 'DatabotV3 Motion' '_Gas (ENS160)' '_Temperature Humidity (SHT40)' '_Gesture (PAJ7620)' '_Distance (VL53L1x)'
+choices databotV3_tempUnits '°C' '°F'
 description 'Library for the databot v3.
 If your databot has A and B buttons,  use this library.
 For earlier models of the databot (no buttons), use the "databot" library.
 '
-variables _databotV3_pixels 
+variables _databotV3_pixels
 
   spec ' ' 'databotV3_beep' 'databotV3 beep'
   spec 'r' 'databotV3_batteryLevel' 'databotV3 battery level (%)'
@@ -38,7 +38,7 @@ variables _databotV3_pixels
   spec 'r' '_databotV3_DS18B20_address' '_databotV3_DS18B20_address pin _' 'num' 4
   spec 'r' '_databotV3_raw_temperature' '_databotV3_raw_temperature pin _' 'num' 4
 
-to '_databotV3_DS18B20_address' pin {
+to _databotV3_DS18B20_address pin {
   '[1wire:init]' pin
   '[1wire:scanStart]'
   waitMillis 10
@@ -55,19 +55,19 @@ to '_databotV3_DS18B20_address' pin {
   return addr
 }
 
-to '_databotV3_initLEDs' {
+to _databotV3_initLEDs {
   '[display:neoPixelSetPin]' -1 false
   if (not (isType _databotV3_pixels 'list')) {
     _databotV3_pixels = (newList 3)
   }
 }
 
-to '_databotV3_raw_temperature' pin {
+to _databotV3_raw_temperature pin {
   comment 'Read the raw temperature. This function waits
 a full second fo the temperature sensor to
 measure the temperature, so it is best called
 from a dedicated task.'
-  local 'addr' ('_databotV3_DS18B20_address' pin)
+  local 'addr' (_databotV3_DS18B20_address pin)
   if (addr == 0) {
     sayIt 'Temperature probe not plugged in?'
     waitMillis 2000
@@ -161,14 +161,14 @@ to databotV3_relative_humidity {
 }
 
 to databotV3_setAllLEDs color {
-  '_databotV3_initLEDs'
+  _databotV3_initLEDs
   atPut 'all' _databotV3_pixels color
   '[display:neoPixelSend]' _databotV3_pixels
   waitMicros 300
 }
 
 to databotV3_setLED index color {
-  '_databotV3_initLEDs'
+  _databotV3_initLEDs
   if (and (1 <= index) (index <= 3)) {
     if (3 == index) {
       index = 2
@@ -188,7 +188,7 @@ to databotV3_temp_probe which unit {
   } (3 == which) {
     probePin = 11
   }
-  local 'raw' ('_databotV3_raw_temperature' probePin)
+  local 'raw' (_databotV3_raw_temperature probePin)
   if ('°F' == unit) {
     return ((((10 * 9) * raw) / (16 * 5)) + 320)
   } else {

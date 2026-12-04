@@ -1,15 +1,15 @@
 module Foxbit
 author MicroBlocks
-version 1 5 
-depends '_Temperature Humidity (AHT20)' NeoPixel Tone 
-choices foxbit_touchPin '0' '1' '2' '4' '6' '12' logo 
+version 1 5
+depends '_Temperature Humidity (AHT20)' NeoPixel Tone
+choices foxbit_touchPin '0' '1' '2' '4' '6' '12' logo
 description 'Library for the KidsBits Foxbit.
 Changes:
 - add full LED panel scroll.
 
 Visit the [product page](https://www.keyestudio.com/products/keyestudio-foxbit-stem-education-esp32-development-board-wireless-communication-with-type-c-for-arduino-and-python "product page") for more information.
 '
-variables _fb_avg_current _fb_avg_loudness _np_pixels 
+variables _fb_avg_current _fb_avg_loudness _np_pixels
 
   spec ' ' 'foxbit_beep' 'fb beep for _ millisecs' 'num' 100
   space
@@ -31,13 +31,13 @@ variables _fb_avg_current _fb_avg_loudness _np_pixels
   spec ' ' '_foxbit_clearLastCol' '_fb clearLastCol'
   spec ' ' '_foxbit_shiftLeft' '_fb shiftLeft'
 
-to '_foxbit_clearLastCol' {
+to _foxbit_clearLastCol {
   for i ('[data:range]' 7 35 7) {
     atPut i _np_pixels 0
   }
 }
 
-to '_foxbit_shiftLeft' {
+to _foxbit_shiftLeft {
   for row ('[data:range]' 1 29 7) {
     for col ('[data:range]' 0 5) {
       atPut (row + col) _np_pixels (at (row + (col + 1)) _np_pixels)
@@ -92,16 +92,16 @@ to 'foxbit_scroll text _' text color {
         atPut i _np_pixels (ifExpression (((letterBmp >> bitIdx) & 1) == 1) color 0)
         bitIdx += 5
       }
-      '_foxbit_shiftLeft'
-      '_NeoPixel_update'
+      _foxbit_shiftLeft
+      _NeoPixel_update
       waitMillis delay
     }
-    '_foxbit_clearLastCol'
-    '_NeoPixel_update'
+    _foxbit_clearLastCol
+    _NeoPixel_update
   }
   repeat 6 {
-    '_foxbit_shiftLeft'
-    '_NeoPixel_update'
+    _foxbit_shiftLeft
+    _NeoPixel_update
     waitMillis delay
   }
 }
@@ -116,7 +116,7 @@ to foxbit_setNeoPixelColors c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c
   for i 35 {
     atPut i _np_pixels (argOrDefault i (neoPixel_colorSwatch (colorSwatch 35 190 30 255)))
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to foxbit_temperature {

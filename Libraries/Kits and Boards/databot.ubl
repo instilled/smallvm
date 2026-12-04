@@ -1,10 +1,10 @@
 module databot
 author MicroBlocks
-version 1 7 
-depends 'Air Pressure (LPS22HB)' 'Gas (SGP30)' 'Temperature Humidity (SHTC3)' 'Light & Gesture (APDS9960)' 
-choices databot_tempUnits '°C' '°F' 
+version 1 7
+depends 'Air Pressure (LPS22HB)' 'Gas (SGP30)' 'Temperature Humidity (SHTC3)' 'Light & Gesture (APDS9960)'
+choices databot_tempUnits '°C' '°F'
 description ''
-variables _databot_pixels 
+variables _databot_pixels
 
   spec ' ' 'databot_beep' 'databot beep'
   space
@@ -34,7 +34,7 @@ variables _databot_pixels
   spec 'r' '_databot_DS18B20_address' '_databot_DS18B20_address pin _' 'num' 4
   spec 'r' '_databot_raw_temperature' '_databot_raw_temperature pin _' 'num' 4
 
-to '_databot_DS18B20_address' pin {
+to _databot_DS18B20_address pin {
   '[1wire:init]' pin
   '[1wire:scanStart]'
   waitMillis 10
@@ -51,19 +51,19 @@ to '_databot_DS18B20_address' pin {
   return addr
 }
 
-to '_databot_initLEDs' {
+to _databot_initLEDs {
   '[display:neoPixelSetPin]' -1 false
   if (not (isType _databot_pixels 'list')) {
     _databot_pixels = (newList 3)
   }
 }
 
-to '_databot_raw_temperature' pin {
+to _databot_raw_temperature pin {
   comment 'Read the raw temperature. This function waits
 a full second fo the temperature sensor to
 measure the temperature, so it is best called
 from a dedicated task.'
-  local 'addr' ('_databot_DS18B20_address' pin)
+  local 'addr' (_databot_DS18B20_address pin)
   if (addr == 0) {
     sayIt 'Temperature probe not plugged in?'
     waitMillis 2000
@@ -127,14 +127,14 @@ to databot_relative_humidity {
 }
 
 to databot_setAllLEDs color {
-  '_databot_initLEDs'
+  _databot_initLEDs
   atPut 'all' _databot_pixels color
   '[display:neoPixelSend]' _databot_pixels
   waitMicros 150
 }
 
 to databot_setLED index color {
-  '_databot_initLEDs'
+  _databot_initLEDs
   if (and (1 <= index) (index <= 3)) {
     if (3 == index) {
       index = 2
@@ -148,7 +148,7 @@ to databot_setLED index color {
 }
 
 to databot_temp_probe1 unit {
-  local 'raw' ('_databot_raw_temperature' 4)
+  local 'raw' (_databot_raw_temperature 4)
   if ('°F' == unit) {
     return ((((10 * 9) * raw) / (16 * 5)) + 320)
   } else {
@@ -157,7 +157,7 @@ to databot_temp_probe1 unit {
 }
 
 to databot_temp_probe2 unit {
-  local 'raw' ('_databot_raw_temperature' 23)
+  local 'raw' (_databot_raw_temperature 23)
   if ('°F' == unit) {
     return ((((10 * 9) * raw) / (16 * 5)) + 320)
   } else {

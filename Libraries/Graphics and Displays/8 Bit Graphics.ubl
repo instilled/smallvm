@@ -1,12 +1,12 @@
 module '8 Bit Graphics' Output
 author MicroBlocks
-version 1 6 
-depends _TFT _Files 
-tags graphics 
-choices eightBitPalettes MicroBlocks 'red hues' 'green hues' 'blue hues' grayscale 
-choices mirrorAxis horizontal vertical 'ascending diagonal' 'descending diagonal' 
-choices fourBitPalettes CGA 'Machintosh II' 'Win & OS/2' MSX Pico8 'RISC 2' grayscale 
-choices orthoRotations '0' '90' '180' '270' 
+version 1 6
+depends _TFT _Files
+tags graphics
+choices eightBitPalettes MicroBlocks 'red hues' 'green hues' 'blue hues' grayscale
+choices mirrorAxis horizontal vertical 'ascending diagonal' 'descending diagonal'
+choices fourBitPalettes CGA 'Machintosh II' 'Win & OS/2' MSX Pico8 'RISC 2' grayscale
+choices orthoRotations '0' '90' '180' '270'
 description 'Provides a full 8-bit (and lower depth) framework to create retro-looking games and applications.
 
 By combining different scales and bit depths you can adapt your project to work on virtually any board.
@@ -17,7 +17,7 @@ By using a buffer and bitmap merge operations, you can work with sprites and bac
 
 Visit our [learn website](https://learn.microblocks.fun/en/activities/old-school-graphics-en/ "learn website") for more information.
 '
-variables _8bit_scale _8bit_alpha_index _8bit_buffer _8bit_palette _bmpIsRGB565 _bmpHeight _bmpCompression _bmpWidth _bmpPalette _bmpPixelsOffset _bmpBPP _bmpLine 
+variables _8bit_scale _8bit_alpha_index _8bit_buffer _8bit_palette _bmpIsRGB565 _bmpHeight _bmpCompression _bmpWidth _bmpPalette _bmpPixelsOffset _bmpBPP _bmpLine
 
   spec ' ' '8bit_set scale _' 'set scale _' 'num' 4
   space
@@ -78,176 +78,6 @@ to '8bit_8 bit palette' selector {
   return (callCustomReporter ('[data:join]' '_8bit_8bit_' selector ' palette'))
 }
 
-to '_8bit_4bit_CGA palette' {
-  return ('[data:makeList]' 0 170 43520 43690 11141120 11141290 11162880 11184810 5592405 5592575 5635925 5636095 16733525 16733695 16777045 16777215)
-}
-
-to '_8bit_4bit_MSX palette' {
-  return ('[data:makeList]' (hexToInt '0') (hexToInt '010101') (hexToInt '3eb849') (hexToInt '74d07d') (hexToInt '5955e0') (hexToInt '8076f1') (hexToInt 'b95e51') (hexToInt '65dbef') (hexToInt 'db6559') (hexToInt 'ff897d') (hexToInt 'ccc35e') (hexToInt 'ded087') (hexToInt '3aa241') (hexToInt 'b766b5') (hexToInt 'cccccc') (hexToInt 'ffffff'))
-}
-
-to '_8bit_4bit_Machintosh II palette' {
-  return ('[data:makeList]' (hexToInt 'ffffff') (hexToInt 'fcf400') (hexToInt 'ff6400') (hexToInt 'dd0202') (hexToInt 'f10285') (hexToInt '4600a6') (hexToInt 'd5') (hexToInt 'aee9') (hexToInt '1ab90c') (hexToInt '6408') (hexToInt '582800') (hexToInt '917135') (hexToInt 'c1c1c1') (hexToInt '818181') (hexToInt '3e3e3e') (hexToInt '0'))
-}
-
-to '_8bit_4bit_Pico8 palette' {
-  return ('[data:makeList]' (hexToInt '0') (hexToInt '1d2b53') (hexToInt '7e2553') (hexToInt '008751') (hexToInt 'ab5236') (hexToInt '5f574f') (hexToInt 'c2c3c7') (hexToInt 'fff1e8') (hexToInt 'ff004d') (hexToInt 'ffa300') (hexToInt 'fff024') (hexToInt '00e756') (hexToInt '29adff') (hexToInt '83769c') (hexToInt 'ff77a8') (hexToInt 'ffccaa'))
-}
-
-to '_8bit_4bit_RISC 2 palette' {
-  return ('[data:makeList]' (hexToInt 'ffffff') (hexToInt 'dddddd') (hexToInt 'bdbdbd') (hexToInt '999999') (hexToInt '797979') (hexToInt '535353') (hexToInt '313131') (hexToInt '0') (hexToInt '4299') (hexToInt 'f0f000') (hexToInt 'cd00') (hexToInt 'dd0000') (hexToInt 'f0f0bd') (hexToInt '538900') (hexToInt 'ffbd00') (hexToInt 'bdff'))
-}
-
-to '_8bit_4bit_Win & OS/2 palette' {
-  return ('[data:makeList]' (hexToInt '0') (hexToInt '800000') (hexToInt '8000') (hexToInt '808000') (hexToInt '80') (hexToInt '800080') (hexToInt '8080') (hexToInt 'c0c0c0') (hexToInt '808080') (hexToInt 'ff0000') (hexToInt 'ff00') (hexToInt 'ffff00') (hexToInt 'ff') (hexToInt 'ff00ff') (hexToInt 'ffff') (hexToInt 'ffffff'))
-}
-
-to '_8bit_4bit_grayscale palette' {
-  return ('[data:makeList]' 0 1315860 2105376 2894892 3684408 4539717 5329233 6381921 7434609 8553090 9605778 10658466 11974326 13355979 14935011 16777215)
-}
-
-to '_8bit_8bit_MicroBlocks palette' {
-  return ('[data:join]' ('[data:range]' 0 (hexToInt 'FFFFFF') ((hexToInt 'FFFFFF') / 239)) ('[data:range]' 0 (hexToInt 'FFFFFF') ((hexToInt 'FFFFFF') / 15)))
-}
-
-to '_8bit_8bit_blue hues palette' {
-  return ('[data:range]' 0 255)
-}
-
-to '_8bit_8bit_grayscale palette' {
-  return ('[data:range]' 0 (hexToInt 'FFFFFF') ((hexToInt 'FFFFFF') / 255))
-}
-
-to '_8bit_8bit_green hues palette' {
-  return ('[data:range]' (hexToInt 'FF00') (hexToInt 'FFFF'))
-}
-
-to '_8bit_8bit_red hues palette' {
-  return ('[data:range]' (hexToInt 'FF0000') (hexToInt 'FF00FF'))
-}
-
-to '_bmp_RLEline' filename {
-  local 'result' ('[data:newByteArray]' 0)
-  forever {
-    if ((('[file:readPosition]' filename) & 1) == 1) {file_SkipBytes 1 filename}
-    local 'rle' ('[file:readBytes]' 2 filename)
-    if ((at 1 rle) == 0) {
-      if ((at 2 rle) > 2) {
-        comment 'odd numbers for RL4?'
-        result = ('[data:join]' result ('[file:readBytes]' ((((at 2 rle) * _bmpBPP) + 7) / 8) filename))
-      } else {
-        return result
-      }
-    } else {
-      result = ('[data:join]' result ('[data:newByteArray]' ((((at 1 rle) * _bmpBPP) + 7) / 8) (at 2 rle)))
-    }
-  }
-}
-
-to '_bmp_alignLineData' filename {
-  if (and (_bmpCompression != 1) (_bmpCompression != 2)) {
-    local 'padding' (((32 - ((_bmpWidth * _bmpBPP) % 32)) / 8) % 4)
-    if (padding > 0) {
-      file_SkipBytes padding filename
-    }
-  }
-}
-
-to '_bmp_line2indexes' {
-  local 'mask' ((1 << _bmpBPP) - 1)
-  local 'result' ('[data:newByteArray]' 0)
-  local 'i' 1
-  repeatUntil ((size result) == _bmpWidth) {
-    local 'byte' (at i _bmpLine)
-    local 'b' (8 / _bmpBPP)
-    repeatUntil (or (b < 1) ((size result) == _bmpWidth)) {
-      b += -1
-      result = ('[data:join]' result ('[data:asByteArray]' ((byte >> (_bmpBPP * b)) & mask)))
-    }
-    i += 1
-  }
-  return result
-}
-
-to '_bmp_readHeader' filename {
-  if (('[file:fileSize]' filename) < 0) {
-    sayIt 'File not found: ' filename
-    return (booleanConstant false)
-  }
-  '[file:open]' filename
-  if (or (('[file:fileSize]' filename) < 54) ('BM' != ('[data:join]' '' ('[file:readBytes]' 2 filename)))) {
-    sayIt 'Not a BMP file: ' filename
-    return (booleanConstant false)
-  }
-  file_SkipBytes 8 filename
-  _bmpPixelsOffset = ('_bmp_readInt32' filename)
-  local 'headerSize' ('_bmp_readInt32' filename)
-  _bmpWidth = ('_bmp_readInt32' filename)
-  _bmpHeight = ('_bmp_readInt32' filename)
-  file_SkipBytes 2 filename
-  _bmpBPP = ('_bmp_readInt16' filename)
-  _bmpCompression = ('_bmp_readInt32' filename)
-  if (_bmpCompression > 3) {
-    sayIt ('[data:join]' 'Unsupported compression method: ' _bmpCompression)
-    return (booleanConstant false)
-  }
-  _bmpPalette = 0
-  if (_bmpBPP <= 8) {
-    file_SkipBytes 12 filename
-    local 'palSize' ('_bmp_readInt16' filename)
-    if (palSize == 0) {
-      palSize = (1 << _bmpBPP)
-    }
-    _bmpPalette = (newList palSize)
-    file_SkipBytes (headerSize - 34) filename
-    '_bmp_readPalette' filename
-  } else {
-    _bmpIsRGB565 = (booleanConstant false)
-    if (_bmpCompression == 3) {
-      file_SkipBytes 20 filename
-      comment 'BITFIELD  Red'
-      _bmpIsRGB565 = (('_bmp_readInt32' filename) == (hexToInt 'F800'))
-    }
-  }
-  return (booleanConstant true)
-}
-
-to '_bmp_readInt16' filename {
-  local 'data' ('[file:readBytes]' 2 filename)
-  return (((at 2 data) << 8) | (at 1 data))
-}
-
-to '_bmp_readInt32' filename {
-  local 'data' ('[file:readBytes]' 4 filename)
-  return ((((at 4 data) << 24) | ((at 3 data) << 16)) | (((at 2 data) << 8) | (at 1 data)))
-}
-
-to '_bmp_readLine' filename {
-  if (or (_bmpCompression == 1) (_bmpCompression == 2)) {
-    _bmpLine = ('_bmp_RLEline' filename)
-  } else {
-    _bmpLine = ('[file:readBytes]' (((_bmpWidth * _bmpBPP) + 7) / 8) filename)
-  }
-  if (_bmpBPP < 8) {
-    local 'indexes' ('_bmp_line2indexes')
-    _bmpLine = indexes
-  }
-}
-
-to '_bmp_readPalette' filename {
-  for i (size _bmpPalette) {
-    local 'data' ('[file:readBytes]' 4 filename)
-    local 'color' (((at 3 data) << 16) | (((at 2 data) << 8) | (at 1 data)))
-    atPut i _bmpPalette color
-  }
-}
-
-to '_sqrt _' n {
-  for i n {
-    if ((i * i) >= n) {return i}
-  }
-}
-
 to '8bit_bitmap' width 'bitmap string' {
   local 'list' ('[data:makeList]')
   for line ('[data:split]' (v 'bitmap string') ('[data:unicodeString]' 10)) {
@@ -259,18 +89,18 @@ to '8bit_bitmap' width 'bitmap string' {
 }
 
 to '8bit_bitmap from BMP file' filename {
-  if (not ('_bmp_readHeader' filename)) {return 0}
+  if (not (_bmp_readHeader filename)) {return 0}
   if (_bmpBPP > 8) {return 1}
   '[file:setReadPosition]' _bmpPixelsOffset filename
   local 'buf' ('[data:newByteArray]' 0)
   repeat (absoluteValue _bmpHeight) {
-    '_bmp_readLine' filename
+    _bmp_readLine filename
     if (_bmpHeight >= 0) {
       buf = ('[data:join]' _bmpLine buf)
     } else {
       buf = ('[data:join]' buf _bmpLine)
     }
-    '_bmp_alignLineData' filename
+    _bmp_alignLineData filename
   }
   return ('[data:makeList]' _bmpWidth buf)
 }
@@ -283,10 +113,6 @@ to '8bit_bitmap from file' width 'file name' {
   }
   '[file:close]' (v 'file name')
   return ('[data:makeList]' width bitmap)
-}
-
-to 'clear display' {
-  '[display:mbDisplayOff]'
 }
 
 to '8bit_current palette' {
@@ -372,7 +198,7 @@ to '8bit_mirrored bitmap' bitmap axis {
 }
 
 to '8bit_palette from BMP file' filename {
-  if ('_bmp_readHeader' filename) {return _bmpPalette}
+  if (_bmp_readHeader filename) {return _bmpPalette}
 }
 
 to '8bit_palette from pal format' 'file name' {
@@ -383,13 +209,6 @@ to '8bit_palette from pal format' 'file name' {
   }
   '[file:close]' (v 'file name')
   return palette
-}
-
-to rgb_to_color r g b {
-  r = (maximum 0 (minimum r 255))
-  g = (maximum 0 (minimum g 255))
-  b = (maximum 0 (minimum b 255))
-  return (((r << 16) | (g << 8)) | b)
 }
 
 to '8bit_rotated sprite' bitmap degs {
@@ -438,5 +257,186 @@ to '8bit_set scale _' scale {
 
 to '8bit_set transparent color index _' 'alpha index' {
   _8bit_alpha_index = (v 'alpha index')
+}
+
+to '_8bit_4bit_CGA palette' {
+  return ('[data:makeList]' 0 170 43520 43690 11141120 11141290 11162880 11184810 5592405 5592575 5635925 5636095 16733525 16733695 16777045 16777215)
+}
+
+to '_8bit_4bit_MSX palette' {
+  return ('[data:makeList]' (hexToInt '0') (hexToInt '010101') (hexToInt '3eb849') (hexToInt '74d07d') (hexToInt '5955e0') (hexToInt '8076f1') (hexToInt 'b95e51') (hexToInt '65dbef') (hexToInt 'db6559') (hexToInt 'ff897d') (hexToInt 'ccc35e') (hexToInt 'ded087') (hexToInt '3aa241') (hexToInt 'b766b5') (hexToInt 'cccccc') (hexToInt 'ffffff'))
+}
+
+to '_8bit_4bit_Machintosh II palette' {
+  return ('[data:makeList]' (hexToInt 'ffffff') (hexToInt 'fcf400') (hexToInt 'ff6400') (hexToInt 'dd0202') (hexToInt 'f10285') (hexToInt '4600a6') (hexToInt 'd5') (hexToInt 'aee9') (hexToInt '1ab90c') (hexToInt '6408') (hexToInt '582800') (hexToInt '917135') (hexToInt 'c1c1c1') (hexToInt '818181') (hexToInt '3e3e3e') (hexToInt '0'))
+}
+
+to '_8bit_4bit_Pico8 palette' {
+  return ('[data:makeList]' (hexToInt '0') (hexToInt '1d2b53') (hexToInt '7e2553') (hexToInt '008751') (hexToInt 'ab5236') (hexToInt '5f574f') (hexToInt 'c2c3c7') (hexToInt 'fff1e8') (hexToInt 'ff004d') (hexToInt 'ffa300') (hexToInt 'fff024') (hexToInt '00e756') (hexToInt '29adff') (hexToInt '83769c') (hexToInt 'ff77a8') (hexToInt 'ffccaa'))
+}
+
+to '_8bit_4bit_RISC 2 palette' {
+  return ('[data:makeList]' (hexToInt 'ffffff') (hexToInt 'dddddd') (hexToInt 'bdbdbd') (hexToInt '999999') (hexToInt '797979') (hexToInt '535353') (hexToInt '313131') (hexToInt '0') (hexToInt '4299') (hexToInt 'f0f000') (hexToInt 'cd00') (hexToInt 'dd0000') (hexToInt 'f0f0bd') (hexToInt '538900') (hexToInt 'ffbd00') (hexToInt 'bdff'))
+}
+
+to '_8bit_4bit_Win & OS/2 palette' {
+  return ('[data:makeList]' (hexToInt '0') (hexToInt '800000') (hexToInt '8000') (hexToInt '808000') (hexToInt '80') (hexToInt '800080') (hexToInt '8080') (hexToInt 'c0c0c0') (hexToInt '808080') (hexToInt 'ff0000') (hexToInt 'ff00') (hexToInt 'ffff00') (hexToInt 'ff') (hexToInt 'ff00ff') (hexToInt 'ffff') (hexToInt 'ffffff'))
+}
+
+to '_8bit_4bit_grayscale palette' {
+  return ('[data:makeList]' 0 1315860 2105376 2894892 3684408 4539717 5329233 6381921 7434609 8553090 9605778 10658466 11974326 13355979 14935011 16777215)
+}
+
+to '_8bit_8bit_MicroBlocks palette' {
+  return ('[data:join]' ('[data:range]' 0 (hexToInt 'FFFFFF') ((hexToInt 'FFFFFF') / 239)) ('[data:range]' 0 (hexToInt 'FFFFFF') ((hexToInt 'FFFFFF') / 15)))
+}
+
+to '_8bit_8bit_blue hues palette' {
+  return ('[data:range]' 0 255)
+}
+
+to '_8bit_8bit_grayscale palette' {
+  return ('[data:range]' 0 (hexToInt 'FFFFFF') ((hexToInt 'FFFFFF') / 255))
+}
+
+to '_8bit_8bit_green hues palette' {
+  return ('[data:range]' (hexToInt 'FF00') (hexToInt 'FFFF'))
+}
+
+to '_8bit_8bit_red hues palette' {
+  return ('[data:range]' (hexToInt 'FF0000') (hexToInt 'FF00FF'))
+}
+
+to _bmp_RLEline filename {
+  local 'result' ('[data:newByteArray]' 0)
+  forever {
+    if ((('[file:readPosition]' filename) & 1) == 1) {file_SkipBytes 1 filename}
+    local 'rle' ('[file:readBytes]' 2 filename)
+    if ((at 1 rle) == 0) {
+      if ((at 2 rle) > 2) {
+        comment 'odd numbers for RL4?'
+        result = ('[data:join]' result ('[file:readBytes]' ((((at 2 rle) * _bmpBPP) + 7) / 8) filename))
+      } else {
+        return result
+      }
+    } else {
+      result = ('[data:join]' result ('[data:newByteArray]' ((((at 1 rle) * _bmpBPP) + 7) / 8) (at 2 rle)))
+    }
+  }
+}
+
+to _bmp_alignLineData filename {
+  if (and (_bmpCompression != 1) (_bmpCompression != 2)) {
+    local 'padding' (((32 - ((_bmpWidth * _bmpBPP) % 32)) / 8) % 4)
+    if (padding > 0) {
+      file_SkipBytes padding filename
+    }
+  }
+}
+
+to _bmp_line2indexes {
+  local 'mask' ((1 << _bmpBPP) - 1)
+  local 'result' ('[data:newByteArray]' 0)
+  local 'i' 1
+  repeatUntil ((size result) == _bmpWidth) {
+    local 'byte' (at i _bmpLine)
+    local 'b' (8 / _bmpBPP)
+    repeatUntil (or (b < 1) ((size result) == _bmpWidth)) {
+      b += -1
+      result = ('[data:join]' result ('[data:asByteArray]' ((byte >> (_bmpBPP * b)) & mask)))
+    }
+    i += 1
+  }
+  return result
+}
+
+to _bmp_readHeader filename {
+  if (('[file:fileSize]' filename) < 0) {
+    sayIt 'File not found: ' filename
+    return (booleanConstant false)
+  }
+  '[file:open]' filename
+  if (or (('[file:fileSize]' filename) < 54) ('BM' != ('[data:join]' '' ('[file:readBytes]' 2 filename)))) {
+    sayIt 'Not a BMP file: ' filename
+    return (booleanConstant false)
+  }
+  file_SkipBytes 8 filename
+  _bmpPixelsOffset = (_bmp_readInt32 filename)
+  local 'headerSize' (_bmp_readInt32 filename)
+  _bmpWidth = (_bmp_readInt32 filename)
+  _bmpHeight = (_bmp_readInt32 filename)
+  file_SkipBytes 2 filename
+  _bmpBPP = (_bmp_readInt16 filename)
+  _bmpCompression = (_bmp_readInt32 filename)
+  if (_bmpCompression > 3) {
+    sayIt ('[data:join]' 'Unsupported compression method: ' _bmpCompression)
+    return (booleanConstant false)
+  }
+  _bmpPalette = 0
+  if (_bmpBPP <= 8) {
+    file_SkipBytes 12 filename
+    local 'palSize' (_bmp_readInt16 filename)
+    if (palSize == 0) {
+      palSize = (1 << _bmpBPP)
+    }
+    _bmpPalette = (newList palSize)
+    file_SkipBytes (headerSize - 34) filename
+    _bmp_readPalette filename
+  } else {
+    _bmpIsRGB565 = (booleanConstant false)
+    if (_bmpCompression == 3) {
+      file_SkipBytes 20 filename
+      comment 'BITFIELD  Red'
+      _bmpIsRGB565 = ((_bmp_readInt32 filename) == (hexToInt 'F800'))
+    }
+  }
+  return (booleanConstant true)
+}
+
+to _bmp_readInt16 filename {
+  local 'data' ('[file:readBytes]' 2 filename)
+  return (((at 2 data) << 8) | (at 1 data))
+}
+
+to _bmp_readInt32 filename {
+  local 'data' ('[file:readBytes]' 4 filename)
+  return ((((at 4 data) << 24) | ((at 3 data) << 16)) | (((at 2 data) << 8) | (at 1 data)))
+}
+
+to _bmp_readLine filename {
+  if (or (_bmpCompression == 1) (_bmpCompression == 2)) {
+    _bmpLine = (_bmp_RLEline filename)
+  } else {
+    _bmpLine = ('[file:readBytes]' (((_bmpWidth * _bmpBPP) + 7) / 8) filename)
+  }
+  if (_bmpBPP < 8) {
+    local 'indexes' (_bmp_line2indexes)
+    _bmpLine = indexes
+  }
+}
+
+to _bmp_readPalette filename {
+  for i (size _bmpPalette) {
+    local 'data' ('[file:readBytes]' 4 filename)
+    local 'color' (((at 3 data) << 16) | (((at 2 data) << 8) | (at 1 data)))
+    atPut i _bmpPalette color
+  }
+}
+
+to '_sqrt _' n {
+  for i n {
+    if ((i * i) >= n) {return i}
+  }
+}
+
+to 'clear display' {
+  '[display:mbDisplayOff]'
+}
+
+to rgb_to_color r g b {
+  r = (maximum 0 (minimum r 255))
+  g = (maximum 0 (minimum g 255))
+  b = (maximum 0 (minimum b 255))
+  return (((r << 16) | (g << 8)) | b)
 }
 

@@ -1,22 +1,22 @@
 module 'Catalab 32'
 author 'Allan Moreira'
-version 1 5 
-depends Tone _Servo '_Temperature Humidity (DHT11, DHT22)' '_Distance (HC-SR04)' NeoPixel 'External Displays' TFT 'Tiny OLED' 'LED Display' 
-tags tags oled ldr hall motor 'hc-sr04' tft dht11 encoder '4' keys tactil tft i2c 
-choices catalab_led_cor red yellow green 
-choices catalab_joystick X Y 'button pressed?' 
-choices catalab_encoder spin 'button pressed?' 
-choices catalab_chaves SW1 SW2 SW3 SW4 
-choices catalab_led_bloco A B 
-choices catalab_motor A B 'A+B' 
-choices catalab_servo '13' '14' 
-choices catalab_touch '13' '14' 
+version 1 5
+depends Tone _Servo '_Temperature Humidity (DHT11, DHT22)' '_Distance (HC-SR04)' NeoPixel 'External Displays' TFT 'Tiny OLED' 'LED Display'
+tags tags oled ldr hall motor 'hc-sr04' tft dht11 encoder '4' keys tactil tft i2c
+choices catalab_led_cor red yellow green
+choices catalab_joystick X Y 'button pressed?'
+choices catalab_encoder spin 'button pressed?'
+choices catalab_chaves SW1 SW2 SW3 SW4
+choices catalab_led_bloco A B
+choices catalab_motor A B 'A+B'
+choices catalab_servo '13' '14'
+choices catalab_touch '13' '14'
 description 'Biblioteca para CATALAB 32, uma laboratório para praticar programação, IOT, computação física com ESP32
 
 Library for CATALAB 32, a laboratory for practicing programming, IoT, and physical computing with the ESP32.
 
 https://github.com/aqmoreira/Catalab'
-variables _catalab_encoder 
+variables _catalab_encoder
 
   spec ' ' 'catalab_controlarLED' 'control LED _ block _ on _' 'menu.catalab_led_cor menu.catalab_led_bloco bool' 'red' 'A' true
   spec ' ' 'catalab_controlarBuzzerNota' 'play buzzer note _ octave _ duration _' 'menu.tone_NoteName num num' 'nt;c' 0 500

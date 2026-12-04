@@ -1,10 +1,10 @@
 module Steppers Output
 author 'Joan Guillén'
-version 1 1 
-choices sm_stepperSteps turns degrees steps 
-choices sm_motorDirections clockwise 'counter-clockwise' 
+version 1 1
+choices sm_stepperSteps turns degrees steps
+choices sm_motorDirections clockwise 'counter-clockwise'
 description 'Control (1-4) Stepper Motors with a driver and a unipolar configuration using pins IN1, IN2, IN3 and IN4'
-variables '_sm motors' 
+variables '_sm motors'
 
   spec ' ' 'sm setup stepper with steps' 'sm setup stepper _ (1-4) with _ steps at pins _ _ _ _' 'num num num num num num' 1 2048 1 2 3 4
   spec ' ' 'sm turn stepper motor' 'sm turn stepper motor _ _ for _ _' 'num menu.sm_motorDirections num menu.sm_stepperSteps' 1 'clockwise' 1 'turns'

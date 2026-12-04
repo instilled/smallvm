@@ -1,11 +1,11 @@
 module 'PicoBricks-mb'
 author MicroBlocks
-version 0 90 
-depends 'IR Motion (PIR)' 'IR Remote' 'Light & Gesture (APDS9960)' NeoPixel 'Temperature Humidity (SHTC3)' Tone 
-choices servoNumMenu '1' '2' '3' '4' ALL 
-choices dcNumMenu 'M1:1' 'M2:2' ALL 
-choices configMenu 'ALL:FF,7F' 'X&Y Only:07,00' 'Arrows Only:F1,00' 'Keyboard Only:09,7F' 'X&Y and Arrows Only:F7,00' 
-choices touchMenu ANY X Y Up Right Down Left c d e f g a b c1 
+version 0 90
+depends 'IR Motion (PIR)' 'IR Remote' 'Light & Gesture (APDS9960)' NeoPixel 'Temperature Humidity (SHTC3)' Tone
+choices servoNumMenu '1' '2' '3' '4' ALL
+choices dcNumMenu 'M1:1' 'M2:2' ALL
+choices configMenu 'ALL:FF,7F' 'X&Y Only:07,00' 'Arrows Only:F1,00' 'Keyboard Only:09,7F' 'X&Y and Arrows Only:F7,00'
+choices touchMenu ANY X Y Up Right Down Left c d e f g a b c1
 description 'Robotistan PicoBricks Library
 *** micro:bit version ***
 
@@ -32,7 +32,7 @@ See https://picobricks.com/
 Visit our [wiki](https://wiki.microblocks.fun/en/extension_libraries/picobricks-mb "wiki") for more information.
 https://github.com/Robotistan/picobricks-for-microbit-ext/tree/master
 '
-variables _pbmb_initialized _pbmb_pin_Button _pbmb_pin_Relay _pbmb_pin_Pot _pbmb_pin_LDR _pbmb_pin_Buzzer _pbmb_pin_RGB_LED _pbmb_pin_TX _pbmb_pin_RX _pbmb_motor_i2c _pbmb_touch_i2c _pbmb_pin_PIR _pbmb_pin_IRrecv i2cStat _pbmb_touched i2cBuffer _pbmb_kvTable _pbmb_lastKeyTouched _pbmb_current_config _pbmb_config_completed _pbmb_crcTable _pbmb_configNames _pbmb_configTable 
+variables _pbmb_initialized _pbmb_pin_Button _pbmb_pin_Relay _pbmb_pin_Pot _pbmb_pin_LDR _pbmb_pin_Buzzer _pbmb_pin_RGB_LED _pbmb_pin_TX _pbmb_pin_RX _pbmb_motor_i2c _pbmb_touch_i2c _pbmb_pin_PIR _pbmb_pin_IRrecv i2cStat _pbmb_touched i2cBuffer _pbmb_kvTable _pbmb_lastKeyTouched _pbmb_current_config _pbmb_config_completed _pbmb_crcTable _pbmb_configNames _pbmb_configTable
 
   spec ' ' 'pbmb_beep' 'PicoBricks-mb beep _ ms' 'auto' 100
   space
@@ -76,8 +76,8 @@ variables _pbmb_initialized _pbmb_pin_Button _pbmb_pin_Relay _pbmb_pin_Pot _pbmb
 
 to '_pbmb_Config&CRC' {
   comment 'OK'
-  '_pbmb_config_initTables'
-  '_pbmb_read_ConfigRegs'
+  _pbmb_config_initTables
+  _pbmb_read_ConfigRegs
   if (_pbmb_current_config != 0) {
     local 'idx' ('[data:find]' _pbmb_current_config _pbmb_configTable)
   } else {
@@ -92,14 +92,14 @@ to '_pbmb_Config&CRC' {
 variable config contains an Error message.'
     local 'config' 'Unrecognized Config.'
   }
-  local 'crc' ('[data:join]' 'CRC: ' '0x' ('_pbmb_dec2hex' (at 127 i2cBuffer) 2) ', ' '0x' ('_pbmb_dec2hex' (at 128 i2cBuffer) 2) '  (' (at 127 i2cBuffer) ', ' (at 128 i2cBuffer) ')')
+  local 'crc' ('[data:join]' 'CRC: ' '0x' (_pbmb_dec2hex (at 127 i2cBuffer) 2) ', ' '0x' (_pbmb_dec2hex (at 128 i2cBuffer) 2) '  (' (at 127 i2cBuffer) ', ' (at 128 i2cBuffer) ')')
   return ('[data:join]' 'Config: ' config ('[data:unicodeString]' 10) crc)
 }
 
 to '_pbmb_Config-2' {
   comment 'I2C write 128 byte CONFIG @ memory 0'
   _pbmb_touch_i2c = (hexToInt '37')
-  '_pbmb_wakeup'
+  _pbmb_wakeup
   local 'idx' 1
   for reg ('[data:range]' 0 127) {
     i2cSet _pbmb_touch_i2c reg (at idx i2cBuffer)
@@ -147,14 +147,14 @@ calculated configuration CRC checksum
   }
 }
 
-to '_pbmb_config_initTables' {
+to _pbmb_config_initTables {
   _pbmb_configNames = ('[data:makeList]' 'ALL' 'X&Y Only' 'Arrows Only' 'Keyboard Only' 'X&Y and Arrows Only')
   _pbmb_configTable = ('[data:makeList]' 'FF,7F' '07,00' 'F1,00' '09,7F' 'F7,00')
   _pbmb_crcTable = ('[data:makeList]' '135,4' '50,139' '104,197' '221,74' '77,84')
   _pbmb_kvTable = ('[data:makeList]' 'X' '2,0' 'Y' '4,0' 'Up' '16,0' 'Right' '32,0' 'Down' '64,0' 'Left' '128,0' 'c' '8,0' 'd' '0,64' 'e' '0,32' 'f' '0,16' 'g' '0,8' 'a' '0,4' 'b' '0,2' 'c2' '0,1' 'None' '0,0')
 }
 
-to '_pbmb_configureTouch' option {
+to _pbmb_configureTouch option {
   comment '*** DO NOT make a Config change with any of the Touch blocks running ***
 
 128 Byte CONFIG Register settings:
@@ -190,7 +190,7 @@ CRC-16 : LAST TWO hex-BYTES below'
   }
 }
 
-to '_pbmb_dec2hex' num pad {
+to _pbmb_dec2hex num pad {
   comment 'Fast version w/o inversion. (~115uSecs)'
   local '_hexTbl' '0123456789ABCDEF'
   local 'hexNum' ''
@@ -210,7 +210,7 @@ to '_pbmb_dec2hex' num pad {
   return hexNum
 }
 
-to '_pbmb_init_lib' {
+to _pbmb_init_lib {
   comment 'OK'
   comment 'Touch sensor remembers previous config and starts with it
 upon power on.
@@ -222,7 +222,7 @@ configure Touch Options.
   if _pbmb_initialized {
     return
   }
-  '_pbmb_config_initTables'
+  _pbmb_config_initTables
   _pbmb_motor_i2c = 34
   _pbmb_touch_i2c = 55
   _pbmb_pin_RGB_LED = 8
@@ -245,10 +245,10 @@ configure Touch Options.
   _pbmb_initialized = (booleanConstant true)
 }
 
-to '_pbmb_read_ConfigRegs' {
+to _pbmb_read_ConfigRegs {
   comment 'OK'
   _pbmb_touch_i2c = (hexToInt '37')
-  '_pbmb_wakeup'
+  _pbmb_wakeup
   comment 'I2C read only reads 32 bytes !!!!'
   i2cBuffer = ('[data:makeList]')
   i2cStat = (newList 32 99)
@@ -261,7 +261,7 @@ to '_pbmb_read_ConfigRegs' {
   sayIt 'CONFIG copied into i2cBuffer'
 }
 
-to '_pbmb_wakeup' {
+to _pbmb_wakeup {
   comment 'WAKE UP'
   _pbmb_touch_i2c = (hexToInt '37')
   repeat 4 {
@@ -272,7 +272,7 @@ to '_pbmb_wakeup' {
 to 'pbmb Last key touched' {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return _pbmb_lastKeyTouched
 }
@@ -281,12 +281,12 @@ to 'pbmb key _ pressed' touchKey {
   comment 'OK: non-looping version
 Reentrant to allow <when _> use.'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   comment 'Read TOUCH Status'
   local 'buttonStat' 0
   local '_pbmb_touched' (newList 1)
-  '_pbmb_wakeup'
+  _pbmb_wakeup
   '[sensors:i2cWrite]' _pbmb_touch_i2c ('[data:makeList]' (hexToInt 'AE'))
   '[sensors:i2cRead]' _pbmb_touch_i2c _pbmb_touched
   if (255 == (at 1 _pbmb_touched)) {
@@ -327,7 +327,7 @@ Reentrant to allow <when _> use.'
 to pbmb_beep duration {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   '[io:playTone]' _pbmb_pin_Buzzer 100
   waitMillis duration
@@ -337,7 +337,7 @@ to pbmb_beep duration {
 to pbmb_button {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (digitalReadOp _pbmb_pin_Button 'down')
 }
@@ -345,7 +345,7 @@ to pbmb_button {
 to pbmb_gest_avail {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (apds9960_gestureAvailable)
 }
@@ -354,7 +354,7 @@ to pbmb_gest_color {
   comment 'OK
 Use COLOR library to get RGB'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   local 'color' (apds9960_color)
   local 'r' (at 1 color)
@@ -380,7 +380,7 @@ up = Right
 to pbmb_gest_light {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (apds9960_light)
 }
@@ -388,7 +388,7 @@ to pbmb_gest_light {
 to pbmb_gest_prox {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (apds9960_proximity)
 }
@@ -396,7 +396,7 @@ to pbmb_gest_prox {
 to pbmb_humidity {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (shtc3_humidity)
 }
@@ -404,7 +404,7 @@ to pbmb_humidity {
 to pbmb_ir_code {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (ir_last_code)
 }
@@ -412,7 +412,7 @@ to pbmb_ir_code {
 to pbmb_ir_code_received {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (ir_code_received)
 }
@@ -420,7 +420,7 @@ to pbmb_ir_code_received {
 to pbmb_ir_recv_code {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (receiveIR)
 }
@@ -430,7 +430,7 @@ to pbmb_light_sensor {
   comment 'Returns Light Values s a percentage:
 0: dark ,  100: light'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return ('[misc:rescale]' (analogReadOp _pbmb_pin_LDR) 0 700 0 100)
 }
@@ -438,7 +438,7 @@ to pbmb_light_sensor {
 to pbmb_pir {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (PIR _pbmb_pin_PIR)
 }
@@ -446,7 +446,7 @@ to pbmb_pir {
 to pbmb_potentiometer {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (analogReadOp _pbmb_pin_Pot)
 }
@@ -458,7 +458,7 @@ WORKING Motor Control
 Does not drive single motor @ 60 and below
 and dual motors @128 and below'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   speed = (ifExpression (speed < -100) -100 (ifExpression (speed > 100) 100 speed))
   local 'dir' (ifExpression (speed >= 0) 0 1)
@@ -478,7 +478,7 @@ and dual motors @128 and below'
 to pbmb_set_relay aBoolean {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   digitalWriteOp _pbmb_pin_Relay aBoolean
 }
@@ -489,7 +489,7 @@ to pbmb_set_servo_angle which angle {
 Can drive +13 degrees for adjustment.
 S1:3 S2:4 S3:5 S4:6 ALL'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   angle = (maximum 0 (minimum angle 193))
   if ('ALL' == which) {
@@ -497,7 +497,7 @@ S1:3 S2:4 S3:5 S4:6 ALL'
     local 'to' 6
   } else {
     local 's#' ('[data:makeList]' 3 4 5 6)
-    which = (at which s#)
+    which = (at which (v 's#'))
     local 'from' which
     local 'to' which
   }
@@ -510,7 +510,7 @@ S1:3 S2:4 S3:5 S4:6 ALL'
 to pbmb_temperature {
   comment 'OK'
   if (not _pbmb_initialized) {
-    '_pbmb_init_lib'
+    _pbmb_init_lib
   }
   return (shtc3_temperature)
 }

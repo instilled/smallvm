@@ -1,8 +1,8 @@
 module HyperDuino Output
 author MicroBlocks
-version 1 6 
-depends Touch 
-choices hyperduino_motor A B 
+version 1 6
+depends Touch
+choices hyperduino_motor A B
 description 'Support for HyperDuino (https://hyperduino.com).'
 
   spec 'r' 'hyperduino_pinTouched' 'is HyperDuino pin _ touched?' 'menu.range:2-13' 2

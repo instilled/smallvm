@@ -25,24 +25,24 @@ variables _neoPanel_width _neoPanel_height _neoPanel_isHorizontal _neoPanel_mini
   spec ' ' '_neoPanel_setPixel' '_NeoPanel_setPixel _ _  _' 'num num color' 1 1
   spec ' ' '_neoPanel_drawline' '_NeoPanel_drawLine _ _ _ _ _' 'num num num num color' 1 1 8 8
 
-to '_neoPanel_drawline' x0 y0 x1 y1 color {
+to _neoPanel_drawline x0 y0 x1 y1 color {
   comment 'Bresenham''s Line Algorithm'
   local 'dx' (absoluteValue (x1 - x0))
   local 'dy' (0 - (absoluteValue (y1 - y0)))
   if (dy == 0) {
     for x ('[data:range]' x0 x1) {
-      '_neoPanel_setPixel' x y0 color
+      _neoPanel_setPixel x y0 color
     }
   } (dx == 0) {
     for y ('[data:range]' y0 y1) {
-      '_neoPanel_setPixel' x0 y color
+      _neoPanel_setPixel x0 y color
     }
   } else {
     local 'error' (dx + dy)
     local 'sx' (ifExpression (x0 < x1) 1 -1)
     local 'sy' (ifExpression (y0 < y1) 1 -1)
     forever {
-      '_neoPanel_setPixel' x0 y0 color
+      _neoPanel_setPixel x0 y0 color
       local 'e2' (error * 2)
       if (e2 >= dy) {
         if (x0 == x1) {exitLoop}
@@ -58,7 +58,7 @@ to '_neoPanel_drawline' x0 y0 x1 y1 color {
   }
 }
 
-to '_neoPanel_setPixel' x y color {
+to _neoPanel_setPixel x y color {
   if (and (and (x > 0) (y > 0)) (and (x <= _neoPanel_width) (y <= _neoPanel_height))) {if _neoPanel_zizag {
     if _neoPanel_isHorizontal {
       if ((x & 1) == 0) {
@@ -103,9 +103,9 @@ to neoPanel_attach width height pin {
 }
 
 to neoPanel_drawBMP filename originX originY {
-  if ('_bmp_readHeader' filename) {
-    '_bmp_drawBMPPixels' filename originX originY '_neoPanel_setPixel'
-    '_NeoPixel_update'
+  if (_bmp_readHeader filename) {
+    _bmp_drawBMPPixels filename originX originY '_neoPanel_setPixel'
+    _NeoPixel_update
   }
 }
 
@@ -114,8 +114,8 @@ to neoPanel_drawHorizontalLine y color {
 }
 
 to neoPanel_drawPixel x y color {
-  '_neoPanel_setPixel' x y color
-  '_NeoPixel_update'
+  _neoPanel_setPixel x y color
+  _NeoPixel_update
 }
 
 to neoPanel_drawText text x y color optionalScale optionalSeparation {
@@ -131,7 +131,7 @@ to neoPanel_drawText text x y color optionalScale optionalSeparation {
         if (((at c shape) & mask) != 0) {
           repeat scale {
             repeat scale {
-              '_neoPanel_setPixel' x y color
+              _neoPanel_setPixel x y color
               x += 1
             }
             x += (0 - scale)
@@ -156,7 +156,7 @@ to neoPanel_drawText text x y color optionalScale optionalSeparation {
       y += separation
     }
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to neoPanel_drawVerticalLine x color {
@@ -171,13 +171,13 @@ to neoPanel_draw_circle x0 y0 radius color optionalFilled {
   local 'error' (2 - (2 * radius))
   repeatUntil (x >= 0) {
     if filled {
-      '_neoPanel_drawline' (x0 - x) (y0 + y) (x0 + x) (y0 + y) color
-      '_neoPanel_drawline' (x0 + y) (y0 + x) (x0 - y) (y0 + x) color
+      _neoPanel_drawline (x0 - x) (y0 + y) (x0 + x) (y0 + y) color
+      _neoPanel_drawline (x0 + y) (y0 + x) (x0 - y) (y0 + x) color
     } else {
-      '_neoPanel_setPixel' (x0 - x) (y0 + y) color
-      '_neoPanel_setPixel' (x0 - y) (y0 - x) color
-      '_neoPanel_setPixel' (x0 + x) (y0 - y) color
-      '_neoPanel_setPixel' (x0 + y) (y0 + x) color
+      _neoPanel_setPixel (x0 - x) (y0 + y) color
+      _neoPanel_setPixel (x0 - y) (y0 - x) color
+      _neoPanel_setPixel (x0 + x) (y0 - y) color
+      _neoPanel_setPixel (x0 + y) (y0 + x) color
     }
     radius = error
     if (radius <= y) {
@@ -189,35 +189,35 @@ to neoPanel_draw_circle x0 y0 radius color optionalFilled {
       error = (error + ((x * 2) + 1))
     }
   }
-  '_NeoPixel_update'
+  _NeoPixel_update
 }
 
 to neoPanel_draw_line x0 y0 x1 y1 color {
-  '_neoPanel_drawline' x0 y0 x1 y1 color
-  '_NeoPixel_update'
+  _neoPanel_drawline x0 y0 x1 y1 color
+  _NeoPixel_update
 }
 
 to neoPanel_draw_rectangle x y width height color optionalFilled {
   local 'filled' (argOrDefault 6 (booleanConstant true))
   if (and (width > 0) (height > 0)) {
     comment 'first line'
-    '_neoPanel_drawline' x y (x + (width - 1)) y color
+    _neoPanel_drawline x y (x + (width - 1)) y color
     y += 1
     if (height > 1) {
       comment 'intermediate lines'
       repeat (height - 2) {
         if filled {
-          '_neoPanel_drawline' x y (x + (width - 1)) y color
+          _neoPanel_drawline x y (x + (width - 1)) y color
         } else {
-          '_neoPanel_setPixel' (x + (width - 1)) y color
-          '_neoPanel_setPixel' x y color
+          _neoPanel_setPixel (x + (width - 1)) y color
+          _neoPanel_setPixel x y color
         }
         y += 1
       }
       comment 'last line'
-      '_neoPanel_drawline' x y (x + (width - 1)) y color
+      _neoPanel_drawline x y (x + (width - 1)) y color
     }
-    '_NeoPixel_update'
+    _NeoPixel_update
   }
 }
 

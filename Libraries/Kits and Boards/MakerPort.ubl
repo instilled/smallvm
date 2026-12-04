@@ -1,12 +1,12 @@
 module MakerPort Output
 author MicroBlocks
-version 2 9 
-depends 'MP3 Player' Tone Touch 
-choices makerport_audioSource MP3 Tone 
-choices makerport_loudnessPin 'mp3 player' 'analog pin (13)' 'extra pin (17)' 
+version 2 9
+depends 'MP3 Player' Tone Touch
+choices makerport_audioSource MP3 Tone
+choices makerport_loudnessPin 'mp3 player' 'analog pin (13)' 'extra pin (17)'
 description 'Support for MakerPort (https://makerport.fun)
 '
-variables _makerport_microSDInserted 
+variables _makerport_microSDInserted
 
   spec ' ' 'makerport_initialize' 'MakerPort initialize'
   space
@@ -25,7 +25,7 @@ variables _makerport_microSDInserted
   space
   spec 'r' '_makerport_touchReadRegPair' '_makerport_touchReadRegPair i2c address _ register _' 'num num'
 
-to '_makerport_touchReadRegPair' addr reg {
+to _makerport_touchReadRegPair addr reg {
   comment 'Read a 16-bit little-endian value from a two-byte (LSB, MSB) register
 pair starting at the given register address. Used for the 10-bit electrode
 filtered-data registers (0x04-0x1D) on the MPR121 touch chip(s), which are
@@ -121,7 +121,7 @@ run its own _touch_init, which sets the global _touch_pinCount used
 below -- calling _touch_init here (harmless/idempotent, since it
 guards against re-running) ensures that is true even if this block is
 the very first touch-related block called in a program.'
-  '_touch_init'
+  _touch_init
   if (or (pin < 1) (pin > _touch_pinCount)) {
     return 0
   }
@@ -151,7 +151,7 @@ NOTE: this catches definitely-corrupted reads, not every possible failure
   local 'rawBaseline' -1
   local 'attempt' 0
   repeatUntil (or (attempt >= 2) (and (and (filtered >= 0) (filtered <= 1023)) (and (rawBaseline >= 0) (rawBaseline <= 255)))) {
-    filtered = ('_makerport_touchReadRegPair' addr filteredReg)
+    filtered = (_makerport_touchReadRegPair addr filteredReg)
     rawBaseline = (i2cGet addr baselineReg)
     attempt += 1
     if (attempt == 1) {
@@ -183,7 +183,7 @@ alligator clips) mid-session.
 Note: register 0x5E can be written at any time per the MPR121 datasheet,
 so this does not need a separate Stop-Mode wait step the way
 touch_sensitivity does for the threshold registers.'
-  '_touch_init'
+  _touch_init
   local 'ecrReg' (hexToInt '0x5E')
   local 'ecrRunValue' (hexToInt '0xCC')
   i2cSet 90 ecrReg 0
@@ -217,7 +217,7 @@ Stop Mode, so this briefly stops and restarts the owning chip -- which,
 per the note in touch_recalibrate, also re-captures baseline values for
 every electrode on that chip. This is an unavoidable side effect of how
 the chip is configured (CL=11), not a bug in this block.'
-  '_touch_init'
+  _touch_init
   if (or (pin < 1) (pin > _touch_pinCount)) {
     return 0
   }

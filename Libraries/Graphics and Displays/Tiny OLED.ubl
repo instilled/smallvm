@@ -39,7 +39,7 @@ variables _tinyOLED_addr _tinyOLED_buffer _tinyOLED_height _tinyOLED_hideUpdates
   spec ' ' '_tinyOLED_drawBigPixel' '_tinyOLED_drawBigPixel x _ y _ scale _' 'num num num' 0 0 2
   spec ' ' '_tinyOLED_hline' '_hline startX _ endX _ y _ white _' 'num num num bool' 10 110 10 true
 
-to '_tinyOLED_cmd' cmdString {
+to _tinyOLED_cmd cmdString {
   comment 'Input is a comma separated string of hex values.'
   comment 'Some useful commands:
   Display off/on: AE/AF
@@ -51,17 +51,17 @@ to '_tinyOLED_cmd' cmdString {
   }
 }
 
-to '_tinyOLED_drawBigPixel' x y scale {
+to _tinyOLED_drawBigPixel x y scale {
   comment 'Fill a square of size scale at the given position.'
   local 'right' ((x + scale) - 1)
   repeat scale {
-    '_tinyOLED_hline' x right y true
+    _tinyOLED_hline x right y true
     y += 1
   }
 }
 
-to '_tinyOLED_drawChar' ch x y {
-  '_tinyOLED_init'
+to _tinyOLED_drawChar ch x y {
+  _tinyOLED_init
   local 'columns' ('[misc:shapeforChar]' ch)
   if (columns == 0) {
     return 0
@@ -92,8 +92,8 @@ to '_tinyOLED_drawChar' ch x y {
   }
 }
 
-to '_tinyOLED_hline' startX endX y white {
-  '_tinyOLED_init'
+to _tinyOLED_hline startX endX y white {
+  _tinyOLED_init
   if (or (y < 0) (y >= _tinyOLED_height)) {
     return 0
   }
@@ -116,7 +116,7 @@ to '_tinyOLED_hline' startX endX y white {
   }
 }
 
-to '_tinyOLED_init' {
+to _tinyOLED_init {
   if (_tinyOLED_buffer != 0) {
     comment 'Already initialized'
     return 0
@@ -129,7 +129,7 @@ to '_tinyOLED_init' {
   }
 }
 
-to '_tinyOLED_setPixel' x y white {
+to _tinyOLED_setPixel x y white {
   comment 'Set the value of pixel at x,y.
 Ranges:
   x: 0-127
@@ -155,17 +155,17 @@ Ranges:
   atPut byteIndex _tinyOLED_buffer byte
 }
 
-to '_tinyOLED_updateDisplay' {
+to _tinyOLED_updateDisplay {
   comment 'Copies contents of virtual _GDBuffer to display via I2C in 64 byte chunks for speed.'
   if ((booleanConstant true) == _tinyOLED_hideUpdates) {
     return 0
   }
-  '_tinyOLED_init'
+  _tinyOLED_init
   local '_dataPrefix' ('[data:newByteArray]' 1 (hexToInt '40'))
   local 'idx' 1
   for j (_tinyOLED_height / 8) {
     comment 'Column offset:'
-    '_tinyOLED_cmd' '10,0'
+    _tinyOLED_cmd '10,0'
     '[sensors:i2cWrite]' _tinyOLED_addr ('[data:makeList]' (hexToInt '80') ((hexToInt 'B0') + (j - 1)))
     '[sensors:i2cWrite]' _tinyOLED_addr ('[data:join]' _dataPrefix ('[data:copyFromTo]' _tinyOLED_buffer idx (idx + 63)))
     idx += 64
@@ -175,26 +175,26 @@ to '_tinyOLED_updateDisplay' {
 }
 
 to tinyOLED_clear {
-  '_tinyOLED_init'
+  _tinyOLED_init
   atPut 'all' _tinyOLED_buffer 0
-  '_tinyOLED_updateDisplay'
+  _tinyOLED_updateDisplay
 }
 
 to tinyOLED_drawCircle cx cy r fill white {
   comment 'Draw a circle with radius r centered at cx,cy using Bresenham circle algorithm.'
-  '_tinyOLED_init'
+  _tinyOLED_init
   local 'x' (0 - r)
   local 'y' 0
   local 'err' (2 - (2 * r))
   repeatUntil (x >= 0) {
     if fill {
-      '_tinyOLED_hline' (cx + x) (cx - x) (cy - y) white
-      '_tinyOLED_hline' (cx + x) (cx - x) (cy + y) white
+      _tinyOLED_hline (cx + x) (cx - x) (cy - y) white
+      _tinyOLED_hline (cx + x) (cx - x) (cy + y) white
     } else {
-      '_tinyOLED_setPixel' (cx - x) (cy + y) white
-      '_tinyOLED_setPixel' (cx - y) (cy - x) white
-      '_tinyOLED_setPixel' (cx + x) (cy - y) white
-      '_tinyOLED_setPixel' (cx + y) (cy + x) white
+      _tinyOLED_setPixel (cx - x) (cy + y) white
+      _tinyOLED_setPixel (cx - y) (cy - x) white
+      _tinyOLED_setPixel (cx + x) (cy - y) white
+      _tinyOLED_setPixel (cx + y) (cy + x) white
     }
     r = err
     if (r <= y) {
@@ -206,13 +206,13 @@ to tinyOLED_drawCircle cx cy r fill white {
       err = (err + ((x * 2) + 1))
     }
   }
-  '_tinyOLED_updateDisplay'
+  _tinyOLED_updateDisplay
 }
 
 to tinyOLED_drawImage imageString x y optionalScale {
   comment 'Draw an image at the given position. An image is represented by a multi-line string
 of 0 and 1 characters where each line is one row of the image. 1 means that pixel on (lit).'
-  '_tinyOLED_init'
+  _tinyOLED_init
   local 'scale' (argOrDefault 4 1)
   local 'left' x
   for ch ('[data:convertType]' imageString 'byte array') {
@@ -220,16 +220,16 @@ of 0 and 1 characters where each line is one row of the image. 1 means that pixe
       y += scale
       x = left
     } else {
-      if (ch == 49) {'_tinyOLED_drawBigPixel' x y scale}
+      if (ch == 49) {_tinyOLED_drawBigPixel x y scale}
       x += scale
     }
   }
-  '_tinyOLED_updateDisplay'
+  _tinyOLED_updateDisplay
 }
 
 to tinyOLED_drawLine x0 y0 x1 y1 white {
   comment 'Draws a line from x0,y0 to x1,y1 using the Bresenham line algorithm.'
-  '_tinyOLED_init'
+  _tinyOLED_init
   local 'dx' (absoluteValue (x1 - x0))
   local 'dy' (-1 * (absoluteValue (y1 - y0)))
   local 'err' (dx + dy)
@@ -244,9 +244,9 @@ to tinyOLED_drawLine x0 y0 x1 y1 white {
     local 'sy' -1
   }
   forever {
-    '_tinyOLED_setPixel' x0 y0 white
+    _tinyOLED_setPixel x0 y0 white
     if (and (x0 == x1) (y0 == y1)) {
-      '_tinyOLED_updateDisplay'
+      _tinyOLED_updateDisplay
       return
     }
     local 'e2' (2 * err)
@@ -262,51 +262,51 @@ to tinyOLED_drawLine x0 y0 x1 y1 white {
 }
 
 to tinyOLED_drawPixel x y white {
-  '_tinyOLED_init'
-  '_tinyOLED_setPixel' x y white
-  '_tinyOLED_updateDisplay'
+  _tinyOLED_init
+  _tinyOLED_setPixel x y white
+  _tinyOLED_updateDisplay
 }
 
 to tinyOLED_drawRect x y w h fill white {
-  '_tinyOLED_init'
+  _tinyOLED_init
   x = (maximum 0 (minimum x 127))
   y = (maximum 0 (minimum y (_tinyOLED_height - 1)))
   local 'right' (x + w)
   local 'bottom' (y + h)
   if fill {
     repeatUntil (y > bottom) {
-      '_tinyOLED_hline' x right y white
+      _tinyOLED_hline x right y white
       y += 1
     }
   } else {
-    '_tinyOLED_hline' x right y white
+    _tinyOLED_hline x right y white
     repeatUntil (y >= bottom) {
-      '_tinyOLED_setPixel' x y white
-      '_tinyOLED_setPixel' right y white
+      _tinyOLED_setPixel x y white
+      _tinyOLED_setPixel right y white
       y += 1
     }
-    '_tinyOLED_hline' x right y white
+    _tinyOLED_hline x right y white
   }
-  '_tinyOLED_updateDisplay'
+  _tinyOLED_updateDisplay
 }
 
 to tinyOLED_drawString s x y white {
-  '_tinyOLED_init'
+  _tinyOLED_init
   if (not white) {
     comment 'Clear string rectangle'
     tinyOLED_drawRect x y (6 * (size s)) 7 true false
     return
   }
   for ch s {
-    '_tinyOLED_drawChar' ch x y
+    _tinyOLED_drawChar ch x y
     x += 6
   }
-  '_tinyOLED_updateDisplay'
+  _tinyOLED_updateDisplay
 }
 
 to tinyOLED_drawStringBig s x y white {
   comment 'Draw double-size string.'
-  '_tinyOLED_init'
+  _tinyOLED_init
   if (not white) {
     comment 'Clear string rectangle'
     tinyOLED_drawRect x y (12 * (size s)) 14 true false
@@ -316,14 +316,14 @@ to tinyOLED_drawStringBig s x y white {
     local 'charShape' ('[misc:shapeforChar]' ch)
     for col charShape {
       for i 8 {
-        if ((col & 1) == 1) {'_tinyOLED_drawBigPixel' x (y + (2 * (i - 1))) 2}
+        if ((col & 1) == 1) {_tinyOLED_drawBigPixel x (y + (2 * (i - 1))) 2}
         col = (col >> 1)
       }
       x += 2
     }
     x += 1
   }
-  '_tinyOLED_updateDisplay'
+  _tinyOLED_updateDisplay
 }
 
 to tinyOLED_hideUpdates {
@@ -337,7 +337,7 @@ to tinyOLED_image s {
 to tinyOLED_setBrightness level {
   level = (maximum 1 (minimum level 5))
   local 'cLevels' ('[data:makeList]' 0 20 40 80 'FF')
-  '_tinyOLED_cmd' ('[data:join]' '81,' (at level cLevels))
+  _tinyOLED_cmd ('[data:join]' '81,' (at level cLevels))
 }
 
 to tinyOLED_setResetPin resetPin {
@@ -359,7 +359,7 @@ to tinyOLED_setResetPin resetPin {
 AE    - display off
 A0    - flip horizontal A0/A1
 C0    - flip vertical C0/C8'
-    '_tinyOLED_cmd' 'AE,A0,C0'
+    _tinyOLED_cmd 'AE,A0,C0'
   } else {
     _tinyOLED_height = 64
     _tinyOLED_buffer = ('[data:newByteArray]' 1024)
@@ -368,15 +368,15 @@ AE     - Display off
 A1     - Horizontal flip (A0 or A1)
 C8     - Vertical flip (C0 or C8)
 8D,14  - Enable charge pump'
-    '_tinyOLED_cmd' 'AE,A1,C8,8D,14'
+    _tinyOLED_cmd 'AE,A1,C8,8D,14'
   }
   waitMillis 10
   comment 'Turn display on (AF)'
-  '_tinyOLED_cmd' 'AF'
+  _tinyOLED_cmd 'AF'
 }
 
 to tinyOLED_showUpdates {
   _tinyOLED_hideUpdates = (booleanConstant false)
-  '_tinyOLED_updateDisplay'
+  _tinyOLED_updateDisplay
 }
 

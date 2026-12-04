@@ -1,8 +1,8 @@
 module MakerBit Output
 author MicroBlocks
-version 1 8 
-depends Touch 
-choices makerbit_motor A B 
+version 1 8
+depends Touch
+choices makerbit_motor A B
 description 'Support for MakerBit (https://makerbit.com)'
 
   spec 'r' 'makerbit_pinTouched' 'is MakerBit pin _ touched?' 'menu.range:5-16' 5

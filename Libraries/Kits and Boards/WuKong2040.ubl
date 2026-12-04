@@ -1,10 +1,10 @@
 module WuKong2040 Output
 author ELECFREAKS
-version 1 1 
-depends Tone 
-tags pico picow wukong2040 wukong2040 pico picow tone 
-choices wk2040_rainbowLEDMenu '0' '1' all 
-choices wk2040_motorMenu M1 M2 M3 M4 
+version 1 1
+depends Tone
+tags pico picow wukong2040 wukong2040 pico picow tone
+choices wk2040_rainbowLEDMenu '0' '1' all
+choices wk2040_motorMenu M1 M2 M3 M4
 description 'ELECFREAKS WuKong2040 multi-function expansion board.
 
 Features:
@@ -45,7 +45,7 @@ https://www.elecfreaks.com/
 Wiki reference:
 http://wiki.elecfreaks.com/en/pico/extension-module/wukong2040-pico
 '
-variables _wk2040_pixels 
+variables _wk2040_pixels
 
   spec ' ' 'wk2040_set_LED_color' 'WuKong2040 rainbowLED _ color to _' 'menu.wk2040_rainbowLEDMenu color' '0'
   spec ' ' 'wk2040_set_LED_RGB' 'WuKong2040 rainbowLED _ R _ G _ B _ (0~255)' 'menu.wk2040_rainbowLEDMenu num num num' '0' 0 0 255
@@ -62,31 +62,31 @@ variables _wk2040_pixels
 
 to 'WuKong2040 stop motor' motor {
   if ('M1' == motor) {
-    '_wk2040_set_motor_speed' 20 21 0
+    _wk2040_set_motor_speed 20 21 0
   } ('M2' == motor) {
-    '_wk2040_set_motor_speed' 10 11 0
+    _wk2040_set_motor_speed 10 11 0
   } ('M3' == motor) {
-    '_wk2040_set_motor_speed' 15 14 0
+    _wk2040_set_motor_speed 15 14 0
   } ('M4' == motor) {
-    '_wk2040_set_motor_speed' 13 12 0
+    _wk2040_set_motor_speed 13 12 0
   }
 }
 
-to '_wk2040_colorFromRGB' r g b {
+to _wk2040_colorFromRGB r g b {
   r = (maximum 0 (minimum r 255))
   g = (maximum 0 (minimum g 255))
   b = (maximum 0 (minimum b 255))
   return (((r << 16) | (g << 8)) | b)
 }
 
-to '_wk2040_initLEDs' {
+to _wk2040_initLEDs {
   '[display:neoPixelSetPin]' -1 false
   if (not (isType _wk2040_pixels 'list')) {
     _wk2040_pixels = (newList 2)
   }
 }
 
-to '_wk2040_set_motor_speed' pin1 pin2 speed {
+to _wk2040_set_motor_speed pin1 pin2 speed {
   if (speed < 0) {
     analogWriteOp pin1 ('[misc:rescale]' (absoluteValue speed) 0 100 0 1023)
     analogWriteOp pin2 0
@@ -108,11 +108,11 @@ to wk2040_beat duration {
 }
 
 to wk2040_set_LED_RGB num r g b {
-  wk2040_set_LED_color num ('_wk2040_colorFromRGB' r g b)
+  wk2040_set_LED_color num (_wk2040_colorFromRGB r g b)
 }
 
 to wk2040_set_LED_color num color {
-  '_wk2040_initLEDs'
+  _wk2040_initLEDs
   if (num == '0') {
     atPut 1 _wk2040_pixels color
     '[display:neoPixelSend]' _wk2040_pixels
@@ -132,13 +132,13 @@ to wk2040_set_LED_color num color {
 
 to wk2040_set_motor_speed motor speed {
   if ('M1' == motor) {
-    '_wk2040_set_motor_speed' 20 21 speed
+    _wk2040_set_motor_speed 20 21 speed
   } ('M2' == motor) {
-    '_wk2040_set_motor_speed' 10 11 speed
+    _wk2040_set_motor_speed 10 11 speed
   } ('M3' == motor) {
-    '_wk2040_set_motor_speed' 15 14 speed
+    _wk2040_set_motor_speed 15 14 speed
   } ('M4' == motor) {
-    '_wk2040_set_motor_speed' 13 12 speed
+    _wk2040_set_motor_speed 13 12 speed
   }
 }
 

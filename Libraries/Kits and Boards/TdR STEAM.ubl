@@ -1,30 +1,30 @@
 module 'TdR STEAM' Output
 author 'K Giori'
-version 1 1 
-depends 'IR Remote' 'Temperature Humidity (DHT11, DHT22)' 
+version 1 1
+depends 'IR Remote' 'Temperature Humidity (DHT11, DHT22)'
 description 'Library for INNOVA DIDACTIC Imagina TdR STEAM v2.0 shield when used with ESP32 board.
 
 https://shop.innovadidactic.com/es/placas-kits-y-robots/1574-kit-imagina-tdr-steam-basado-en-esp32-steamaker.html'
 
-	spec ' ' 'tdr_test_buzzer' 'TdR test buzzer'
-	spec ' ' 'tdr_set_blue_LED' 'TdR set blue LED _' 'bool' true
-	spec ' ' 'tdr_set_red_LED' 'TdR set red LED _' 'bool' true
-	space
-	spec ' ' 'tdr_set_RGB_LED' 'TdR set RGB LED _' 'color'
-	spec ' ' 'tdr_clear_RGB_LED' 'TdR clear RGB LED'
-	spec 'r' 'tdr_colorFromRGB' 'color r _ g _ b _ (0-255)' 'num num num' 0 100 100
-	spec 'r' 'tdr_randomColor' 'random color'
-	space
-	spec 'r' 'tdr_LM35_temp' 'TdR LM35 temperature °C'
-	spec 'r' 'tdr_DHT11_temp' 'TdR DHT11 temperature °C'
-	spec 'r' 'tdr_DHT11_humidity' 'TdR DHT11 humidity'
-	space
-	spec 'r' 'tdr_rotation' 'TdR rotation'
-	spec 'r' 'tdr_light_level' 'TdR light level'
-	spec 'r' 'tdr_switch_1' 'TdR button 1'
-	spec 'r' 'tdr_switch_2' 'TdR button 2'
-	space
-	spec 'r' 'tdr_receiveIRcode' 'TdR receive IR code'
+  spec ' ' 'tdr_test_buzzer' 'TdR test buzzer'
+  spec ' ' 'tdr_set_blue_LED' 'TdR set blue LED _' 'bool' true
+  spec ' ' 'tdr_set_red_LED' 'TdR set red LED _' 'bool' true
+  space
+  spec ' ' 'tdr_set_RGB_LED' 'TdR set RGB LED _' 'color'
+  spec ' ' 'tdr_clear_RGB_LED' 'TdR clear RGB LED'
+  spec 'r' 'tdr_colorFromRGB' 'color r _ g _ b _ (0-255)' 'num num num' 0 100 100
+  spec 'r' 'tdr_randomColor' 'random color'
+  space
+  spec 'r' 'tdr_LM35_temp' 'TdR LM35 temperature °C'
+  spec 'r' 'tdr_DHT11_temp' 'TdR DHT11 temperature °C'
+  spec 'r' 'tdr_DHT11_humidity' 'TdR DHT11 humidity'
+  space
+  spec 'r' 'tdr_rotation' 'TdR rotation'
+  spec 'r' 'tdr_light_level' 'TdR light level'
+  spec 'r' 'tdr_switch_1' 'TdR button 1'
+  spec 'r' 'tdr_switch_2' 'TdR button 2'
+  space
+  spec 'r' 'tdr_receiveIRcode' 'TdR receive IR code'
 
 to tdr_DHT11_humidity {
   return (humidity_DHT11 17)

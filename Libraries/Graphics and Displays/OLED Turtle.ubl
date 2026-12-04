@@ -61,17 +61,17 @@ Image of turtle is based on penDirection.
 If PEN is down, a line will be drawn from
 current location to the destination.
 If PEN is up, line will be erased.'
-  '_TRestoreGDBuff'
+  _TRestoreGDBuff
   local 'curX' (penX >> 14)
   local 'curY' (penY >> 14)
   if Tpen {
     OLEDdrawLine curX curY x y false
-    '_TSaveGDBuff' curX curY
-    '_TDraw' x y
+    _TSaveGDBuff curX curY
+    _TDraw x y
   } else {
     OLEDdrawLine curX curY x y true
-    '_TSaveGDBuff' curX curY
-    '_TDraw' x y
+    _TSaveGDBuff curX curY
+    _TDraw x y
   }
   penX = (x << 14)
   penY = (y << 14)
@@ -128,15 +128,15 @@ Those numbers are shifted right by 14 bits to get pixel locations.'
   penY += (steps * ('[misc:sin]' penDirection))
   local 'endX' (penX >> 14)
   local 'endY' (penY >> 14)
-  '_TRestoreGDBuff'
+  _TRestoreGDBuff
   if Tpen {
     OLEDdrawLine startX startY endX endY false
-    '_TSaveGDBuff' startX startY
-    '_TDraw' endX endY
+    _TSaveGDBuff startX startY
+    _TDraw endX endY
   } else {
     OLEDdrawLine startX startY endX endY true
-    '_TSaveGDBuff' startX startY
-    '_TDraw' endX endY
+    _TSaveGDBuff startX startY
+    _TDraw endX endY
   }
   TpenPrev = Tpen
 }
@@ -165,7 +165,7 @@ Corresponding turtle image will be to nearest 45 deg.'
   } else {
     Tdir = (minimum 8 (((dir / 45) % 45) + 1))
   }
-  '_TDraw' Tx Ty
+  _TDraw Tx Ty
 }
 
 to 'TTurn Deg' deg {
@@ -178,8 +178,8 @@ Corresponding Turtle image will be to nearest 45 deg.'
   } else {
     penDirection = (penDirection % 36000)
   }
-  '_TRestoreGDBuff'
-  '_TDraw' Tx Ty
+  _TRestoreGDBuff
+  _TDraw Tx Ty
 }
 
 to WRU {
@@ -191,7 +191,7 @@ to WRU {
   return ('[data:join]' ('[data:join]' 'Turtle points to:' (penDirection / 100)) ('[data:join]' ('[data:unicodeString]' 10) 'Located @:') ' x:' Tx ' y:' Ty ('[data:unicodeString]' 10) 'Pen:' penStat)
 }
 
-to '_TDraw' x y {
+to _TDraw x y {
   comment 'Turtle is a large (5x5) or small (3x3) bitmap shape.
 Turtle location x,y is always located at the center of this matrix and is marked by pixel "o".
 There are 8 turtle shapes, each rotated clockwise by 45 degrees.
@@ -238,13 +238,13 @@ Then the new turtle location matrix is saved to _TSaveGDBuffInfo.'
     row = 0
   }
   local 'turtle' ('[data:asByteArray]' Timg)
-  '_TSaveGDBuff' col row
+  _TSaveGDBuff col row
   comment 'Draw Turtle'
   for byte turtle {
     local '_yInc' 0
     for bit ('dec2any Base' '2' byte _TSize true) {
       'defer display updates'
-      OLEDpixel col (row + _yInc) ('_num2TF' bit)
+      OLEDpixel col (row + _yInc) (_num2TF bit)
       _yInc += 1
     }
     col += 1
@@ -254,7 +254,7 @@ Then the new turtle location matrix is saved to _TSaveGDBuffInfo.'
   Ty = y
 }
 
-to '_TRestoreGDBuff' {
+to _TRestoreGDBuff {
   comment 'Erases the drawn Turtle by restoring the previously saved
 GDBuffer content at turtle location.'
   for info _TSaveGDBuffInfo {
@@ -265,7 +265,7 @@ GDBuffer content at turtle location.'
   }
 }
 
-to '_TSaveGDBuff' x y {
+to _TSaveGDBuff x y {
   comment 'Save GDBuff info of Turtle location to be restored later.
 x,y is the top left of Turtle matrix from _TDraw.
 _imgWidth and _imgHeight is the adj turtle size.'
@@ -290,13 +290,13 @@ _imgWidth and _imgHeight is the adj turtle size.'
   }
 }
 
-to '_num2TF' num {
+to _num2TF num {
   comment 'Converts bitmap 0 and 1 binary info to
 true/false flag info that is used to erase pixels.'
   return (num == ('[data:toString]' '0'))
 }
 
-to '_toString' aStringOrByteArray {
+to _toString aStringOrByteArray {
   comment 'If argument is a byte array, convert it to a string. '
   if (not (isType aStringOrByteArray 'string')) {
     local 'list' ('[data:makeList]')

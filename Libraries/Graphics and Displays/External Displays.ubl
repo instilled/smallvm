@@ -1,6 +1,6 @@
 module 'External Displays' Output
 author MicroBlocks
-version 1 10 
+version 1 10
 description 'This library supports connecting selected external displays to MicroBlocks boards.
 
 * Only selected display controllers are supported.

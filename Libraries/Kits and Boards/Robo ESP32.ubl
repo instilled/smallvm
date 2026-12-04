@@ -1,13 +1,13 @@
 module 'Robo ESP32' Input
 author 'Cytron Technologies'
-version 1 1 
-depends Servo NeoPixel Tone 
-choices roboesp32motor M1 M2 both 
-choices roboesp32motorrotation CW CCW 
-choices roboesp32servo D4 D5 D18 D19 
-choices roboesp32rgb '0' '1' all 
-choices roboesp32gpio D16 D17 D21 D22 D25 D26 D32 D33 all 
-choices roboesp32userbutton D34 D35 
+version 1 1
+depends Servo NeoPixel Tone
+choices roboesp32motor M1 M2 both
+choices roboesp32motorrotation CW CCW
+choices roboesp32servo D4 D5 D18 D19
+choices roboesp32rgb '0' '1' all
+choices roboesp32gpio D16 D17 D21 D22 D25 D26 D32 D33 all
+choices roboesp32userbutton D34 D35
 description 'Cytron Robo ESP32: Simplifying Robotics with ESP32
 
 Robo ESP32 is a beginner-friendly robot controller with built-in motor drivers, WiFi, Bluetooth, and easy connectors for DC motors, servos, and Grove modules. Find out more: https://my.cytron.io/p-robo-esp32
@@ -32,7 +32,7 @@ Robo ESP32 is a beginner-friendly robot controller with built-in motor drivers, 
   spec ' ' '_roboESP32_motor2' '_roboESP32_motor2 power _ (-100 to 100)' 'num' 100
   spec 'r' '_roboESP32_pinNum' '_roboESP32_pinNum _' 'str' 'D1'
 
-to '_roboESP32_motor1' power {
+to _roboESP32_motor1 power {
   local 'pinM1A' 12
   local 'pinM1B' 13
   if (power < 0) {
@@ -44,7 +44,7 @@ to '_roboESP32_motor1' power {
   }
 }
 
-to '_roboESP32_motor2' power {
+to _roboESP32_motor2 power {
   local 'pinM2A' 14
   local 'pinM2B' 27
   if (power < 0) {
@@ -56,13 +56,13 @@ to '_roboESP32_motor2' power {
   }
 }
 
-to '_roboESP32_pinNum' pinName {
+to _roboESP32_pinNum pinName {
   comment 'Convert a pin name to a pin number. For example "D21" is converted to the number 21.'
   return ('[data:convertType]' ('[data:copyFromTo]' pinName 2) 'number')
 }
 
 to roboESP32_button buttonPin {
-  return (not (digitalReadOp ('_roboESP32_pinNum' buttonPin)))
+  return (not (digitalReadOp (_roboESP32_pinNum buttonPin)))
 }
 
 to roboESP32_clear_RGB {
@@ -100,7 +100,7 @@ to roboESP32_set_GPIO pin onOff {
       digitalWriteOp p onOff
     }
   } else {
-    digitalWriteOp ('_roboESP32_pinNum' pin) onOff
+    digitalWriteOp (_roboESP32_pinNum pin) onOff
   }
 }
 
@@ -115,17 +115,17 @@ to roboESP32_set_RGB whichRGB color {
 
 to roboESP32_set_motor motor power {
   if ('both' == motor) {
-    '_roboESP32_motor1' power
-    '_roboESP32_motor2' power
+    _roboESP32_motor1 power
+    _roboESP32_motor2 power
   } ('M1' == motor) {
-    '_roboESP32_motor1' power
+    _roboESP32_motor1 power
   } ('M2' == motor) {
-    '_roboESP32_motor2' power
+    _roboESP32_motor2 power
   }
 }
 
 to roboESP32_set_servo servoPin degrees {
-  setServoAngle ('_roboESP32_pinNum' servoPin) degrees
+  setServoAngle (_roboESP32_pinNum servoPin) degrees
 }
 
 to roboESP32_stop_motor motor {

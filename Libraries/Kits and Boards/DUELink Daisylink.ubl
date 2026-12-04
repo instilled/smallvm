@@ -1,7 +1,7 @@
 module 'DUELink Daisylink' Comm
 author 'GHI Electronics'
-version 0 19 
-choices due_combx b0 b1 b2 b3 b4 b5 b6 b7 
+version 0 19
+choices due_combx b0 b1 b2 b3 b4 b5 b6 b7
 description 'Handles tethered communications via I2C or serial (UART) to DUELink Daisylink module(s).
 
 By default, this library uses serial over the Downlink port on DUELink boards and I2C on other boards but that can be changed by using the advanced "use I2C" block.
@@ -9,7 +9,7 @@ By default, this library uses serial over the Downlink port on DUELink boards an
 See https://www.duelink.com/docs/language/microblocks on how tethering works.
 
 '
-variables _dueUseI2C _dueReadTimeout _dueDeviceList 
+variables _dueUseI2C _dueReadTimeout _dueDeviceList
 
   spec ' ' 'due_select_device' 'select device _' 'auto' 1
   spec 'r' 'due_connected' 'connected?'
@@ -48,8 +48,8 @@ variables _dueUseI2C _dueReadTimeout _dueDeviceList
   spec 'r' '_due_isFloat' '_due string is float _' 'auto' '2.3'
   spec 'r' '_due_textGfxCmd' '_due_textGfxCmd _' 'auto' 'textT'
 
-to '_dueSendRaw' s {
-  '_due_init'
+to _dueSendRaw s {
+  _due_init
   comment 'Clear receive buffer.'
   if _dueUseI2C {
     '[sensors:i2cRead]' 82 ('[data:newByteArray]' 64)
@@ -71,10 +71,10 @@ to '_dueSendRaw' s {
   }
 }
 
-to '_due_awaitResult' {
-  '_due_init'
+to _due_awaitResult {
+  _due_init
   if _dueUseI2C {
-    return ('_due_awaitResultI2C')
+    return (_due_awaitResultI2C)
   }
   local 'result' ('[data:makeList]')
   local 'startT' (millisOp)
@@ -85,7 +85,7 @@ to '_due_awaitResult' {
       for byte buf {
         '[data:addLast]' byte result
       }
-      if ('_due_endsWithPrompt' result) {
+      if (_due_endsWithPrompt result) {
         comment 'Result ends DUE prompt sequence: 10, 13, 62'
         repeat 3 {
           '[data:delete]' 'last' result
@@ -98,7 +98,7 @@ to '_due_awaitResult' {
   return ('[data:convertType]' result 'string')
 }
 
-to '_due_awaitResultI2C' {
+to _due_awaitResultI2C {
   local 'result' (newList 20)
   '[data:delete]' 'all' result
   local 'buf' ('[data:newByteArray]' 32)
@@ -108,7 +108,7 @@ to '_due_awaitResultI2C' {
     for byte buf {
       if (byte != 255) {'[data:addLast]' byte result}
     }
-    if ('_due_endsWithPrompt' result) {
+    if (_due_endsWithPrompt result) {
       comment 'Result ends DUE prompt sequence: 13, 10, 62'
       repeat 3 {
         '[data:delete]' 'last' result
@@ -120,7 +120,7 @@ to '_due_awaitResultI2C' {
   return ('[data:convertType]' result 'string')
 }
 
-to '_due_endsWithPrompt' buffer {
+to _due_endsWithPrompt buffer {
   local 'end' (size buffer)
   if (end < 3) {
     return (booleanConstant false)
@@ -128,11 +128,11 @@ to '_due_endsWithPrompt' buffer {
   return (and (or ((at end buffer) == 62) ((at end buffer) == 36)) (and ((at (end - 1) buffer) == 10) ((at (end - 2) buffer) == 13)))
 }
 
-to '_due_init' {
+to _due_init {
   if (_dueReadTimeout == 0) {_dueReadTimeout = 1000}
   if (not (isType _dueUseI2C 'boolean')) {
     comment 'Not yet initialized, set _dueUseI2C.'
-    if ('_due_isDUELink') {
+    if (_due_isDUELink) {
       comment 'This is a DUELink board; use serial.'
       _dueUseI2C = (booleanConstant false)
       if ('[serial:dueSend]' ('[data:unicodeString]' 10) 1) {
@@ -147,11 +147,11 @@ to '_due_init' {
   }
 }
 
-to '_due_isDUELink' {
+to _due_isDUELink {
   return ('[serial:isDUELink]')
 }
 
-to '_due_isFloat' str {
+to _due_isFloat str {
   if (isType str 'number') {return (booleanConstant true)}
   local 'num' (booleanConstant true)
   local 'length' (size str)
@@ -173,8 +173,8 @@ to '_due_isFloat' str {
   return num
 }
 
-to '_due_send' s {
-  '_due_init'
+to _due_send s {
+  _due_init
   comment 'Clear receive buffer.'
   if _dueUseI2C {
     '[sensors:i2cRead]' 82 ('[data:newByteArray]' 64)
@@ -197,7 +197,7 @@ to '_due_send' s {
   }
 }
 
-to '_due_textGfxCmd' str {
+to _due_textGfxCmd str {
   if (isType str 'string') {
     comment 'If this is Text command, force first argument to be "string"'
     if ((size str) >= 4) {
@@ -270,7 +270,7 @@ to due_make_command s optionalArgs {
   local 'result' ('[data:makeList]')
   local 'str' (booleanConstant false)
   local 'arr' (booleanConstant false)
-  local 'drawtext_cmd' ('_due_textGfxCmd' s)
+  local 'drawtext_cmd' (_due_textGfxCmd s)
   '[data:addLast]' s result
   '[data:addLast]' '(' result
   for i 8 {
@@ -285,7 +285,7 @@ to due_make_command s optionalArgs {
           arr = (booleanConstant true)
         } else {
           comment 'add " open'
-          if (('_due_isFloat' (argOrDefault (i + 1) '')) == (booleanConstant false)) {
+          if ((_due_isFloat (argOrDefault (i + 1) '')) == (booleanConstant false)) {
             '[data:addLast]' '"' result
           } else {
             if (and (drawtext_cmd == (booleanConstant true)) (i == 1)) {'[data:addLast]' '"' result}
@@ -327,7 +327,7 @@ to due_make_command s optionalArgs {
           if (and (drawtext_cmd == (booleanConstant true)) (i == 1)) {
             '[data:addLast]' '"' result
           } else {
-            if (('_due_isFloat' (argOrDefault (i + 1) '')) == (booleanConstant false)) {
+            if ((_due_isFloat (argOrDefault (i + 1) '')) == (booleanConstant false)) {
               '[data:addLast]' '"' result
             } else {
             }
@@ -359,20 +359,20 @@ to due_make_command s optionalArgs {
 }
 
 to due_returnNum cmd {
-  '_due_send' cmd
+  _due_send cmd
   waitMillis 5
-  return ('[data:convertType]' ('_due_awaitResult') 'number')
+  return ('[data:convertType]' (_due_awaitResult) 'number')
 }
 
 to due_returnStr cmd {
-  '_due_send' cmd
+  _due_send cmd
   waitMillis 5
-  return ('_due_awaitResult')
+  return (_due_awaitResult)
 }
 
 to due_run cmd {
-  '_due_send' cmd
-  local 'ignore' ('_due_awaitResult')
+  _due_send cmd
+  local 'ignore' (_due_awaitResult)
 }
 
 to due_select_device dev {
@@ -405,7 +405,7 @@ to due_set_statled high low count {
 
 to due_stop {
   comment 'Send escape to stop any running scripts'
-  '_due_send' ('[data:unicodeString]' 27)
+  _due_send ('[data:unicodeString]' 27)
   waitMillis 100
   due_run '>'
 }
@@ -416,7 +416,7 @@ to due_stream_read_bytes 'array name' count {
   local 'found prompt' 0
   local 'idx' 0
   local 'buf2' ('[data:makeList]')
-  '_due_send' ('[data:join]' 'strmrd(' (v 'array name') ',' count ')')
+  _due_send ('[data:join]' 'strmrd(' (v 'array name') ',' count ')')
   repeatUntil ((v 'found prompt') == 1) {
     if _dueUseI2C {
       '[sensors:i2cRead]' 82 buf_read

@@ -1,28 +1,28 @@
 module KidsIOT
 author 'Josep Ferràndiz'
-version 2 1 
-depends Tone '_Dual Motor (DRV8833)' '_Temperature Humidity (DHT11, DHT22)' '_Distance (HC-SR04)' NeoPixel '_IR Remote' TFT 'LED Display' '_Real Time Clock' 
-choices kiot_rotarySensor 'kiot;rotation' 'kiot;button pressed?' 
-choices kiot_twoPins '1' '3' '4' '6' '7' '8' '9' 
-choices kiot_digitalActuators 'kiot;active buzzer' 'kiot;LED' 'kiot;laser' 'kiot;relay' 
-choices kiot_analogSensors 'kiot;AD key' 'kiot;gas (MQ-135)' 'kiot;film pressure' 'kiot;flame' 'kiot;light' 'kiot;microphone' 'kiot;potentiometer' 'kiot;steam' 'kiot;UV light' 
-choices kiot_allPorts '1' '2' '3' '4' '6' '7' '8' '9' 
-choices kiot_motor '1' '3' '9' 
-choices kiot_analogPins '3' '4' '6' '7' '8' 
-choices kiot_tempUnits '°C' '°F' 
-choices kiot_rotation 'kiot;clockwise' 'kiot;counter-clockwise' 'kiot;stop' 
+version 2 1
+depends Tone '_Dual Motor (DRV8833)' '_Temperature Humidity (DHT11, DHT22)' '_Distance (HC-SR04)' NeoPixel '_IR Remote' TFT 'LED Display' '_Real Time Clock'
+choices kiot_rotarySensor 'kiot;rotation' 'kiot;button pressed?'
+choices kiot_twoPins '1' '3' '4' '6' '7' '8' '9'
+choices kiot_digitalActuators 'kiot;active buzzer' 'kiot;LED' 'kiot;laser' 'kiot;relay'
+choices kiot_analogSensors 'kiot;AD key' 'kiot;gas (MQ-135)' 'kiot;film pressure' 'kiot;flame' 'kiot;light' 'kiot;microphone' 'kiot;potentiometer' 'kiot;steam' 'kiot;UV light'
+choices kiot_allPorts '1' '2' '3' '4' '6' '7' '8' '9'
+choices kiot_motor '1' '3' '9'
+choices kiot_analogPins '3' '4' '6' '7' '8'
+choices kiot_tempUnits '°C' '°F'
+choices kiot_rotation 'kiot;clockwise' 'kiot;counter-clockwise' 'kiot;stop'
 choices kiot_dual_motor A B both 'kiot;both, opposite'
 choices kiot_stop_motor A B both
-choices kiot_threePins '1' '9' 
-choices kiot_joystick X Y 'kiot;button pressed?' 
-choices kiot_digitalSensors 'kiot;button pressed?' 'kiot;humidity' 'kiot;magnet detected?' 'kiot;movement detected?' 'kiot;obstacle?' 'kiot;photo sensor interrupted?' 'kiot;receive IR code' 'kiot;temperature (Celsius)' 'kiot;tilt?' 'kiot;touching?' 
-choices kiot_side 'kiot;left' 'kiot;right' 
+choices kiot_threePins '1' '9'
+choices kiot_joystick X Y 'kiot;button pressed?'
+choices kiot_digitalSensors 'kiot;button pressed?' 'kiot;humidity' 'kiot;magnet detected?' 'kiot;movement detected?' 'kiot;obstacle?' 'kiot;photo sensor interrupted?' 'kiot;receive IR code' 'kiot;temperature (Celsius)' 'kiot;tilt?' 'kiot;touching?'
+choices kiot_side 'kiot;left' 'kiot;right'
 description 'KidsIoT for ESP32 easy plug connection system from KidsBits.
 Large selection of modules.
 
 https://www.kidsbits.cc/products/kidsbits-stem-electronic-building-blocks-development-board-for-esp32?VariantsId=10124
 '
-variables _kiot_buzzer_init _kiot_avg_loudness _kiot_encoder_port1 _kiot_encoder_port9 
+variables _kiot_buzzer_init _kiot_avg_loudness _kiot_encoder_port1 _kiot_encoder_port9
 
   spec ' ' 'kiot play note' '#SVG#square11#0070ff play note _ octave _ for _ port _' 'menu.tone_NoteName num num menu.kiot_allPorts' 'nt;c' 0 500 1
   space
@@ -53,7 +53,7 @@ variables _kiot_buzzer_init _kiot_avg_loudness _kiot_encoder_port1 _kiot_encoder
   spec 'r' '_kiot_raw_temperature' '_kiot_raw_temperature pin _' 'num'
   spec 'r' '_kiot_DS18B20_address' '_kiot_DS18B20_address _' 'num'
 
-to '_kiot_DS18B20_address' pin {
+to _kiot_DS18B20_address pin {
   '[1wire:init]' pin
   '[1wire:scanStart]'
   waitMillis 10
@@ -70,12 +70,12 @@ to '_kiot_DS18B20_address' pin {
   return addr
 }
 
-to '_kiot_raw_temperature' pin {
+to _kiot_raw_temperature pin {
   comment 'Read the raw temperature. This function waits
 a full second for the temperature sensor to
 measure the temperature, so it is best called
 from a dedicated task.'
-  local 'addr' ('_kiot_DS18B20_address' pin)
+  local 'addr' (_kiot_DS18B20_address pin)
   if (addr == 0) {
     sayIt 'Temperature 18B20 sensor not plugged in?'
     waitMillis 2000
@@ -305,7 +305,7 @@ to 'kiot setTime' hours minutes seconds {
 
 to 'kiot temperature (DS18B20)' unit port scale {
   if (('[data:find]' ('[data:convertType]' port 'number') ('[data:makeList]' 1 2 3 4 6 7 8 9)) > 0) {
-    local 'raw' ('_kiot_raw_temperature' (at port ('[data:makeList]' 13 2 26 27 '' 23 16 5 18)))
+    local 'raw' (_kiot_raw_temperature (at port ('[data:makeList]' 13 2 26 27 '' 23 16 5 18)))
     local 'factor' (ifExpression (and ((pushArgCount) > 1) (not scale)) 5 0)
     if ('°F' == unit) {
       return ((((((10 * 9) * raw) / (16 * 5)) + 320) + factor) / (maximum 1 (factor * 2)))

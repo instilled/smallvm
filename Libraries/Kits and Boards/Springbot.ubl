@@ -1,10 +1,10 @@
 module Springbot
 author MicroBlocks
-version 1 0 
-tags tilt acceleration light temperature 
+version 1 0
+tags tilt acceleration light temperature
 description '
 Blocks for the Springbot including sensors and NeoPixel.'
-variables _springbot_LED_color 
+variables _springbot_LED_color
 
   spec ' ' 'springbot_setColorLED' 'set color LED to _' 'color'
   spec ' ' 'springbot_clearColorLED' 'clear color LED'

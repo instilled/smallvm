@@ -1,9 +1,9 @@
 module LogicLinks
 author 'Divya Gopinath'
-version 1 2 
-depends Servo 'OLED Graphics' '_Temperature Humidity (DHT11, DHT22)' '_IR Remote' 
+version 1 2
+depends Servo 'OLED Graphics' '_Temperature Humidity (DHT11, DHT22)' '_IR Remote'
 description 'LogicLinks Library'
-variables _ll_pin_RGB_LED 
+variables _ll_pin_RGB_LED
 
   spec ' ' 'll_set_rgb_color' 'LogicLinks set RGB LED _' 'color'
   spec 'r' 'll_rgb_color' 'LogicLinks color r _ g _ b _ (0-255)' 'num num num' 0 0 0
@@ -30,7 +30,7 @@ variables _ll_pin_RGB_LED
   space
   spec ' ' '_ll_init_pins' '_ll_init_pins'
 
-to '_ll_init_pins' {
+to _ll_init_pins {
   comment 'LogicLink Pins:
   IR receive = 1
   RGB LED = 6
@@ -66,17 +66,17 @@ to ll_humidity {
 }
 
 to ll_ir_code {
-  '_ll_init_pins'
+  _ll_init_pins
   return (ir_last_code)
 }
 
 to ll_ir_code_received {
-  '_ll_init_pins'
+  _ll_init_pins
   return (ir_code_received)
 }
 
 to ll_ir_recv_code {
-  '_ll_init_pins'
+  _ll_init_pins
   return (receiveIR)
 }
 
@@ -122,7 +122,7 @@ to ll_set_relay aBoolean {
 }
 
 to ll_set_rgb_color color {
-  '_ll_init_pins'
+  _ll_init_pins
   '[display:neoPixelSetPin]' _ll_pin_RGB_LED false
   '[display:neoPixelSend]' color
   waitMillis 1
@@ -134,7 +134,7 @@ to ll_temperature {
 }
 
 to ll_turn_off_RGB {
-  '_ll_init_pins'
+  _ll_init_pins
   '[display:neoPixelSetPin]' _ll_pin_RGB_LED false
   '[display:neoPixelSend]' 0
   waitMillis 1

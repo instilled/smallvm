@@ -1,7 +1,7 @@
 module 'Springbot Display' Output
-author bjarke@gotfredsen.com
-version 1 0 
-depends Springbot 
+author 'bjarke@gotfredsen.com'
+version 1 0
+depends Springbot
 description 'Draw monochrome graphics and write text on boards with a TFT/OLED display'
 
   spec ' ' '[tft:clear]' 'clear display'
@@ -32,11 +32,11 @@ Line 2' 50 20 false 2 true
   spec ' ' '_deferMonochromeDisplayUpdates' '_defer monochrome display updates'
   spec ' ' '_resumeMonochromeDisplayUpdates' '_resume monochrome display updates'
 
-to '_deferMonochromeDisplayUpdates' {
+to _deferMonochromeDisplayUpdates {
   '[tft:deferUpdates]'
 }
 
-to '_resumeMonochromeDisplayUpdates' {
+to _resumeMonochromeDisplayUpdates {
   '[tft:resumeUpdates]'
 }
 

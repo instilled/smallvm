@@ -1,13 +1,13 @@
 module 'REX Kit' Output
 author 'Turgut Guneysu'
-version 1 6 
-depends 'Distance (HC-SR04)' 'IR Remote' Servo varPrims 
-choices servoAngleMenu '0' Def Min Max 
-choices servoNumMenu 'base:1' '2:2' '3:3' 'top:4' ALL 
-choices speedMenu 'stop:0' 'slow:256' 'normal:512' 'fast:1023' 
-choices motorDirMenu 'fwd:0' 'bwd:1' 
-choices trackerMenu left right 
-choices motorNameMenu 'A:1' 'C:5' 'B:3' 'D:7' ALL 
+version 1 6
+depends 'Distance (HC-SR04)' 'IR Remote' Servo varPrims
+choices servoAngleMenu '0' Def Min Max
+choices servoNumMenu 'base:1' '2:2' '3:3' 'top:4' ALL
+choices speedMenu 'stop:0' 'slow:256' 'normal:512' 'fast:1023'
+choices motorDirMenu 'fwd:0' 'bwd:1'
+choices trackerMenu left right
+choices motorNameMenu 'A:1' 'C:5' 'B:3' 'D:7' ALL
 description 'Robotistan REX Kit Library
 
 This library controls these REX components:
@@ -34,7 +34,7 @@ CHANGES:
 - Adjust Servo defaults
 - Limit script naming corrections
 '
-variables rex_armMin rex_armMax rex_armCur rex_armDef rex_armIncr rex_armAddr rex_armWait rex_irAddr rex_motorAddr rex_initialized rex_trigEchoAddr rex_buzzerAddr 
+variables rex_armMin rex_armMax rex_armCur rex_armDef rex_armIncr rex_armAddr rex_armWait rex_irAddr rex_motorAddr rex_initialized rex_trigEchoAddr rex_buzzerAddr
 
   spec ' ' 'REX Arm servo' 'REX Arm s# _ angle (0-180) _ slow _' 'str.servoNumMenu str.servoAngleMenu bool' 1 90 true
   spec ' ' 'REX Arm stop' 'REX Arm stop s# _' 'menu.servoNumMenu' 'ALL'
@@ -74,35 +74,35 @@ to keep movements within SAFE bounds.
     servoNum = ('[data:asByteArray]' servoNum)
   }
   local 'angleIdx' ('[data:find]' angle specialAngles)
-  for s# servoNum {
+  for 's#' servoNum {
     comment 'Prep angle:
   if not special, make numeric
   else
   set angle to selected limit'
     if (-1 == angleIdx) {
-      angle# = (angle * 1)
+      'angle#' = (angle * 1)
     } else {
-      local 'angle#' (at s# ('[vars:varNamed]' ('[data:join]' 'rex_arm' angle)))
+      local 'angle#' (at (v 's#') ('[vars:varNamed]' ('[data:join]' 'rex_arm' angle)))
     }
     waitMillis 0
-    if ('_REX anglesOK servo' s# angle#) {
+    if ('_REX anglesOK servo' (v 's#') (v 'angle#')) {
       if slow {
-        for deg ('[data:range]' (at s# rex_armCur) angle# rex_armIncr) {
-          setServoAngle (at s# rex_armAddr) (deg - 90)
+        for deg ('[data:range]' (at (v 's#') rex_armCur) (v 'angle#') rex_armIncr) {
+          setServoAngle (at (v 's#') rex_armAddr) (deg - 90)
           waitMillis rex_armWait
         }
         comment 'Fractional Correction'
-        if (deg != angle#) {
-          setServoAngle (at s# rex_armAddr) (angle# - 90)
+        if (deg != (v 'angle#')) {
+          setServoAngle (at (v 's#') rex_armAddr) ((v 'angle#') - 90)
           waitMillis 200
         }
       } else {
-        setServoAngle (at s# rex_armAddr) (angle# - 90)
+        setServoAngle (at (v 's#') rex_armAddr) ((v 'angle#') - 90)
         waitMillis 200
       }
-      atPut s# rex_armCur angle#
+      atPut (v 's#') rex_armCur (v 'angle#')
     } else {
-      sayIt 'Invalid ANGLE value:' angle#
+      sayIt 'Invalid ANGLE value:' (v 'angle#')
     }
   }
 }
@@ -115,8 +115,8 @@ to 'REX Arm stop' servoNum {
   } else {
     servoNum = ('[data:asByteArray]' servoNum)
   }
-  for s# servoNum {
-    stopServo (at s# rex_armAddr)
+  for 's#' servoNum {
+    stopServo (at (v 's#') rex_armAddr)
     waitMillis 50
   }
 }
@@ -191,14 +191,14 @@ STOP:   All LOW'
   } else {
     motor = ('[data:asByteArray]' motor)
   }
-  for m# motor {
+  for 'm#' motor {
     analogWriteOp pwmAddr speed
     if (0 == speed) {
-      local 'motorAddrIdx' m#
+      local 'motorAddrIdx' (v 'm#')
       digitalWriteOp (at motorAddrIdx rex_motorAddr) false
       digitalWriteOp (at (motorAddrIdx + 1) rex_motorAddr) false
     } else {
-      local 'motorAddrIdx' (m# + dir)
+      local 'motorAddrIdx' ((v 'm#') + dir)
       if (0 == dir) {
         digitalWriteOp (at motorAddrIdx rex_motorAddr) true
         digitalWriteOp (at (motorAddrIdx + 1) rex_motorAddr) false
@@ -233,7 +233,7 @@ to '_REX Arm new default' s1Def s2Def s3Def s4Def {
   local 'prevVal' rex_armDef
   if (and ('_REX angleValid' s1Def) (and ('_REX angleValid' s2Def) (and ('_REX angleValid' s3Def) ('_REX angleValid' s4Def)))) {
     rex_armDef = ('[data:asByteArray]' ('[data:makeList]' s1Def s2Def s3Def s4Def))
-    sayIt 'New DEFAULTS set.' ('[data:unicodeString]' 10) 'PREV:' ('_byteArr2str' prevVal ',' false) ('[data:unicodeString]' 10) 'NEW:' ('_byteArr2str' rex_armDef ',' false)
+    sayIt 'New DEFAULTS set.' ('[data:unicodeString]' 10) 'PREV:' (_byteArr2str prevVal ',' false) ('[data:unicodeString]' 10) 'NEW:' (_byteArr2str rex_armDef ',' false)
   } else {
     sayIt 'Invalid angle detected.'
   }
@@ -243,7 +243,7 @@ to '_REX Arm new maximum' s1Max s2Max s3Max s4Max {
   local 'prevVal' rex_armMax
   if (and ('_REX angleValid' s1Max) (and ('_REX angleValid' s2Max) (and ('_REX angleValid' s3Max) ('_REX angleValid' s4Max)))) {
     rex_armMax = ('[data:asByteArray]' ('[data:makeList]' s1Max s2Max s3Max s4Max))
-    sayIt 'New MAXIMUMS set.' ('[data:unicodeString]' 10) 'PREV:' ('_byteArr2str' prevVal ',' false) ('[data:unicodeString]' 10) 'NEW:' ('_byteArr2str' rex_armMax ',' false)
+    sayIt 'New MAXIMUMS set.' ('[data:unicodeString]' 10) 'PREV:' (_byteArr2str prevVal ',' false) ('[data:unicodeString]' 10) 'NEW:' (_byteArr2str rex_armMax ',' false)
   } else {
     sayIt 'Invalid angle detected.'
   }
@@ -253,7 +253,7 @@ to '_REX Arm new minimum' s1Min s2Min s3Min s4Min {
   local 'prevVal' rex_armMin
   if (and ('_REX angleValid' s1Min) (and ('_REX angleValid' s2Min) (and ('_REX angleValid' s3Min) ('_REX angleValid' s4Min)))) {
     rex_armMin = ('[data:asByteArray]' ('[data:makeList]' s1Min s2Min s3Min s4Min))
-    sayIt 'New MINIMUMS set.' ('[data:unicodeString]' 10) 'PREV:' ('_byteArr2str' prevVal ',' false) ('[data:unicodeString]' 10) 'NEW:' ('_byteArr2str' rex_armMin ',' false)
+    sayIt 'New MINIMUMS set.' ('[data:unicodeString]' 10) 'PREV:' (_byteArr2str prevVal ',' false) ('[data:unicodeString]' 10) 'NEW:' (_byteArr2str rex_armMin ',' false)
   } else {
     sayIt 'Invalid angle detected.'
   }
@@ -267,10 +267,10 @@ to '_REX angleValid' angle {
   }
 }
 
-to '_REX anglesOK servo' s# newAngle {
+to '_REX anglesOK servo' 's#' newAngle {
   if (0 == rex_initialized) {'_REX initialize'}
-  if (s# == 'ALL') {return 'Select a specific Servo Number.'}
-  if (and (newAngle >= (at s# rex_armMin)) (newAngle <= (at s# rex_armMax))) {
+  if ((v 's#') == 'ALL') {return 'Select a specific Servo Number.'}
+  if (and (newAngle >= (at (v 's#') rex_armMin)) (newAngle <= (at (v 's#') rex_armMax))) {
     return (booleanConstant true)
   } else {
     return (booleanConstant false)
@@ -325,7 +325,7 @@ To turn BWD, the bwd pin is energized and fwd pin is set to 0.
   sayIt 'REX library initialized...'
 }
 
-to '_byteArr2str' byteArr sep unicode {
+to _byteArr2str byteArr sep unicode {
   comment 'Converts byteArrays to string, with or without unicode conversion and with optional separators'
   if (isType byteArr 'byte array') {
     local 'strOut' ''

@@ -1,9 +1,9 @@
 module 'LED Dot Matrix (d1 mini)' Output
 author MicroBlocks
-version 1 2 
-tags display d1mini 
+version 1 2
+tags display d1mini
 description 'Support for the WEMOS 8x8 LED Dot Matrix D1 Mini shield.'
-variables '_MLED data pin' '_MLED clock pin' '_MLED buffer' '_MLED intensity' 
+variables '_MLED data pin' '_MLED clock pin' '_MLED buffer' '_MLED intensity'
 
   spec ' ' 'clear LED matrix' 'clear LED matrix'
   spec ' ' 'set LED matrix intensity to' 'set LED matrix intensity to _ (1-8)' 'num' 5

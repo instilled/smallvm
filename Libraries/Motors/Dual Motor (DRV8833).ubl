@@ -1,8 +1,8 @@
 module 'Dual Motor (DRV8833)' Output
 author 'Josep Ferràndiz'
-version 1 0 
-tags 'kids iot' i2c 'easy plug' 
-choices drv8833_motor A B 
+version 1 0
+tags 'kids iot' i2c 'easy plug'
+choices drv8833_motor A B
 description 'Library for 2-channel DC motor driver I2C (DRV8833).
 https://www.ti.com/lit/ds/symlink/drv8833.pdf?ts=1740629359602
 '

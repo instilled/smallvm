@@ -1,17 +1,17 @@
 module 'Sentry2 AI camera' Input
-author 'ShaoYue'
-version 1 8 
-choices st2colorMenu red green blue yellow black white 
-choices st2normalpropMenu X Y width heigh label 
-choices st2cardMenu Forward Left Right TurnAround Park GreenLight RedLight Speed40 Speed60 Speed80 Check Cross Circle Square Triangle Plus Minus Divide Equal 
-choices st2modeMenu color blob apriltag line learning card face '20class' 
-choices st2linepropMenu topX topY bottomX bottomY angle 
+author ShaoYue
+version 1 8
+choices st2colorMenu red green blue yellow black white
+choices st2normalpropMenu X Y width heigh label
+choices st2cardMenu Forward Left Right TurnAround Park GreenLight RedLight Speed40 Speed60 Speed80 Check Cross Circle Square Triangle Plus Minus Divide Equal
+choices st2modeMenu color blob apriltag line learning card face '20class'
+choices st2linepropMenu topX topY bottomX bottomY angle
 choices st2modeMenu2 learning face
 choices st2opMenu save del
 description 'Sentry2 is a vision sensor which is designed by K210  
 https://tosee.readthedocs.io/zh/latest/Sentry2/Vision/index.html
 '
-variables _st2_init_flag _st2_i2c_address _sentry2_card_label _st2_result_data _st2_mode_list _st2_color_tags _st2_current_mode _st2_normal_prop_label _st2_line_prop_label _st2_mode_settings 
+variables _st2_init_flag _st2_i2c_address _sentry2_card_label _st2_result_data _st2_mode_list _st2_color_tags _st2_current_mode _st2_normal_prop_label _st2_line_prop_label _st2_mode_settings
 
   spec ' ' 'Sentry2 init' 'Sentry2 init _' 'num' 96
   spec ' ' 'Sentry turn' 'Sentry2 set mode _ _' 'menu.st2modeMenu bool' 'card' true
@@ -56,11 +56,11 @@ to 'Sentry get obj' id foo {
 }
 
 to 'Sentry turn' mode foo {
-  mode = ('_st2_get_modeid' mode)
+  mode = (_st2_get_modeid mode)
   if (or (0 == _st2_i2c_address) (0 == mode)) {
     return 0
   } (and (or (3 == mode) (mode > 4)) foo) {
-    '_sentry2_reset_kpu_modes'
+    _sentry2_reset_kpu_modes
   }
   i2cSet _st2_i2c_address (hexToInt '20') mode
   i2cSet _st2_i2c_address (hexToInt '21') (ifExpression foo 1 0)
@@ -68,16 +68,6 @@ to 'Sentry turn' mode foo {
     _st2_current_mode = mode
   } else {
     _st2_current_mode = 0
-  }
-}
-
-to 'Sentry2 set param' mode op id {
-  if (or ('face' == mode) ('learning' == mode)) {
-    'Sentry turn' mode true
-    if (and (id >= 1) (id <= 25)) {
-      i2cSet _st2_i2c_address (hexToInt '24') id
-      i2cSet _st2_i2c_address (hexToInt '79') (ifExpression ('save' == op) 100 0)
-    }
   }
 }
 
@@ -99,8 +89,12 @@ to 'Sentry2 detect lineobj' objid foo {
   return (booleanConstant false)
 }
 
+to 'Sentry2 get' mode {
+  return (Sentry2_detect_result (_st2_get_modeid mode))
+}
+
 to 'Sentry2 get color label' foo {
-  return ('_st2_get_label' _st2_color_tags foo)
+  return (_st2_get_label _st2_color_tags foo)
 }
 
 to 'Sentry2 get mode settings' {
@@ -127,11 +121,17 @@ to 'Sentry2 init' foo {
 }
 
 to 'Sentry2 mode' mode {
-  return (at ('_st2_get_modeid' mode) ('Sentry2 get mode settings'))
+  return (at (_st2_get_modeid mode) ('Sentry2 get mode settings'))
 }
 
-to 'Sentry2 get' mode {
-  return (Sentry2_detect_result ('_st2_get_modeid' mode))
+to 'Sentry2 set param' mode op id {
+  if (or ('face' == mode) ('learning' == mode)) {
+    'Sentry turn' mode true
+    if (and (id >= 1) (id <= 25)) {
+      i2cSet _st2_i2c_address (hexToInt '24') id
+      i2cSet _st2_i2c_address (hexToInt '79') (ifExpression ('save' == op) 100 0)
+    }
+  }
 }
 
 to Sentry2_detect_result mode {
@@ -139,23 +139,23 @@ to Sentry2_detect_result mode {
   if (mode == 0) {
     mode = _st2_current_mode
   }
-  '_st2_sensor_reg_lock' true
+  _st2_sensor_reg_lock true
   i2cSet _st2_i2c_address (hexToInt '20') mode
   comment 'detect count'
   local 'result_count' (i2cGet _st2_i2c_address (hexToInt '34'))
   if (0 != result_count) {
     _st2_result_data = (newList result_count)
     for i result_count {
-      atPut i _st2_result_data ('_st2_obj_data' i)
+      atPut i _st2_result_data (_st2_obj_data i)
     }
   } else {
     _st2_result_data = 0
   }
-  '_st2_sensor_reg_lock' false
+  _st2_sensor_reg_lock false
   return result_count
 }
 
-to '_sentry2_reset_kpu_modes' {
+to _sentry2_reset_kpu_modes {
   for i ('[data:makeList]' 3 5 6 7 8) {
     i2cSet _st2_i2c_address (hexToInt '20') i
     i2cSet _st2_i2c_address (hexToInt '21') 0
@@ -163,34 +163,34 @@ to '_sentry2_reset_kpu_modes' {
   }
 }
 
-to '_st2_get_label' label_list foo {
+to _st2_get_label label_list foo {
   if (isType label_list 'list') {if (and (foo > 0) (foo <= (size label_list))) {
     return (at foo label_list)
   }}
   return ''
 }
 
-to '_st2_get_modeid' foo {
+to _st2_get_modeid foo {
   comment 'color,blob,apriltag,learning,card,face,20class,'
   local 'var' ('[data:find]' foo _st2_mode_list)
   return (ifExpression (var > 0) var 0)
 }
 
-to '_st2_get_u16' foo {
+to _st2_get_u16 foo {
   return (((i2cGet _st2_i2c_address foo) << 8) | (i2cGet _st2_i2c_address (foo + 1)))
 }
 
-to '_st2_obj_data' obj_id {
+to _st2_obj_data obj_id {
   comment 'get dectect obj info by obj_id'
   i2cSet _st2_i2c_address (hexToInt '35') obj_id
   local 'var' (newList 5)
   for i 5 {
-    atPut i var ('_st2_get_u16' ((hexToInt '80') + ((i - 1) * 2)))
+    atPut i var (_st2_get_u16 ((hexToInt '80') + ((i - 1) * 2)))
   }
   return var
 }
 
-to '_st2_sensor_reg_lock' foo {
+to _st2_sensor_reg_lock foo {
   if ((1 == (i2cGet _st2_i2c_address (hexToInt '05'))) == foo) {return 0}
   i2cSet _st2_i2c_address (hexToInt '05') (ifExpression foo 1 0)
 }
@@ -207,11 +207,11 @@ to 'get dectect color obj ID' color {
 }
 
 to sentry2_get_cardlabel foo {
-  return ('_st2_get_label' _sentry2_card_label foo)
+  return (_st2_get_label _sentry2_card_label foo)
 }
 
 to 'set check blob color' red green blue {
-  i2cSet _st2_i2c_address (hexToInt '20') ('_st2_get_modeid' 'blob')
+  i2cSet _st2_i2c_address (hexToInt '20') (_st2_get_modeid 'blob')
   for i 6 {
     i2cSet _st2_i2c_address (hexToInt '24') i
     i2cSet _st2_i2c_address (hexToInt '79') 0

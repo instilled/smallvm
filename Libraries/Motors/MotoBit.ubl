@@ -1,6 +1,6 @@
-module 'Motobit' Output
+module Motobit Output
 author MicroBlocks
-version 1 0 
+version 1 0
 choices motobit_motor A B
 description 'Control motors with the Sparkfun Moto:bit board.'
 

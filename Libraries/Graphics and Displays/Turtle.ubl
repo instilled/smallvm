@@ -1,7 +1,7 @@
 module Turtle Output
 author MicroBlocks
 version 1 6
-depends _TFT 
+depends _TFT
 description 'Draw with turtle geometry on boards with a TFT display, such as the M5Stack, M5Stick, Citilab ED1, (discontinued) IoT-Bus, or Boardie.
 
 Home is the center of the screen.
@@ -10,7 +10,7 @@ Coordinates for the "go to" command are the same as the TFT library: origin at t
 
 Default direction is to the right. Positive turn and direction angles are clockwise.
 '
-variables _turtleX _turtleY _turtleHeading _turtlePenIsDown _turtleColor 
+variables _turtleX _turtleY _turtleHeading _turtlePenIsDown _turtleColor
 
   spec ' ' 'home' 'trtl;home'
   spec ' ' 'move' 'move _' 'auto' '10'
@@ -33,7 +33,7 @@ variables _turtleX _turtleY _turtleHeading _turtlePenIsDown _turtleColor
   space
   spec ' ' '_turtleNotes' '_turtleNotes'
 
-to '_turtleNotes' {
+to _turtleNotes {
   comment 'Representation:
   _turtleHeading is in hundreths of a degree  (e.g. 4500 means 45 degrees)
   _turtleX and _turtleY are scaled by 16384 (2^14)
@@ -84,6 +84,10 @@ to move n {
   }
 }
 
+to 'pen color' {
+  return _turtleColor
+}
+
 to 'pen down' {
   _turtlePenIsDown = (booleanConstant true)
 }
@@ -94,10 +98,6 @@ to 'pen up' {
 
 to 'set pen color to' color {
   _turtleColor = color
-}
-
-to 'pen color' {
-  return _turtleColor
 }
 
 to setHeading a {
@@ -135,5 +135,4 @@ to turtle_x {
 to turtle_y {
   return (_turtleY >> 14)
 }
-
 

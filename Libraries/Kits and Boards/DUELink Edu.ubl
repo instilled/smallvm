@@ -1,11 +1,11 @@
 module 'DUELink Edu'
 author MicroBlocks
-version 1 14 
-choices dueSTEM_pianoPad left right C 'C#' D 'D#' E F 'F#' G 'G#' A 'A#' B 'High C' 
-choices dueSTEM_clipItPad A B left right up down 
-choices dueSTEM_buttonName left right up down 
-choices dueSTEM_axis x y z 
-choices dueSTEM_timeComponent 'time (H:M:S)' 'date (Y-M-D)' second minute hour day month year 'day of week' 
+version 1 14
+choices dueSTEM_pianoPad left right C 'C#' D 'D#' E F 'F#' G 'G#' A 'A#' B 'High C'
+choices dueSTEM_clipItPad A B left right up down
+choices dueSTEM_buttonName left right up down
+choices dueSTEM_axis x y z
+choices dueSTEM_timeComponent 'time (H:M:S)' 'date (Y-M-D)' second minute hour day month year 'day of week'
 description 'Library for DUELink Educational boards, and with additional helper methods.
 
 Blocks with no product name, like "due PID", work on all modules.
@@ -13,7 +13,7 @@ Blocks labeled a product name, like "dueSTEM", work only on specific board.
 
 Touch sensing works only on pins with capacitive touch circuits, including pins 0, 1, 2 of the CincoBit and PixoBit, and all but the SCL/SDA pins of the ClipIt.
 '
-variables _dueSTEM_accelAddr _dueSTEM_touchAdjustments 
+variables _dueSTEM_accelAddr _dueSTEM_touchAdjustments
 
   spec 'r' 'dueSTEM_light' 'due light level (0-1000)'
   spec 'r' 'dueSTEM_LDR_button' 'due LDR button'
@@ -41,7 +41,7 @@ variables _dueSTEM_accelAddr _dueSTEM_touchAdjustments
   spec 'r' '_dueSTEM_adjustmentForPin' '_dueSTEM_adjustmentForPin _' 'num' 1
   spec 'r' '_dueSTEM_dischargeTime' '_dueSTEM_dischargeTime _' 'num' 1
 
-to '_dueSTEM_accelInit' {
+to _dueSTEM_accelInit {
   comment 'MC3216
 https://www.mouser.com/datasheet/2/821/MEMSIC_MC3216_Datasheet-1879973.pdf'
   if (_dueSTEM_accelAddr != 0) {
@@ -58,8 +58,8 @@ https://www.mouser.com/datasheet/2/821/MEMSIC_MC3216_Datasheet-1879973.pdf'
   i2cSet _dueSTEM_accelAddr 7 1
 }
 
-to '_dueSTEM_accelRead16BitReg' reg {
-  '_dueSTEM_accelInit'
+to _dueSTEM_accelRead16BitReg reg {
+  _dueSTEM_accelInit
   local 'buf' (newList 2)
   '[sensors:i2cWrite]' (hexToInt '4C') ('[data:makeList]' reg) false
   '[sensors:i2cRead]' (hexToInt '4C') buf
@@ -68,7 +68,7 @@ to '_dueSTEM_accelRead16BitReg' reg {
   return ((100 * (v '16bit')) / 255)
 }
 
-to '_dueSTEM_adjustmentForPin' pin {
+to _dueSTEM_adjustmentForPin pin {
   if (_dueSTEM_touchAdjustments == 0) {_dueSTEM_touchAdjustments = (newList (digitalPins) -1)}
   local 'result' (at (pin + 1) _dueSTEM_touchAdjustments)
   if (result >= 0) {
@@ -76,14 +76,14 @@ to '_dueSTEM_adjustmentForPin' pin {
   }
   local 'total usecs' 0
   repeat 80 {
-    'total usecs' += ('_dueSTEM_dischargeTime' pin)
+    'total usecs' += (_dueSTEM_dischargeTime pin)
   }
   result = (maximum 0 (minimum (((v 'total usecs') / 80) - 99) 30))
   atPut (pin + 1) _dueSTEM_touchAdjustments result
   return result
 }
 
-to '_dueSTEM_dischargeTime' pin {
+to _dueSTEM_dischargeTime pin {
   comment 'Charge up pin'
   digitalWriteOp pin true
   local 'startT' (microsOp)
@@ -264,17 +264,17 @@ to dueSTEM_temperature {
 to dueSTEM_tilt axis {
   if ((boardType) != 'DueSTEM') {return 0}
   if ('x' == axis) {
-    return ('_dueSTEM_accelRead16BitReg' 13)
+    return (_dueSTEM_accelRead16BitReg 13)
   } ('y' == axis) {
-    return (0 - ('_dueSTEM_accelRead16BitReg' 15))
+    return (0 - (_dueSTEM_accelRead16BitReg 15))
   } ('z' == axis) {
-    return ('_dueSTEM_accelRead16BitReg' 17)
+    return (_dueSTEM_accelRead16BitReg 17)
   }
   return 0
 }
 
 to dueSTEM_touched pin {
-  local 'touch adjustment' ('_dueSTEM_adjustmentForPin' pin)
+  local 'touch adjustment' (_dueSTEM_adjustmentForPin pin)
   comment 'Charge up pin'
   digitalWriteOp pin true
   comment 'Switch pin to input mode. Capacitor starts
