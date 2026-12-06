@@ -209,7 +209,8 @@ class MB_Connection {
 	// --- Feature detection ---
 
 	hasWebSerial() {
-		return typeof navigator !== 'undefined' && typeof navigator.serial !== 'undefined';
+		// On Android, MB_CommPort uses the WebUSB serial polyfill (serial.js)
+		return typeof MB_CommPort.serialAPI() !== 'undefined';
 	}
 
 	hasWebBluetooth() {

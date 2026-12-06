@@ -34,6 +34,26 @@ const SERIAL_VENDOR_IDS = [
 ];
 
 class MB_CommPort {
+	// --- Serial API selection ---
+
+	static isAndroid() {
+		return (typeof navigator !== 'undefined') && /Android/i.test(navigator.userAgent);
+	}
+
+	static serialAPI() {
+		// Answer the object that provides requestPort(): on Android, the WebUSB-based
+		// polyfill in serial.js (CDC-ACM boards only); everywhere else, navigator.serial.
+		// Answer undefined if the needed API is missing.
+		if (typeof navigator === 'undefined') return undefined;
+		if (MB_CommPort.isAndroid()) {
+			if ((typeof navigator.usb === 'undefined') || (typeof webUSBSerial === 'undefined')) {
+				return undefined;
+			}
+			return webUSBSerial;
+		}
+		return navigator.serial;
+	}
+
 	constructor() {
 		this.inputBuffers = []; // list of Uint8Array chunks waiting to be read
 		this.dataArrived = null; // if set, called when serial input arrives
@@ -116,7 +136,7 @@ class MB_CommPort {
 		if (this.serialPort || this.serialReader) {
 			await this.serialDisconnect(); // ensure any previous port is closed
 		}
-		this.serialPort = await navigator.serial
+		this.serialPort = await MB_CommPort.serialAPI()
 			.requestPort({ filters: SERIAL_VENDOR_IDS })
 			.catch((e) => { console.log(e); return null; });
 		if (!this.serialPort) return; // user cancelled
