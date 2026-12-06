@@ -209,7 +209,7 @@ class MB_Connection {
 	// --- Feature detection ---
 
 	hasWebSerial() {
-		// On Android, MB_CommPort uses the WebUSB serial polyfill (serial.js)
+		// On Android, MB_CommPort uses the WebUSB serial polyfill (webUSBSerial.js)
 		return typeof MB_CommPort.serialAPI() !== 'undefined';
 	}
 

@@ -80,34 +80,42 @@ class UsbEndpointUnderlyingSource {
 		this.onError_ = onError;
 	}
 
-	pull(controller) {
-		(async () => {
-			let chunkSize;
-			if (controller.desiredSize) {
-				const d = controller.desiredSize / this.endpoint_.packetSize;
-				chunkSize = Math.ceil(d) * this.endpoint_.packetSize;
-			} else {
-				chunkSize = this.endpoint_.packetSize;
-			}
+	// MicroBlocks change: skip zero-length packets. The ESP32-S3/C3 USB Serial/JTAG
+	// firmware sends them after a reply ("Hardware CDC and JTAG" mode), and
+	// controller.enqueue() throws a TypeError for an empty chunk, which used to
+	// error the stream. pull() also returns its promise now, so the stream waits for
+	// this read to finish before it calls pull() again.
+	async pull(controller) {
+		let chunkSize;
+		if (controller.desiredSize) {
+			const d = controller.desiredSize / this.endpoint_.packetSize;
+			chunkSize = Math.ceil(d) * this.endpoint_.packetSize;
+		} else {
+			chunkSize = this.endpoint_.packetSize;
+		}
 
-			try {
+		try {
+			while (true) {
 				const result = await this.device_.transferIn(
 					this.endpoint_.endpointNumber, chunkSize);
 				if (result.status != 'ok') {
 					controller.error(`USB error: ${result.status}`);
 					this.onError_();
+					return;
 				}
-				if (result.data && result.data.buffer) {
+				if (result.data && (result.data.byteLength > 0)) {
 					const chunk = new Uint8Array(
 						result.data.buffer, result.data.byteOffset,
 						result.data.byteLength);
 					controller.enqueue(chunk);
+					return;
 				}
-			} catch (error) {
-				controller.error(error.toString());
-				this.onError_();
+				// zero-length packet: read again
 			}
-		})();
+		} catch (error) {
+			controller.error(error.toString());
+			this.onError_();
+		}
 	}
 }
 

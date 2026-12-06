@@ -42,7 +42,7 @@ class MB_CommPort {
 
 	static serialAPI() {
 		// Answer the object that provides requestPort(): on Android, the WebUSB-based
-		// polyfill in serial.js (CDC-ACM boards only); everywhere else, navigator.serial.
+		// polyfill in webUSBSerial.js (CDC-ACM boards only); everywhere else, navigator.serial.
 		// Answer undefined if the needed API is missing.
 		if (typeof navigator === 'undefined') return undefined;
 		if (MB_CommPort.isAndroid()) {
@@ -144,6 +144,13 @@ class MB_CommPort {
 			.then(() => true)
 			.catch((e) => { this.reportOpenFailure(e); return false; });
 		if (!opened) { this.serialPort = null; return; }
+		if (MB_CommPort.isAndroid()) {
+			// The WebUSB polyfill asserts only DTR on open; desktop browsers assert both DTR
+			// and RTS. ESP32-S2/S3 boards using TinyUSB CDC (ARDUINO_USB_CDC_ON_BOOT) send
+			// nothing until the host asserts both. Both change in one USB request, so the
+			// lines never pass through DTR off/RTS on, the state that resets an ESP32.
+			await this.setDTRandRTS(true, true);
+		}
 		this.serialReader = this.serialPort.readable.getReader();
 		this.serialReadLoop();
 	}
