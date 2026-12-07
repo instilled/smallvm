@@ -4,10 +4,7 @@
 //
 // Copyright 2026 John Maloney and Bernat Romagosa
 
-// mb-help-strings.js - help text for each block, by op name.
-//
-// GENERATED FILE. Do not edit: run tools/buildHelp.sh, which reads
-// ide/MicroBlocksHelp.gp, and commit what it writes.
+// mb-help-strings.js - Help link and short text for each block, by op name.
 
 MB_HelpStrings = {
 	"setUserLED": ["output#set-user-led", "Turn the user LED on or off."],
@@ -374,5 +371,3 @@ MB_HelpStrings = {
 	"_REX anglesOK servo": ["/extension_libraries/rex/#_rex-anglesok-servo", "Returns (-o) if the selected angle for a servo is within min & max. "],
 	"_REX initialize": ["/extension_libraries/rex/#_rex-initialize", "Initializes the library."],
 };
-
-// 363 entries.

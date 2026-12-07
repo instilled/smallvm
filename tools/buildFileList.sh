@@ -7,7 +7,7 @@
 
 set -e
 
-# switch to the smallvm directory; the listed paths are relative to the webapp folder
+# switch to the smallvm directory; the listed paths are relative to the that folder
 cd "$(dirname "$0")/.."
 
 # remove .DS_Store files
@@ -17,11 +17,11 @@ find precompiled -name ".DS_Store" -type f -delete
 find esp32 -name ".DS_Store" -type f -delete
 
 echo "Creating files.txt"
-rm -f chromeApp/webapp/files.txt
-touch chromeApp/webapp/files.txt
-find Libraries -type f >> chromeApp/webapp/files.txt
-find Examples -type f >> chromeApp/webapp/files.txt
-find precompiled -maxdepth 1 -type f -name 'vm_*' >> chromeApp/webapp/files.txt
-find esp32 -maxdepth 1 -type f -name '*.bin' >> chromeApp/webapp/files.txt
+rm -f app/files.txt
+touch app/files.txt
+find Libraries -type f >> app/files.txt
+find Examples -type f >> app/files.txt
+find precompiled -maxdepth 1 -type f -name 'vm_*' >> app/files.txt
+find esp32 -maxdepth 1 -type f -name '*.bin' >> app/files.txt
 
 echo "Done!"

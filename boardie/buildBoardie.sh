@@ -1,6 +1,11 @@
 #!/bin/sh
 # Build Boardie: MicroBlocks VM that runs in a web browser
 
+# switch to the boardie build directory; the listed paths are relative to the that folder
+cd "$(dirname "$0")"
+# echo `pwd`
+# exit
+
 emcc -std=gnu99 -Wall -O3 \
 	-Wno-shift-negative-value -Wno-format -Wno-unused-function \
 	-Wno-macro-redefined \
@@ -16,8 +21,9 @@ emcc -std=gnu99 -Wall -O3 \
 	boardieSensorPrims.c boardieFilePrims.c boardieSerialPrims.c \
 	-o run_boardie.js
 
+rm -rf ../app/boardie
+mkdir -p ../app/boardie
 cp font/adafruit_font.ttf ../app/boardie
 cp webfiles/* ../app/boardie
-cp boardie.js ../app/boardie
 mv run_boardie.js ../app/boardie
 mv run_boardie.wasm ../app/boardie

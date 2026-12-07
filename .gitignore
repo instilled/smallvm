@@ -5,6 +5,7 @@ package.json.bak
 ublockscode
 standalone
 obsolete/*
+app/boardie/*
 boardie/run_boardie.*
 linux+pi/ublockscode
 linux+pi/vm.*
