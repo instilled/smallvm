@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the GP IDE for all platforms.
+# Script to build and maintain MicroBlocks.
 
 # parse parameters
 while echo $1 | grep ^- > /dev/null; do eval $( echo $1 | sed 's/-//g' | sed 's/=.*//g' | tr -d '\012')=$( echo $1 | sed 's/.*=//g' | tr -d '\012'); shift; done
@@ -19,7 +19,7 @@ if test -n "$help"; then
 	echo "  --system=[SYSTEM]           Specify which system to pack for. Valid values are"
 	echo "                              linux, macos and windows."
 	echo "--version=[VERSION-NUMBER]    Specify a version number, i.e. 0.1.16rc3. If not set,"
-	echo "                              it will try to parse it from the GP source files."
+	echo "                              it will try to parse it from app/version."
 	echo "--vm                          Build VMs for all officially supported boards. These"
 	echo "                              will be embedded into the IDE."
 	echo "--tools                       Automatically try to install missing tools needed"
@@ -31,11 +31,8 @@ if test -n "$help"; then
 	echo "                              backup copy of the current locale file will be"
 	echo "                              created in your OS temporary files directory."
 	echo "                              Run with \"=all\" to update all existing locales."
-	echo "--gp                          Rebuild the GP part of MicroBlocks."
 	echo "--boardie                     Build Boardie."
-	echo "--electron                    Run the an Electron app. Can be combined with --gp"
-	echo "                              to make sure you're running the latest version of"
-	echo "                              the GP part of the IDE."
+	echo "--electron                    Run the an Electron app."
 	echo
 	exit 0
 fi
@@ -70,7 +67,7 @@ if test -n "$locale"; then
 		echo
 	else
 		echo "Updating locale file for $locale..."
-		(cd gp; ./$gpExecutable runtime/lib/* loadIDE.gp updateLocale.gp -- $locale)
+		(cd obsolete/gp; ./$gpExecutable runtime/lib/* loadIDE.gp updateLocale.gp -- $locale)
 		echo "Done."
 		echo "Please edit the updated locale file at translations/$locale.po"
 		missing=`grep "^msgstr \"\"" translations/$locale.po | wc -l`
@@ -84,7 +81,7 @@ if test -n "$vm"; then
 fi
 
 if [ -z $version ]; then
-	version=`head -n1 gp/runtime/versions | sed -E "s/^IDE //"`
+	version=`head -n1 app/versions | sed -E "s/^IDE //"`
 fi
 
 if test -n "$tools"; then
@@ -106,15 +103,6 @@ fi
 
 if test -n "$boardie"; then
 	(cd boardie; ./buildBoardie.sh)
-fi
-
-if test -n "$gp"; then
-	echo "Building GP webapp..."
-	(cd chromeApp/emscripten; ./buildEmcc.sh)
-	if [ -z $electron ]; then
-		# quit the script unless we're also being asked to build the electron wrapper
-		exit 0
-	fi
 fi
 
 if [ -z $system ]; then

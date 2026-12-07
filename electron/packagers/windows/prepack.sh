@@ -11,7 +11,7 @@ mkdir -p prepack/windows/
 cd prepack/windows/
 unzip -q ../../electron-$tag-win32-x64.zip
 mv electron.exe microblocks.exe
-cp -rL ../../../chromeApp/webapp resources
+cp -rL ../../../app resources
 cd locales
 mv en-US.pak ..
 rm -f *

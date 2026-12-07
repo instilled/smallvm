@@ -15,10 +15,10 @@
 	},
 	"license": "MPL-2.0",
 	"dependencies": {
-		"@electron/asar": "^4.3.0"
+		"@electron/asar": "^4.3.4"
 	},
 	"devDependencies": {
 		"@electron/fuses": "^1.8.0",
-		"electron": "^44.5.1"
+		"electron": "^45.6.1"
 	}
 }

@@ -157,8 +157,8 @@ const createWindow = () => {
 
 	mainWindow.loadFile(
 		app.isPackaged ?
-			path.join(process.resourcesPath, '/webapp/microblocks.html') :
-			path.join(__dirname, '../chromeApp/webapp/microblocks.html')
+			path.join(process.resourcesPath, '/app/microblocks.html') :
+			path.join(__dirname, '../app/microblocks.html')
 	);
 
 	app.setName('MicroBlocks');

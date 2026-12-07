@@ -11,7 +11,7 @@ mkdir -p prepack/linux/
 cd prepack/linux/
 unzip -q ../../electron-$tag-linux-x64.zip
 mv electron microblocks
-cp -rL ../../../chromeApp/webapp resources
+cp -rL ../../../app resources
 cd locales
 mv en-US.pak ..
 rm -f *

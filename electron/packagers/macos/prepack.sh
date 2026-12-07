@@ -12,7 +12,7 @@ cd prepack/macos/
 unzip -q ../../electron-$tag-darwin-arm64.zip
 cp ../../packagers/macos/Info.plist Electron.app/Contents
 mv Electron.app/Contents/MacOS/Electron Electron.app/Contents/MacOS/MicroBlocks
-cp -rL ../../../chromeApp/webapp Electron.app/Contents/Resources
+cp -rL ../../../app Electron.app/Contents/Resources
 cd Electron.app/Contents/Resources
 
 # Add icon file to Resources
