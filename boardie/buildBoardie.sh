@@ -16,8 +16,8 @@ emcc -std=gnu99 -Wall -O3 \
 	boardieSensorPrims.c boardieFilePrims.c boardieSerialPrims.c \
 	-o run_boardie.js
 
-cp font/adafruit_font.ttf ../chromeApp/webapp/boardie
-cp webfiles/* ../chromeApp/webapp/boardie
-cp boardie.js ../chromeApp/webapp/boardie
-mv run_boardie.js ../chromeApp/webapp/boardie
-mv run_boardie.wasm ../chromeApp/webapp/boardie
+cp font/adafruit_font.ttf ../app/boardie
+cp webfiles/* ../app/boardie
+cp boardie.js ../app/boardie
+mv run_boardie.js ../app/boardie
+mv run_boardie.wasm ../app/boardie
