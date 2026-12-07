@@ -281,6 +281,10 @@ method setLanguage AuthoringSpecs langCode justOnce {
 		translationData = (readFile (join '../translations/' langCode '.po'))
 	}
 	if (isNil translationData) {
+		// if still nil, we may be in the wrong dir
+		translationData = (readFile (join '../../translations/' langCode '.po'))
+	}
+	if (isNil translationData) {
 		// fall back to English, but prevent infinite recursion if something has
 		// gone very wrong with translation files
 		if (justOnce != true) {
@@ -505,7 +509,18 @@ method languageNameForCode AuthoringSpecs langCode {
 method languageCodeList AuthoringSpecs {
 	// Return an array of (<languageName> <abbreviation>) pairs."
 	if (isEmpty listEmbeddedFiles) {
-		return (jsonParse (readFile '../translations/locales.json'))
+		// no embbed files; read external file
+		translationData = (readFile (join 'translations/locales.json'))
+		if (isNil translationData) {
+			// if nil, try parent dir
+			translationData = (readFile (join '../translations/locales.json'))
+		}
+		if (isNil translationData) {
+			// if still nil, try parent's parent dir
+			translationData = (readFile (join '../../translations/locales.json'))
+		}
+		if (isNil translationData) { return (newArray 0) } // give up
+		return (jsonParse translationData)
 	} else {
 		return (jsonParse (readEmbeddedFile 'translations/locales.json'))
 	}

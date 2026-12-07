@@ -8,6 +8,7 @@
 // Bernat Romagosa, January 2020
 //
 // Update missing strings in locale files
+// Modifed to find translation folder at ../.. by John Maloney, December 2026
 
 to startup {
 	specs = (authoringSpecs)
@@ -15,13 +16,13 @@ to startup {
 	setLanguage specs langName
 
 	// Backup previous locale file before updating it
-	oldLocale = (readFile (join '../translations/' langName '.po'))
+	oldLocale = (readFile (join '../../translations/' langName '.po'))
 	if (notNil oldLocale) {
 		(writeFile (join (tmpPath) langName '.po') oldLocale)
 	}
 
 	updatedLocale = ''
-	allLocales = (readFile '../translations/template.pot')
+	allLocales = (readFile '../../translations/template.pot')
 
 	// Check whether it's an RTL language, and keep the tag if so
 	if ((localized 'RTL') == 'true') {
@@ -64,7 +65,7 @@ to startup {
 		}
 	}
 
-	writeFile (join '../translations/' langName '.po') updatedLocale
+	writeFile (join '../../translations/' langName '.po') updatedLocale
 }
 
 to quoteEscaped aString {
