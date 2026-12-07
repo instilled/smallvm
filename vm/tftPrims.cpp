@@ -1492,6 +1492,10 @@ OBJ primSetBacklight(int argCount, OBJ *args) {
 		if (brightness < 0) brightness = 0;
 		if (brightness > 10) brightness = 10;
 		analogWrite(TFT_BL, brightness * 25);
+	#elif defined(NEZHA_ESP32)
+		if (brightness < 0) brightness = 0;
+		if (brightness > 10) brightness = 10;
+		nezhaMB_SetBrightness(brightness);
 	#else
 		if (backlightPin >= 0) {
 			if (brightness < 0) brightness = 0;
