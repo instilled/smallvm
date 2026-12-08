@@ -8,14 +8,21 @@ Each motor uses two ESP32 pins. Speed -100 (full backwards) to 100 (full forward
   spec ' ' 'car_stopMotor' 'stop motor pins _ _' 'num num' 25 26
 
 to car_motor in1 in2 speed {
-  comment 'DRV8833: PWM on one input and 0 on the other sets speed and direction.'
+  comment 'DRV8833 in brake (slow-decay) mode: one input fully on, PWM on the other. Speeds under 8 stop (stick noise); any other speed gets at least 35% power so the motor starts.'
   speed = (maximum -100 (minimum 100 speed))
-  if (speed >= 0) {
-    analogWriteOp in2 0
-    analogWriteOp in1 (speed * 10)
-  } else {
+  if ((absoluteValue speed) < 8) {
     analogWriteOp in1 0
-    analogWriteOp in2 ((0 - speed) * 10)
+    analogWriteOp in2 0
+  } else {
+    local 'power' (35 + (((absoluteValue speed) * 65) / 100))
+    local 'off' ((100 - power) * 10)
+    if (speed > 0) {
+      analogWriteOp in1 1023
+      analogWriteOp in2 off
+    } else {
+      analogWriteOp in2 1023
+      analogWriteOp in1 off
+    }
   }
 }
 

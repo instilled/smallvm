@@ -5,16 +5,30 @@ description 'Arcade drive (one stick) for a LEGO sumo car with two DC motors on 
 plus an attack servo (flipper or hammer).
 Left motor: DRV8833 IN1/IN2 on pins 25/26. Right motor: IN3/IN4 on pins 32/33. Attack servo signal: pin 27.
 Left stick: push up to drive, sideways to turn. Hold A for turbo. Press B to attack.
+Stick calibration (per controller, saved on the car): hold + (or -), turn the stick in full circles
+2-3 times, let go. All 4 lights are on while + is held; when saved they blink and the wheels twitch.
 Motors stop and the servo returns to rest when the controller is not connected.
 If a wheel turns the wrong way, swap its two pin numbers (or its two motor wires).
 Tune restAngle and attackAngle (-90 to 90) to fit your flipper.'
-variables maxSpeed forward turn left right restAngle attackAngle
+variables maxSpeed forward turn left right restAngle attackAngle maxUp maxDown maxRight maxLeft padId
+
+  spec ' ' 'car_loadCalibration' 'load stick calibration'
+  spec ' ' 'car_calibrate' 'calibrate stick while + is held'
 
 script 50 50 {
 whenStarted
 gamepad_setPlayer 1
+padId = ''
+car_loadCalibration
 forever {
   if (gamepad_connected) {
+    if (padId != (gamepad_address)) {
+      padId = (gamepad_address)
+      car_loadCalibration
+    }
+    if (or (gamepad_button 'plus') (gamepad_button 'minus')) {
+      car_calibrate
+    }
     comment 'Normal speed 60, turbo 100 while A is held'
     maxSpeed = 60
     if (gamepad_button 'a') {
@@ -22,6 +36,17 @@ forever {
     }
     forward = (gamepad_stickY 'left')
     turn = (gamepad_stickX 'left')
+    comment 'Scale so the calibrated reach of this controller means 100'
+    if (forward > 0) {
+      forward = (minimum 100 ((forward * 100) / maxUp))
+    } else {
+      forward = (maximum -100 ((forward * 100) / maxDown))
+    }
+    if (turn > 0) {
+      turn = (minimum 100 ((turn * 100) / maxRight))
+    } else {
+      turn = (maximum -100 ((turn * 100) / maxLeft))
+    }
     comment 'Arcade mix: turning speeds up one side and slows the other'
     left = (((forward + turn) * maxSpeed) / 100)
     right = (((forward - turn) * maxSpeed) / 100)
@@ -40,7 +65,7 @@ forever {
 script 50 720 {
 whenStarted
 forever {
-  sayIt 'left' left 'right' right
+  sayIt 'left' left 'right' right 'reach' maxUp maxDown maxRight maxLeft
   waitMillis 200
 }
 }
@@ -62,6 +87,79 @@ forever {
 }
 
 
+
+to car_loadCalibration {
+  comment 'Default reach 60 per direction; replaced by the values saved for this controller'
+  maxUp = 60
+  maxDown = 60
+  maxRight = 60
+  maxLeft = 60
+  if (padId == '') {
+    return 0
+  }
+  local 'f' ('[data:join]' 'pad_' padId)
+  '[file:open]' f
+  if (not ('[file:endOfFile]' f)) {
+    maxUp = (maximum 30 ('[data:convertType]' ('[file:readLine]' f) 'number'))
+    maxDown = (maximum 30 ('[data:convertType]' ('[file:readLine]' f) 'number'))
+    maxRight = (maximum 30 ('[data:convertType]' ('[file:readLine]' f) 'number'))
+    maxLeft = (maximum 30 ('[data:convertType]' ('[file:readLine]' f) 'number'))
+  }
+  '[file:close]' f
+}
+
+to car_calibrate {
+  comment 'While + (or -) is held: motors off, all lights on, record how far the stick reaches each way. On release: save if every direction was reached (lights blink, wheels twitch).'
+  left = 0
+  right = 0
+  car_stopMotor 25 26
+  car_stopMotor 32 33
+  gamepad_setLights 15
+  gamepad_rumble 150
+  local 'up' 0
+  local 'down' 0
+  local 'rt' 0
+  local 'lt' 0
+  repeatUntil (or (not (gamepad_connected)) (not (or (gamepad_button 'plus') (gamepad_button 'minus')))) {
+    up = (maximum up (gamepad_stickY 'left'))
+    down = (maximum down (0 - (gamepad_stickY 'left')))
+    rt = (maximum rt (gamepad_stickX 'left'))
+    lt = (maximum lt (0 - (gamepad_stickX 'left')))
+    waitMillis 20
+  }
+  if (and (and (up > 30) (down > 30)) (and (rt > 30) (lt > 30))) {
+    maxUp = up
+    maxDown = down
+    maxRight = rt
+    maxLeft = lt
+    local 'f' ('[data:join]' 'pad_' padId)
+    '[file:delete]' f
+    '[file:open]' f
+    '[file:appendLine]' up f
+    '[file:appendLine]' down f
+    '[file:appendLine]' rt f
+    '[file:appendLine]' lt f
+    '[file:close]' f
+    comment 'Saved: blink all lights 3 times and twitch both wheels'
+    repeat 3 {
+      gamepad_setLights 0
+      car_motor 25 26 60
+      car_motor 32 33 60
+      waitMillis 120
+      gamepad_setLights 15
+      car_motor 25 26 -60
+      car_motor 32 33 -60
+      waitMillis 120
+    }
+    car_stopMotor 25 26
+    car_stopMotor 32 33
+    gamepad_setLights 1
+  }
+  if (not (and (and (up > 30) (down > 30)) (and (rt > 30) (lt > 30)))) {
+    gamepad_setLights 1
+  }
+}
+
 module Gamepad Input
 author 'esp32_gamepad'
 version 0 2
@@ -69,7 +167,8 @@ choices gamepad_buttons a b x y l r zl zr plus minus home capture up down left r
 choices gamepad_sticks left right
 description 'Bluetooth game controller (Nintendo Switch Pro Controller or one Joy-Con held sideways).
 Needs the special esp32_gamepad firmware (Bluepad32). Pair: hold the small sync button on the controller until the lights run.
-Buttons are named like on a Switch controller: A is the right button, B the bottom one, X the top one, Y the left one.
+Buttons are named by the letter printed on them. Pro Controller: A right, B bottom, X top, Y left.
+Single Joy-Con held sideways: A bottom, B left, X right, Y top (a left Joy-Con uses the same positions).
 Sticks give -100 (left / down) to 100 (right / up), 0 in the middle.'
 
   spec 'r' 'gamepad_connected' 'gamepad connected?'
@@ -85,6 +184,7 @@ Sticks give -100 (left / down) to 100 (right / up), 0 in the middle.'
   advanced
   spec ' ' 'gamepad_setLights' 'gamepad lights pattern _ (0-15)' 'num' 15
   spec 'r' 'gamepad_model' 'gamepad model'
+  spec 'r' 'gamepad_address' 'gamepad address'
   spec 'r' 'gamepad_freeRAM' 'gamepad free RAM _' 'str' ''
 
 to gamepad_connected {
@@ -132,6 +232,11 @@ to gamepad_model {
   return ('[hid:gamepadModel]')
 }
 
+to gamepad_address {
+  comment 'Bluetooth address of the connected controller (12 hex digits), empty if none'
+  return ('[hid:gamepadAddress]')
+}
+
 to gamepad_freeRAM which {
   comment 'Free internal RAM in bytes. Use "largest" for the largest free block.'
   return ('[hid:gamepadFreeHeap]' which)
@@ -148,14 +253,21 @@ Each motor uses two ESP32 pins. Speed -100 (full backwards) to 100 (full forward
   spec ' ' 'car_stopMotor' 'stop motor pins _ _' 'num num' 25 26
 
 to car_motor in1 in2 speed {
-  comment 'DRV8833: PWM on one input and 0 on the other sets speed and direction.'
+  comment 'DRV8833 in brake (slow-decay) mode: one input fully on, PWM on the other. Speeds under 8 stop (stick noise); any other speed gets at least 35% power so the motor starts.'
   speed = (maximum -100 (minimum 100 speed))
-  if (speed >= 0) {
-    analogWriteOp in2 0
-    analogWriteOp in1 (speed * 10)
-  } else {
+  if ((absoluteValue speed) < 8) {
     analogWriteOp in1 0
-    analogWriteOp in2 ((0 - speed) * 10)
+    analogWriteOp in2 0
+  } else {
+    local 'power' (35 + (((absoluteValue speed) * 65) / 100))
+    local 'off' ((100 - power) * 10)
+    if (speed > 0) {
+      analogWriteOp in1 1023
+      analogWriteOp in2 off
+    } else {
+      analogWriteOp in2 1023
+      analogWriteOp in1 off
+    }
   }
 }
 

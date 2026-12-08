@@ -20,8 +20,10 @@ Status: LED smoke test passed on hardware. Arcade drive example not yet tested o
 - **No wireless (BLE) programming**: program over USB only. BTstack owns Bluetooth, so NimBLE is out.
 - **No WiFi, MQTT, WebSocket, ESP-NOW blocks**: they report "no WiFi".
 - Exactly one controller. New connections are blocked while one is connected.
-- Buttons are named by Nintendo position (A right, B bottom, X top, Y left). On a sideways Joy-Con
+- Buttons are named by their printed letters. Pro Controller: A right, B bottom, X top, Y left.
+  Single Joy-Con held sideways: A bottom, B left, X right, Y top (left Joy-Con: same positions).
   SL/SR are `l`/`r`.
+- Rumble does nothing on a Joy-Con in our tests; use the player lights for feedback.
 - Don't accept the IDE's **"update firmware"** offer; it would replace this firmware with stock.
 
 ## Build (Docker, nothing installed on the Mac)
@@ -66,7 +68,8 @@ clears all pairings.
   (`Car Motors (DRV8833).ubl`). Left motor IN1/IN2 = GPIO 25/26, right motor IN3/IN4 = GPIO 32/33.
   Left stick up drives, sideways turns (left = forward + turn, right = forward - turn), speed 60,
   hold A for turbo 100. Press B to attack: a servo on GPIO 27 swings from restAngle (-60) to
-  attackAngle (60) and the controller rumbles. Motors stop and the servo returns to rest when the
+  attackAngle (60). Hold + (or -) and circle the stick to calibrate its reach; saved per controller
+  (by `gamepad address`) in a file on the board. Motors stop and the servo returns to rest when the
   controller is not connected. If a wheel turns the wrong way, swap its two pin numbers in the
   script (or its two motor wires).
 

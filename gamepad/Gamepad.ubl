@@ -5,7 +5,8 @@ choices gamepad_buttons a b x y l r zl zr plus minus home capture up down left r
 choices gamepad_sticks left right
 description 'Bluetooth game controller (Nintendo Switch Pro Controller or one Joy-Con held sideways).
 Needs the special esp32_gamepad firmware (Bluepad32). Pair: hold the small sync button on the controller until the lights run.
-Buttons are named like on a Switch controller: A is the right button, B the bottom one, X the top one, Y the left one.
+Buttons are named by the letter printed on them. Pro Controller: A right, B bottom, X top, Y left.
+Single Joy-Con held sideways: A bottom, B left, X right, Y top (a left Joy-Con uses the same positions).
 Sticks give -100 (left / down) to 100 (right / up), 0 in the middle.'
 
   spec 'r' 'gamepad_connected' 'gamepad connected?'
@@ -21,6 +22,7 @@ Sticks give -100 (left / down) to 100 (right / up), 0 in the middle.'
   advanced
   spec ' ' 'gamepad_setLights' 'gamepad lights pattern _ (0-15)' 'num' 15
   spec 'r' 'gamepad_model' 'gamepad model'
+  spec 'r' 'gamepad_address' 'gamepad address'
   spec 'r' 'gamepad_freeRAM' 'gamepad free RAM _' 'str' ''
 
 to gamepad_connected {
@@ -66,6 +68,11 @@ to gamepad_forget {
 
 to gamepad_model {
   return ('[hid:gamepadModel]')
+}
+
+to gamepad_address {
+  comment 'Bluetooth address of the connected controller (12 hex digits), empty if none'
+  return ('[hid:gamepadAddress]')
 }
 
 to gamepad_freeRAM which {
