@@ -36,10 +36,12 @@ class MB_ESPTool {
 		this.status = 'Connecting...';
 		for (let i = 1; i <= 30; i++) {
 			if (this.cancelled) return false;
-			if (0 == (i & 1)) {
+			if (1 == (i % 3)) {
+				await this.enterBootModeUSB();
+			} else if (2 == (i % 3)) {
 				await this.enterBootMode();
 			} else {
-				await this.enterBootModeUSB();
+				await this.enterBootModeTogether();
 			}
 			await waitMSecs(30);
 			this.recvBuf = new Uint8Array(0);
@@ -73,6 +75,17 @@ class MB_ESPTool {
 		await this.port.setRTS(false);
 		await waitMSecs(500);
 		await this.port.setDTR(false);
+	}
+
+	async enterBootModeTogether() {
+		// enterBootMode with both lines set in one request at each step. Through a USB-serial
+		// bridge on Android a request takes a few milliseconds, long enough between DTR and RTS
+		// for the chip to leave reset before IO0 is low and boot normally.
+		await this.port.setDTRandRTS(false, true);
+		await waitMSecs(250);
+		await this.port.setDTRandRTS(true, false);
+		await waitMSecs(500);
+		await this.port.setDTRandRTS(false, false);
 	}
 
 	async enterBootModeUSB() {
