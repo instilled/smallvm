@@ -1,6 +1,6 @@
 module WAV Output
 author 'José García Yeste and MicroBlocks'
-version 1 4
+version 1 5
 description 'Play PCM WAV files (mono or stereo, 8 or 16 bits, up to 48000 Hz).
 Automatic output on Citilab ED1, STEAMakers AI, ESP32 STEAMakers, micro:STEAMakers and generic ESP32 / ESP32-S2.
 Use explicit GPIO or I2S blocks on other boards or with external amplifiers.
@@ -281,10 +281,10 @@ to playWAVFile filename {
     return 0
   }
   if (board == 'Citilab ED1') {
-    playWAVFileGPIO filename 126
+    playWAVFileGPIO filename 4
     return 0
   }
-  if (board == 'micro:STEAMakers') {
+  if (or (board == 'micro:STEAMakers') (board == 'Foxbit')) {
     playWAVFileGPIO filename 21
     return 0
   }
@@ -296,7 +296,7 @@ to playWAVFile filename {
     playWAVFileGPIO filename 17
     return 0
   }
-  _wavFail '' 'Select GPIO or I2S output pins with the explicit WAV block'
+  _wavFail filename 'Select GPIO or I2S output pins with the explicit WAV block'
 }
 
 to playWAVFileGPIO filename pin {
