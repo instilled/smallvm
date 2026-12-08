@@ -27,10 +27,13 @@
 #define DEADZONE 10 // percent of stick travel ignored around the center
 
 static ControllerPtr pad = nullptr;
+static bool sidewaysJoyCon = false; // single Joy-Con: name buttons by their printed letters
 
 static void onConnected(ControllerPtr ctl) {
 	if (pad && (pad != ctl)) { ctl->disconnect(); return; } // already have one
 	pad = ctl;
+	String model = ctl->getModelName();
+	sidewaysJoyCon = (model.indexOf("JoyCon Right") >= 0) || (model.indexOf("JoyCon Left") >= 0);
 	BP32.enableNewBluetoothConnections(false);
 	ctl->setPlayerLEDs(0x01);
 }
@@ -85,10 +88,14 @@ static OBJ primButton(int argCount, OBJ *args) {
 	uint16_t m = pad->miscButtons();
 	uint8_t d = pad->dpad();
 	bool down = false;
-	if (0 == strcmp(n, "a")) down = b & BUTTON_B;		// east
-	else if (0 == strcmp(n, "b")) down = b & BUTTON_A;	// south
-	else if (0 == strcmp(n, "x")) down = b & BUTTON_Y;	// north
-	else if (0 == strcmp(n, "y")) down = b & BUTTON_X;	// west
+	// Bluepad32 reports face buttons by position (BUTTON_A south, B east, X west, Y north).
+	// Pro Controller letters: A east, B south, X north, Y west.
+	// Single Joy-Con held sideways (as printed on the right Joy-Con): A south, B west, X east, Y north;
+	// a left Joy-Con (arrows instead of letters) uses the same positions.
+	if (0 == strcmp(n, "a")) down = b & (sidewaysJoyCon ? BUTTON_A : BUTTON_B);
+	else if (0 == strcmp(n, "b")) down = b & (sidewaysJoyCon ? BUTTON_X : BUTTON_A);
+	else if (0 == strcmp(n, "x")) down = b & (sidewaysJoyCon ? BUTTON_B : BUTTON_Y);
+	else if (0 == strcmp(n, "y")) down = b & (sidewaysJoyCon ? BUTTON_Y : BUTTON_X);
 	else if (0 == strcmp(n, "l")) down = b & BUTTON_SHOULDER_L;
 	else if (0 == strcmp(n, "r")) down = b & BUTTON_SHOULDER_R;
 	else if (0 == strcmp(n, "zl")) down = b & BUTTON_TRIGGER_L;
@@ -134,7 +141,7 @@ static OBJ primRumble(int argCount, OBJ *args) {
 	uint32_t now = millis();
 	if ((int32_t) (now - rumbleEnd) < 0) return falseObj;
 	rumbleEnd = now + ms;
-	if (padReady()) pad->playDualRumble(0, ms, 0x80, 0x40);
+	if (padReady()) pad->playDualRumble(0, ms, 0xFF, 0xFF); // full strength: Joy-Con rumble is hard to feel otherwise
 	return falseObj;
 }
 
@@ -150,6 +157,17 @@ static OBJ primModel(int argCount, OBJ *args) {
 	if (!padReady()) return newStringFromBytes("", 0);
 	String s = pad->getModelName();
 	return newStringFromBytes(s.c_str(), s.length());
+}
+
+static OBJ primAddress(int argCount, OBJ *args) {
+	// Bluetooth address of the connected controller as 12 hex digits ("" if none),
+	// so a program can keep settings per controller.
+	if (!padReady()) return newStringFromBytes("", 0);
+	ControllerProperties p = pad->getProperties();
+	char s[13];
+	snprintf(s, sizeof(s), "%02x%02x%02x%02x%02x%02x",
+		p.btaddr[0], p.btaddr[1], p.btaddr[2], p.btaddr[3], p.btaddr[4], p.btaddr[5]);
+	return newStringFromBytes(s, 12);
 }
 
 static OBJ primFreeHeap(int argCount, OBJ *args) {
@@ -170,6 +188,7 @@ static PrimEntry entries[] = {
 	{"gamepadRumble", primRumble},
 	{"gamepadForget", primForget},
 	{"gamepadModel", primModel},
+	{"gamepadAddress", primAddress},
 	{"gamepadFreeHeap", primFreeHeap},
 };
 
