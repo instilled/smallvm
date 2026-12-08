@@ -13,15 +13,6 @@ if test -n "$help"; then
 	echo "usage: ./build.sh [OPTIONS]"
 	echo
 	echo "--help                        Print this message."
-	echo "--pack                        Create packages and installers. If --system parameter"
-	echo "                              is present, it will only create it for the specified"
-	echo "                              platform."
-	echo "  --system=[SYSTEM]           Specify which system to pack for. Valid values are"
-	echo "                              linux, macos and windows."
-	echo "--version=[VERSION-NUMBER]    Specify a version number, i.e. 0.1.16rc3. If not set,"
-	echo "                              it will try to parse it from app/version."
-	echo "--vm                          Build VMs for all officially supported boards. These"
-	echo "                              will be embedded into the IDE."
 	echo "--tools                       Automatically try to install missing tools needed"
 	echo "                              by the build process."
 	echo "--locale=[LANGUAGE-CODE]      Update locales for the specified language. To print"
@@ -31,8 +22,15 @@ if test -n "$help"; then
 	echo "                              backup copy of the current locale file will be"
 	echo "                              created in your OS temporary files directory."
 	echo "                              Run with \"=all\" to update all existing locales."
+	echo "--vm                          Build VMs for all officially supported boards. These"
+	echo "                              will be embedded into the IDE."
 	echo "--boardie                     Build Boardie."
-	echo "--electron                    Run the an Electron app."
+	echo "--run                         Run the Electron app."
+	echo "--pack                        Create electron packages and installers."
+	echo "   --system=[SYSTEM]          Optional. Specify which system to pack for."
+	echo "                              Possible [SYSTEM] values are linux, macos and windows."
+	echo "   --version=[VERSION-NUMBER] Optional. Specify a version number (e.g. 3.0.3-pilot)"
+	echo "                              If omitted, read version from app/version."
 	echo
 	exit 0
 fi
@@ -80,10 +78,6 @@ if test -n "$vm"; then
 	(cd precompiled; ./updatePrecompiled.sh)
 fi
 
-if [ -z $version ]; then
-	version=`head -n1 app/versions | sed -E "s/^IDE //"`
-fi
-
 if test -n "$tools"; then
 	# try to install all tooling needed to build and pack the apps
 	echo "Installing Electron and dependencies"
@@ -105,19 +99,21 @@ if test -n "$boardie"; then
 	(cd boardie; ./buildBoardie.sh)
 fi
 
+if test -n "$run"; then
+	(cd electron; npm run start)
+	exit 0
+fi
+
 if [ -z $system ]; then
 	system="all"
 fi
 
-if test -n "$electron"; then
-	if test -n "$pack"; then
-		(cd electron; ./pack.sh $system $version)
-	else
-		(cd electron; npm run start)
-	fi
-	exit 0
+if [ -z $version ]; then
+	version=`head -n1 app/versions | sed -E "s/^IDE //"`
 fi
 
-
-echo
-echo "Done building $version"
+if test -n "$pack"; then
+	(cd electron; ./pack.sh $system $version)
+	echo
+	echo "Done building $version"
+fi
