@@ -322,7 +322,7 @@ static portMUX_TYPE pwmMux = portMUX_INITIALIZER_UNLOCKED;
 static uint16_t pwmBuf[AUDIO_BUF_SIZE];
 static volatile int pwmReadPtr = 0;
 static volatile int pwmWritePtr = 0;
-static volatile uint16_t lastPlayedSample = 0; // last sample sent to the PWM channel
+static volatile uint16_t lastPlayedSample = AUDIO_MID; // last sample sent to the PWM channel
 
 static int pwmRunning = false;
 static int pwmPin = -1;
@@ -348,13 +348,13 @@ static void IRAM_ATTR onPWMAudioTimer() {
 	#if HAS_DAC
 		// write to the DAC if there is one on the output pin
 		if (pwmDACChannel >= 0) {
-			dac_output_voltage((dac_channel_t) pwmDACChannel, sample);
+			dac_output_voltage((dac_channel_t) pwmDACChannel, (uint8_t) (sample >> (AUDIO_BITS - 8)));
 			return;
 		}
 	#endif
 
 	// use PWM if chip has no DAC support or the output pin is not a DAC pin
-	if (pwmLEDCChannel >= 0) ledcWrite(pwmLEDCChannel, sample);
+	if (pwmLEDCChannel >= 0) ledcWrite(pwmLEDCChannel, sample >> 1);
 }
 
 static inline int pwmQueueFree() {
@@ -374,17 +374,32 @@ static void pwmPush(int16_t sample) {
 }
 
 static void stopPWMAudio() {
-	if (!pwmRunning) return;
+    if (!pwmRunning) return;
 
-	timerStop(pwmTimer);
+    timerStop(pwmTimer);
 
-	if (pwmPin >= 0) pinDetach(pwmPin);
-	setPinMode(pwmPin, INPUT);
+    // Do not leave an audio output floating after playback.
+    if (pwmPin >= 0) {
+        #if HAS_DAC
+            if (pwmDACChannel >= 0) {
+                dac_output_voltage(
+                    (dac_channel_t) pwmDACChannel, 0);
+            } else
+        #endif
+        {
+            // Release PWM and keep the GPIO actively low.
+            pinDetach(pwmPin);
+            setPinMode(pwmPin, INPUT);
+            digitalWrite(pwmPin, LOW);
+            setPinMode(pwmPin, OUTPUT);
+            digitalWrite(pwmPin, LOW);
+        }
+    }
 
-	pwmRunning = false;
-	pwmPin = -1;
-	pwmDACChannel = -1;
-	pwmLEDCChannel = -1;
+    pwmRunning = false;
+    pwmPin = -1;
+    pwmDACChannel = -1;
+    pwmLEDCChannel = -1;
 }
 
 static int startPWMAudio(int sampleRate, int pin) {
@@ -436,7 +451,7 @@ static int startPWMAudio(int sampleRate, int pin) {
 	// initialize sample queue
 	pwmReadPtr = 0;
 	pwmWritePtr = 0;
-	lastPlayedSample = 0;
+	lastPlayedSample = AUDIO_MID;
 
 	if (!pwmTimer) {
 		pwmTimer = timerBegin(AUDIO_TIMER, 2, true); // 80 MHz / 2 = 40 MHz
