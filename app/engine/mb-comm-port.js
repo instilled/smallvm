@@ -45,7 +45,8 @@ class MB_CommPort {
 
 	static serialAPI() {
 		// Answer the object that provides requestPort(): on Android, the WebUSB-based
-		// polyfill in webUSBSerial.js (CDC-ACM boards only); everywhere else, navigator.serial.
+		// polyfill in webUSBSerial.js (CDC-ACM boards, and the CH340 and CP210x bridge chips in
+		// webUSBBridges.js); everywhere else, navigator.serial.
 		// Answer undefined if the needed API is missing.
 		if (typeof navigator === 'undefined') return undefined;
 		if (MB_CommPort.isAndroid()) {

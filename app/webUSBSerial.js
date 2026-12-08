@@ -382,8 +382,12 @@ class Serial {
 			});
 		}
 
+		// MicroBlocks change: also offer the USB-serial bridge chips handled by webUSBBridges.js
+		const bridges = (typeof webUSBBridges !== 'undefined') ? webUSBBridges : null;
+		if (bridges) usbFilters.push(...bridges.filters);
+
 		const device = await navigator.usb.requestDevice({ 'filters': usbFilters });
-		return new SerialPort(device, polyfillOptions);
+		return (bridges && bridges.portFor(device)) || new SerialPort(device, polyfillOptions);
 	}
 
 	// Answer SerialPorts for the devices the user has already granted access to.
@@ -394,7 +398,8 @@ class Serial {
 		const ports = [];
 		devices.forEach((device) => {
 			try {
-				ports.push(new SerialPort(device, polyfillOptions));
+				const bridgePort = (typeof webUSBBridges !== 'undefined') ? webUSBBridges.portFor(device) : null;
+				ports.push(bridgePort || new SerialPort(device, polyfillOptions));
 			} catch (e) {
 				// Skip unrecognized port.
 			}
