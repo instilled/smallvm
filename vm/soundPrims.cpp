@@ -382,15 +382,21 @@ static void stopPWMAudio() {
 	if (pwmPin >= 0) {
 		if (pwmDACChannel >= 0) {
 			#if HAS_DAC
-				dac_output_voltage((dac_channel_t) pwmDACChannel, 0);
+				// ramp from last sample down to zero to avoid click (17 msecs)
+				for (int s = (lastPlayedSample >> 2); s > 0; s -= 15) {
+					dac_output_voltage((dac_channel_t) pwmDACChannel, s);
+					delay(1);
+				}
 			#endif
 		} else {
-			// Release PWM and keep the GPIO actively low.
+			// ramp from last sample down to zero to avoid click (17 msecs)
+			for (int s = (lastPlayedSample >> 1); s > 0; s -= 30) {
+				ledcWrite(pwmLEDCChannel, s);
+				delay(1);
+			}
+			// Release PWM and make GPIO pin be input again.
 			pinDetach(pwmPin);
-			setPinMode(pwmPin, INPUT);
-			digitalWrite(pwmPin, LOW);
-			setPinMode(pwmPin, OUTPUT);
-			digitalWrite(pwmPin, LOW);
+ 			setPinMode(pwmPin, INPUT);
 		}
 	}
 
@@ -450,6 +456,9 @@ static int startPWMAudio(int sampleRate, int pin) {
 	pwmReadPtr = 0;
 	pwmWritePtr = 0;
 	lastPlayedSample = AUDIO_MID;
+
+	// ramp up to AUDIO_MID to avoid click
+	for (int s = 0; s < AUDIO_MID; s++) pwmPush((s - AUDIO_MID) << 6);
 
 	if (!pwmTimer) {
 		pwmTimer = timerBegin(AUDIO_TIMER, 2, true); // 80 MHz / 2 = 40 MHz
