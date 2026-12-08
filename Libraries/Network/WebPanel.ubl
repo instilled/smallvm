@@ -1,6 +1,6 @@
 module WebPanel Data
 author MicroBlocks
-version 1 5
+version 1 6
 depends '_HTTP server' _Strings WiFi '_WebSocket server'
 description 'Quickly create a web panel that shows auto-updating readouts of sensor values and different web controls to trigger actions.
 '
@@ -208,7 +208,7 @@ fetch(''set/' ('_webpnl escaped URL part' selector) '/''+(r<<16|g<<8|b));})()') 
 to 'webpnl add input' label selector params {
   '_webpnl init'
   local 'id' ('[data:join]' 'mb-' (microsOp))
-  '[data:addLast]' ('_webpnl html tag' 'span' ('[data:makeList]' label ('_webpnl html tag' 'input' '' 'class' 'input' 'id' id 'onchange' ('[data:join]' '(()=>{const e = document.querySelector(''#' id '''); console.log(e.value); fetch(''set/' ('_webpnl escaped URL part' selector) '/'' + e.value + ''' (ifExpression (isType params 'list') ('_webpnl escaped call params' params) '''') ''');})()'))) 'class' 'line') _webpnl_inputs
+  '[data:addLast]' ('_webpnl html tag' 'span' ('[data:makeList]' label ('_webpnl html tag' 'input' '' 'class' 'input' 'id' id 'onchange' ('[data:join]' '(()=>{const e = document.querySelector(''#' id '''); console.log(e.value); fetch(''set/' ('_webpnl escaped URL part' selector) '/'' + e.value + ''' (ifExpression (isType params 'list') ('_webpnl escaped call params' params) '') ''');})()'))) 'class' 'line') _webpnl_inputs
   '_webpnl update page cache'
 }
 
