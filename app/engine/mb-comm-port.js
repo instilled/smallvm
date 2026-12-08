@@ -37,7 +37,10 @@ class MB_CommPort {
 	// --- Serial API selection ---
 
 	static isAndroid() {
-		return (typeof navigator !== 'undefined') && /Android/i.test(navigator.userAgent);
+		// In "Desktop site" mode, the default on some tablets, Chrome on Android drops "Android"
+		// from the user agent but still reports this platform.
+		return (typeof navigator !== 'undefined') &&
+			(/Android/i.test(navigator.userAgent) || (navigator.platform === 'Linux armv81'));
 	}
 
 	static serialAPI() {
