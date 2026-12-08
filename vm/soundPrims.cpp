@@ -44,7 +44,7 @@ static void stopI2S() {} // noop on Nezha
 
 static void startI2S(
 	int sampleRate, int isPDM, int bitClockPin, int wordClockPin,
-	int inputPin, int outputPin) {}  // noop on Nezha
+	int inputPin, int outputPin) {} // noop on Nezha
 
 static int i2sReadBytes(uint8_t *buffer, int maxBytes) {
 	// Read I2S input data into the given buffer and return the number of bytes read.
@@ -169,10 +169,10 @@ static void startI2S(
 /*
 Always stop i2s and restart, possibly in full duplex mode or using secondary I2S
 Cases:
-  neither input nor output was open yet (i2sRunning == false)
-  reopening the current direction (other direction pin == -1)
-  opening the other direction with the same clock pins; use full duplex
-  opening the other direction with different clock pins; use secondary I2S if available or fail
+	neither input nor output was open yet (i2sRunning == false)
+	reopening the current direction (other direction pin == -1)
+	opening the other direction with the same clock pins; use full duplex
+	opening the other direction with different clock pins; use secondary I2S if available or fail
 */
 
 	if (i2sRunning) {
@@ -273,8 +273,8 @@ static int i2sReadBytes(uint8_t *buffer, int maxBytes) {
 
 	if (!i2sRunning) return 0;
 	size_t bytesRead = 0;
-    esp_err_t err = i2s_read(I2S_NUM_0, buffer, maxBytes, &bytesRead, 0);
-    return (int) bytesRead;
+	esp_err_t err = i2s_read(I2S_NUM_0, buffer, maxBytes, &bytesRead, 0);
+	return (int) bytesRead;
 }
 
 static int i2sWriteBytes(const uint8_t *buffer, int byteCount) {
@@ -374,32 +374,30 @@ static void pwmPush(int16_t sample) {
 }
 
 static void stopPWMAudio() {
-    if (!pwmRunning) return;
+	if (!pwmRunning) return;
 
-    timerStop(pwmTimer);
+	timerStop(pwmTimer);
 
-    // Do not leave an audio output floating after playback.
-    if (pwmPin >= 0) {
-        #if HAS_DAC
-            if (pwmDACChannel >= 0) {
-                dac_output_voltage(
-                    (dac_channel_t) pwmDACChannel, 0);
-            } else
-        #endif
-        {
-            // Release PWM and keep the GPIO actively low.
-            pinDetach(pwmPin);
-            setPinMode(pwmPin, INPUT);
-            digitalWrite(pwmPin, LOW);
-            setPinMode(pwmPin, OUTPUT);
-            digitalWrite(pwmPin, LOW);
-        }
-    }
+	// Do not leave pwmPin floating after playback.
+	if (pwmPin >= 0) {
+		if (pwmDACChannel >= 0) {
+			#if HAS_DAC
+				dac_output_voltage((dac_channel_t) pwmDACChannel, 0);
+			#endif
+		} else {
+			// Release PWM and keep the GPIO actively low.
+			pinDetach(pwmPin);
+			setPinMode(pwmPin, INPUT);
+			digitalWrite(pwmPin, LOW);
+			setPinMode(pwmPin, OUTPUT);
+			digitalWrite(pwmPin, LOW);
+		}
+	}
 
-    pwmRunning = false;
-    pwmPin = -1;
-    pwmDACChannel = -1;
-    pwmLEDCChannel = -1;
+	pwmRunning = false;
+	pwmPin = -1;
+	pwmDACChannel = -1;
+	pwmLEDCChannel = -1;
 }
 
 static int startPWMAudio(int sampleRate, int pin) {
@@ -633,7 +631,7 @@ static OBJ primI2SReadSamples(int argCount, OBJ *args) {
 		int out;
 		if (1 == whichChannel) out = sample[0];
 		else if (2 == whichChannel) out = sample[1];
-		else out = (sample[0] + sample[1]) / 2;  // mix left and right channels
+		else out = (sample[0] + sample[1]) / 2; // mix left and right channels
 		FIELD(list, i + 1) = int2obj(out);
 	}
 	FIELD(list, 0) = int2obj(count);
@@ -654,7 +652,7 @@ static OBJ primWriteSamples(int argCount, OBJ *args) {
 	OBJ list = args[0];
 	int listSize = obj2int(FIELD(list, 0)); // number of samples in the list
 
-	int startIndex =  ((argCount > 1) && isInt(args[1])) ? obj2int(args[1]) : 1;
+	int startIndex = ((argCount > 1) && isInt(args[1])) ? obj2int(args[1]) : 1;
 	if (startIndex < 1) startIndex = 1;
 	if (startIndex > listSize) return zeroObj;
 
