@@ -1967,6 +1967,8 @@ OBJ primAnalogRead(int argCount, OBJ *args) {
 		if (channel < MAX_LEDC_CHANNELS) {
 			#if defined(COCUBE)
 				ledcSetup(channel, 100, 9); // 100 Hz, 9 bits (for CoCube motors)
+			#elif defined(GAMEPAD_BP32)
+				ledcSetup(channel, 20000, 9); // 20 kHz, 9 bits (for DC motors on a DRV8833)
 			#else
 				ledcSetup(channel, 78125, 9); // 78125 Hz, 9 bits (for audio)
 			#endif
@@ -2081,7 +2083,8 @@ void primAnalogWrite(OBJ *args) {
 	#endif
 
 	#if defined(ESP32)
-		#if !defined(ESP32_S3) && !defined(ESP32_C3) && !defined(ESP32_C6) && !defined(COCUBE)
+		#if !defined(ESP32_S3) && !defined(ESP32_C3) && !defined(ESP32_C6) && !defined(COCUBE) && !defined(GAMEPAD_BP32)
+			// GAMEPAD_BP32: pins 25/26 drive a DC motor driver, so they need PWM, not the DAC
 			if ((25 == pinNum) || (26 == pinNum)) { // ESP32 and ESP32-S2 DAC pins
 				dacWrite(pinNum, (value >> 1)); // convert 9-bit PWM to 8-bits for ESP32 DAC
 				return;
