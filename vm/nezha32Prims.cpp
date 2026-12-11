@@ -72,10 +72,6 @@ void boardStopAll() {
 	nezhaMB_StopAll(); // stop the robot and all motors
 }
 
-void boardIDEConnectionChanged(int isConnected) {
-	nezhaMB_IDEConnectionChanged(isConnected);
-}
-
 int boardStartAtBoot() {
 	// The library's Program page decides what runs: it starts the default saved program, or
 	// shows the program list when there isn't one. Starting the code store here would pre-empt it.
