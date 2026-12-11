@@ -30,8 +30,8 @@
 // sets. The tft set is the MicroBlocks one, drawing through the library's canvas calls
 // (see NezhaDisplay in tftPrims.cpp).
 //
-// Code on the library's own tasks talks to the VM only through the VM thread requests in
-// boardHooks.h: vmRequestStopAll(), vmCallOnVMThread() and vmIDEConnected().
+// Code running in library tasks should interact with the VM by queuing requests with calls
+// to the vmCallOnVMThread() function in boardHooks.c.
 
 // Elecfreaks Primitives
 

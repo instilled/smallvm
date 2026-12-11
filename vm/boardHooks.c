@@ -10,6 +10,7 @@
 
 #include "mem.h"
 #include "interp.h"
+#include "boardHooks.h"
 
 // Default board hooks for boards without a glue file
 
@@ -22,6 +23,8 @@ void boardStopAll() { }
 int boardStartAtBoot() { return true; }
 
 #endif
+
+#if defined(NEZHA_ESP32)
 
 // VM thread requests
 
@@ -66,6 +69,7 @@ int vmCallOnVMThread(VMThreadFunction fn, void *arg) {
 void processVMRequests() {
 	// Run queued requests. Called from vmLoop() between tasks.
 
+	if (vmRequestCount == 0) return;
 	while (true) {
 		VMRequest request = { NULL, NULL };
 		VM_REQUEST_LOCK();
@@ -80,19 +84,9 @@ void processVMRequests() {
 	}
 }
 
-static void stopAllRequest(void *arg) {
-	stopAllAndSoftReset();
-}
-
-int vmRequestStopAll() {
-	return vmCallOnVMThread(stopAllRequest, NULL);
-}
-
 int vmIDEConnected() {
 	return ideConnected();
 }
-
-#if defined(NEZHA_ESP32)
 
 volatile int suspendRequested = false;
 volatile int isSuspended = false;
@@ -116,5 +110,9 @@ void vmResume() {
 	suspendRequested = false;
 	isSuspended = false;
 }
+
+#else
+
+void processVMRequests() { }; // stub; called from interpreter loop
 
 #endif
