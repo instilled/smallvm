@@ -33,13 +33,9 @@ extern "C" {
 #if defined(COCUBE)
 	#define BOARD_BLE_NAME "CoCube"
 	#define STARTUP_GESTURE_ALWAYS 1 // the startup gesture works at any time, not just after boot
-#endif
-
-#if defined(NEZHA_ESP32)
+#elif defined(NEZHA_ESP32)
 	#define BOARD_BLE_NAME "Nezha ESP32"
-#endif
-
-#ifndef BOARD_BLE_NAME
+#else
 	#define BOARD_BLE_NAME "MicroBlocks"
 #endif
 
@@ -64,9 +60,6 @@ int vmRequestStopAll(); // same as the IDE stop button
 int vmIDEConnected(); // true if the IDE sent a message in the last few seconds; safe from any task
 
 #if defined(NEZHA_ESP32)
-
-void suspendIDEComm();
-void resumeIDEComm();
 
 extern volatile int suspendRequested;
 extern volatile int isSuspended;
