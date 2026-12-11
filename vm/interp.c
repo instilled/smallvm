@@ -1420,16 +1420,17 @@ static inline int napIfPossible() {
 
 #endif
 
-static void checkIDEConnectionChange() {
-	// Tell the board when the IDE connects or disconnects.
-
-	static int wasConnected = false;
-	int isConnected = ideConnected();
-	if (isConnected != wasConnected) {
-		wasConnected = isConnected;
-		boardIDEConnectionChanged(isConnected);
-	}
-}
+// Can we remove this mechanism? I believe Nezha now calls vmIDEConnected() instead
+// static void checkIDEConnectionChange() {
+// 	// Tell the board when the IDE connects or disconnects.
+//
+// 	static int wasConnected = false;
+// 	int isConnected = ideConnected();
+// 	if (isConnected != wasConnected) {
+// 		wasConnected = isConnected;
+// 		boardIDEConnectionChanged(isConnected);
+// 	}
+// }
 
 void vmLoop() {
 	// Run the next runnable task. Wake up any waiting tasks whose wakeup time has arrived.
@@ -1463,8 +1464,12 @@ void vmLoop() {
 				updateMicrobitDisplay();
 			#endif
 			handleMicosecondClockWrap();
-			processVMRequests();
-			checkIDEConnectionChange();
+
+// These calls no longer seem to be needed by Nezha for ESP32. Removing them
+// speeds up a simple loop benchmark by 3%.
+// 			processVMRequests();
+// 			checkIDEConnectionChange();
+
 			boardPoll();
 			#if defined(STARTUP_GESTURE_ALWAYS)
 				processStartupGesture();
