@@ -933,11 +933,14 @@ static void sendVersionString(int chunkIndex) {
 }
 
 void sendBroadcastToIDE(char *s, int len) {
-	taskSleep(1); // yield even when not connected to IDE. Also avoid Boardie lockup
-	if (!ideConnected()) { return; }
 	int spaceNeeded = len + 50; // leave room for header and a few other messages
 	if (!hasOutputSpace(spaceNeeded)) {
-		waitForOutbufBytes(spaceNeeded);
+		if (!ideConnected()) {
+			return; // apparently not connected to IDE
+		} else {
+			waitForOutbufBytes(spaceNeeded);
+			taskSleep(-1); // avoid Boardie lockup
+		}
 	}
 	sendMessage(broadcastMsg, 0, len, s);
 }
