@@ -336,7 +336,6 @@ class MB_ESPTool {
 		if (!(await this.uploadStub())) return false;
 		if (boardName.toLowerCase().includes('nezha')) {
 			if (!(await this.setFlashParameters(16))) return false;
-			this.allInOneBinary = true;
 		} else {
 			if (!(await this.setFlashParameters(4))) return false;
 		}
