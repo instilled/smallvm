@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-28 16:43+0200\n"
-"PO-Revision-Date: 2026-11-19 08:51+0000\n"
+"PO-Revision-Date: 2026-12-12 11:51+0000\n"
 "Last-Translator: Ralf Krause <ralf.krause@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/microblocks/ide/"
 "de/>\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. Name of data type, as in the dropdown menu in the ( (123) is a ( number v ) ) block
 msgid "number"
@@ -935,7 +935,7 @@ msgstr "folgende _ Bytes der Datei _"
 
 #. Button Events library label
 msgid "Button Events"
-msgstr "Knopf-Ereignisse"
+msgstr "Tasten-Ereignisse"
 
 #. TFT Display library block
 msgid "Hello World!"
@@ -947,7 +947,7 @@ msgstr "Dateinamen"
 
 #. Button Events library block
 msgid "button _ pressed"
-msgstr "Knopf _ gedrückt"
+msgstr "Taste _ gedrückt"
 
 #. PN532 RFID reader library block
 msgid "RFID _ = _"
@@ -1789,7 +1789,7 @@ msgstr "rechtwinkliges Dreieck"
 
 #. Button Events library block
 msgid "button _ double pressed"
-msgstr "Knopf _ doppelt gedrückt"
+msgstr "Taste _ doppelt gedrückt"
 
 #. Calliope board library block
 msgid "Calliope set speaker _"
@@ -2145,7 +2145,7 @@ msgstr "stoppe Schrittmotoren"
 
 #. Citilab ED1 Buttons library label
 msgid "ED1 Buttons"
-msgstr "ED1 Knöpfe"
+msgstr "ED1 Tasten"
 
 #. Citilab ED1 Buttons library block
 msgid "set capacitive threshold to _"
@@ -2287,7 +2287,7 @@ msgstr "_ ist eine Zahl"
 
 #. Button Events library block
 msgid "button _ long pressed"
-msgstr "Knopf _ lange gedrückt"
+msgstr "Taste _ lange gedrückt"
 
 #. Calliope board library block
 msgid "Calliope loudness"
@@ -2463,8 +2463,8 @@ msgstr ""
 #. MicroBlocks IDE information
 msgid "Connect USB cable while holding down the white BOOTSEL button before proceeding."
 msgstr ""
-"Halte die weiße Taste BOOTSEL gedrückt, während du das USB-Kabel einsteckst, "
-"und mache dann weiter."
+"Verbinde das USB-Kabel und halte dabei die weiße Taste BOOTSEL gedrückt, "
+"bevor du weitermachst."
 
 #. MicroBlocks IDE information
 msgid "You will be asked to save the firmware file."
@@ -2616,7 +2616,7 @@ msgstr "Verschiebe um die Größe des Bereichs zu ändern."
 
 #. Tip Bar text for a block (at the bottom of the IDE, gives info on the currently hovered block or input)
 msgid "Run when buttons A, B, or A+B are pressed."
-msgstr "Wird ausgeführt, wenn Knopf A, B oder A+B gedrückt werden."
+msgstr "Wird ausgeführt, wenn Taste A, B oder A+B gedrückt werden."
 
 #. Tip Bar text for a block (at the bottom of the IDE, gives info on the currently hovered block or input)
 msgid "Repeat the enclosed blocks the given number of times."
@@ -3224,7 +3224,7 @@ msgstr "[l] zum Starten. [r] Menü."
 #. The (-o) tag turns into an icon of a boolean input set to on, or true (green)
 #. The (o-) tag turns into an icon of a boolean input set to off, or false (red)
 msgid "Report the state of button B ( (-o) or (o-) )."
-msgstr "gibt den Zustand von Taste B zurück ( (-o) oder (o-) )."
+msgstr "gibt den Zustand der Taste B zurück ( (-o) oder (o-) )."
 
 #. Tip Bar text for a block (at the bottom of the IDE, gives info on the currently hovered block or input)
 #. The (-o) tag turns into an icon of a boolean input set to on, or true (green)
@@ -3324,8 +3324,8 @@ msgstr ""
 #. Tip Bar text for a block (at the bottom of the IDE, gives info on the currently hovered block or input)
 msgid "Report the number of words of memory available. Stop button frees up memory."
 msgstr ""
-"Gibt die Größe des verfügbaren Speichers zurück. Der Stopp-Knopf gibt "
-"Speicher frei."
+"Gibt die Größe des verfügbaren Speichers zurück. Die Stopp-Taste gibt "
+"zusätzlichen Speicher frei."
 
 #. Block in Pins category
 msgid "read digital pin _"
@@ -3579,7 +3579,7 @@ msgstr "entferne Bibliothek"
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 msgid "Button"
-msgstr "Knopf"
+msgstr "Taste"
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 msgid "Block Extension"
@@ -3658,7 +3658,7 @@ msgstr "wenn gestartet"
 
 #. Block in Control category
 msgid "when button _ pressed"
-msgstr "wenn Knopf _ gedrückt"
+msgstr "wenn Taste _ gedrückt"
 
 #. Block in Control category
 msgid "forever _"
@@ -3802,11 +3802,11 @@ msgstr ""
 
 #. Block in Input category
 msgid "button A"
-msgstr "Knopf A"
+msgstr "Taste A"
 
 #. Block in Input category
 msgid "button B"
-msgstr "Knopf B"
+msgstr "Taste B"
 
 #. UDP library block
 msgid "UDP receive packet"
@@ -3911,7 +3911,7 @@ msgstr ""
 #. Tip Bar text for a block (at the bottom of the IDE, gives info on the currently hovered block or input)
 msgid "Run when the board powers up or when the IDE start button is clicked."
 msgstr ""
-"Wird ausgeführt, wenn das Board eingeschaltet oder wenn der IDE-Start-Knopf "
+"Wird ausgeführt, wenn das Board eingeschaltet oder wenn die IDE-Starttaste "
 "gedrückt wird."
 
 #. Tip Bar text for a block (at the bottom of the IDE, gives info on the currently hovered block or input)
@@ -4783,7 +4783,7 @@ msgstr "Verbinde das Board, um fortzufahren."
 
 #. Joystick:bit library block
 msgid "button _ is pressed"
-msgstr "Knopf _ ist gedrückt"
+msgstr "Taste _ ist gedrückt"
 
 #. Musical note name
 msgid "nt;d"
@@ -5403,7 +5403,7 @@ msgstr "TdR setze blaue LED _"
 
 #. InnovaDidàctic TdR shield library block
 msgid "TdR button 1"
-msgstr "TdR Knopf 1"
+msgstr "TdR Taste 1"
 
 #. InnovaDidàctic Imagina shield library block
 msgid "Imagina set _ led to _"
@@ -5463,7 +5463,7 @@ msgstr "Home Luftfeuchtigkeit"
 
 #. Keyestudio Smart Home library block
 msgid "Home _ button pressed?"
-msgstr "Home _ Knopf gedrückt?"
+msgstr "Home Taste _ gedrückt?"
 
 #. Keyestudio Smart Home library block
 msgid "Home gas detected?"
@@ -5523,7 +5523,7 @@ msgstr "Farm spiele _ Oktave _ für _ ms"
 
 #. Keyestudio Smart Farm library block
 msgid "Farm button pressed?"
-msgstr "Farm Knopf gedrückt?"
+msgstr "Farm Taste gedrückt?"
 
 #. Shield:bit library block
 msgid "sb turn 180 servo S- _ (1-8) to angle _"
@@ -5590,7 +5590,7 @@ msgstr "ms stoppe Scrollen"
 
 #. micro:STEAMakers library block
 msgid "ms button _ ?"
-msgstr "ms Knopf _ ?"
+msgstr "ms Taste _ ?"
 
 #. micro:STEAMakers library block
 msgid "ms touching ?"
@@ -5634,7 +5634,7 @@ msgstr "TdR lösche RGB LED"
 
 #. InnovaDidàctic TdR shield library block
 msgid "TdR button 2"
-msgstr "TdR Knopf 2"
+msgstr "TdR Taste 2"
 
 #. InnovaDidàctic TdR shield library block
 msgid "TdR receive IR code"
@@ -5674,7 +5674,7 @@ msgstr "Imagina Entfernung (cm)"
 
 #. InnovaDidàctic Imagina shield library block
 msgid "Imagina button (D2) pressed?"
-msgstr "Imagina Knopf (D2) gedrückt?"
+msgstr "Imagina Taste (D2) gedrückt?"
 
 #. InnovaDidàctic Imagina shield library block
 msgid "Imagina IR reading"
@@ -6535,7 +6535,7 @@ msgstr "RoboESP32 stoppe Motor _"
 
 #. Robo ESP32 library block
 msgid "RoboESP32 button _ is pressed"
-msgstr "RoboESP32 Knopf _ ist gedrückt"
+msgstr "RoboESP32 Taste _ ist gedrückt"
 
 #. Robo ESP32 library block
 msgid "RoboESP32 set servo _ to _ degrees (-90 to 90)"
@@ -6754,8 +6754,8 @@ msgstr "#SVG#wave-noise Gate _"
 #. MicroBlocks IDE information
 msgid "Reconnect to the board by clicking the \"Connect\" button."
 msgstr ""
-"Verbinde MicroBlocks neu mit dem Board. Klicke dafür auf die Taste "
-"\"Verbinden\"."
+"Verbinde MicroBlocks neu mit dem Board, indem du auf die Taste \"Verbinden\" "
+"drückst."
 
 #. Analog Synthesis library block
 msgid "set frequency ramp from _ % to _ % for gate _"
@@ -6847,7 +6847,7 @@ msgstr "cb Kompass-Richtung"
 
 #. Coding Box library block
 msgid "cb _ ADKey button pressed?"
-msgstr "cb ADKey Knopf _ gedrückt?"
+msgstr "cb ADKey Taste _ gedrückt?"
 
 #. Coding Box library block
 msgid "cb ultrasonic distance"
@@ -7582,7 +7582,7 @@ msgstr "Relais"
 
 #. KidsIOT library choice
 msgid "kiot;button pressed?"
-msgstr "Knopf gedrückt?"
+msgstr "Taste gedrückt?"
 
 #. KidsIOT library choice
 msgid "kiot;humidity"
@@ -8874,7 +8874,7 @@ msgstr "Drehung"
 
 #. Catalab 32 library choice
 msgid "button pressed?"
-msgstr "Knopf gedrückt?"
+msgstr "Taste gedrückt?"
 
 #. Catalab 32 library block
 msgid "humidity"
@@ -8886,7 +8886,7 @@ msgstr "lösche LED-Streifen"
 
 #. Catalab 32 library block
 msgid "button _ pressed?"
-msgstr "Knopf _ gedrückt?"
+msgstr "Taste _ gedrückt?"
 
 #. Catalab 32 library block
 msgid "play buzzer frequency _ duration _"
@@ -8994,7 +8994,7 @@ msgstr "Hey!"
 
 #. KidsIOT Engineering library block
 msgid "#SVG#square11#0070ff button pressed? _"
-msgstr "#SVG#square11#0070ff Knopf gedrückt? _"
+msgstr "#SVG#square11#0070ff Taste gedrückt? _"
 
 #. KidsIOT Engineering library block
 msgid "#SVG#square11#0070ff touching? _"
@@ -10102,8 +10102,8 @@ msgstr "Wenn die NeoPixels sich ausschalten"
 #. MicroBlocks IDE information
 msgid "reconnect to the board by clicking the \"Connect\" button."
 msgstr ""
-"Verbinde MicroBlocks neu mit dem Board. Klicke dafür auf die Taste "
-"\"Verbinden\"."
+"Verbinde MicroBlocks neu mit dem Board, indem du auf die Taste \"Verbinden\" "
+"drückst."
 
 #. MicroBlocks IDE error message.
 msgid "Program is too large to store on board."

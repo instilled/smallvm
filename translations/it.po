@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2025-01-01 18:45+0200\n"
-"PO-Revision-Date: 2025-07-16 13:38+0000\n"
-"Last-Translator: Bernat Romagosa <bernat@romagosa.work>\n"
+"PO-Revision-Date: 2026-12-12 11:51+0000\n"
+"Last-Translator: David Leoni <noreply@davidleoni.it>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/microblocks/ide/"
 "it/>\n"
 "Language: it\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.13-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. "Output" blocks category label
 msgid "cat;Output"
@@ -48,7 +48,7 @@ msgstr "cronometro"
 
 #. Block in Input category
 msgid "reset timer"
-msgstr "azzera il timer"
+msgstr "azzera il cronometro"
 
 #. Block in Input category
 msgid "seconds"
@@ -142,7 +142,7 @@ msgstr "quando tasto _ è premuto"
 
 #. Block in Control category
 msgid "forever _"
-msgstr "all'infinito _"
+msgstr "per sempre _"
 
 #. Block in Control category
 msgid "repeat _ _"
@@ -1370,7 +1370,7 @@ msgstr ""
 
 #. Scrolling library block
 msgid "scroll text _"
-msgstr ""
+msgstr "scorri testo _"
 
 #. Example text for Scrolling library.
 msgid "HELLO ROSA!"
@@ -1386,7 +1386,7 @@ msgstr ""
 
 #. Scrolling library block
 msgid "stop scrolling"
-msgstr ""
+msgstr "ferma scorrimento"
 
 #. Servo motor library label
 msgid "Servo"
@@ -1412,31 +1412,31 @@ msgstr ""
 
 #. 5x5 LED Display library block
 msgid "display _"
-msgstr ""
+msgstr "mostra _"
 
 #. 5x5 LED Display library block
 msgid "display image _"
-msgstr ""
+msgstr "mostra immagine _"
 
 #. 5x5 LED Display library block
 msgid "clear display"
-msgstr ""
+msgstr "pulisci display"
 
 #. 5x5 LED Display library block
 msgid "set display color _"
-msgstr ""
+msgstr "imposta colore display _"
 
 #. 5x5 LED Display library block
 msgid "plot x _ y _"
-msgstr ""
+msgstr "accendi x _ y _"
 
 #. 5x5 LED Display library block
 msgid "unplot x _ y _"
-msgstr ""
+msgstr "spegni x _ y _"
 
 #. 5x5 LED Display library block
 msgid "display character _"
-msgstr ""
+msgstr "mostra carattere _"
 
 #. Image name for the "display image" block
 msgid "heart"
@@ -1873,27 +1873,27 @@ msgstr ""
 
 #. Tone library block
 msgid "attach buzzer to pin _"
-msgstr ""
+msgstr "collega buzzer al pin _"
 
 #. Tone library block
 msgid "play note _ octave _ for _ ms"
-msgstr ""
+msgstr "suona nota _ ottava _ per _ ms"
 
 #. Tone library block
 msgid "play frequency _ for _ ms"
-msgstr ""
+msgstr "suona frequenza _ per _ ms"
 
 #. Tone library block
 msgid "play midi key _ for _ ms"
-msgstr ""
+msgstr "suona nota midi _ per _ ms"
 
 #. Tone library block
 msgid "start tone _ Hz"
-msgstr ""
+msgstr "inizia tono _ Hz"
 
 #. Tone library block
 msgid "stop tone"
-msgstr ""
+msgstr "ferma tono"
 
 #. Musical note name
 msgid "nt;c"
@@ -1950,11 +1950,11 @@ msgstr ""
 
 #. Ringtone library block
 msgid "play ringtone _"
-msgstr ""
+msgstr "riproduci suoneria _"
 
 #. Ringtone library block
 msgid "current song name"
-msgstr ""
+msgstr "nome suoneria corrente"
 
 #. Pluck library label
 #. Generate music with plucked-string resembling sounds
@@ -3374,7 +3374,7 @@ msgstr ""
 
 #. micro:STEAMakers library block
 msgid "ms stop scrolling"
-msgstr ""
+msgstr "ms ferma scorrimento"
 
 #. micro:STEAMakers library block
 msgid "start micro꞉STEAMakers audio"
@@ -5005,7 +5005,7 @@ msgstr ""
 
 #. Graph context menu option
 msgid "clear graph"
-msgstr ""
+msgstr "pulisci grafico"
 
 #. Graph context menu option
 msgid "zero at bottom"
@@ -6114,3 +6114,39 @@ msgstr ""
 #. In MicroBlocks IDE connection menu
 msgid "connect (USB)"
 msgstr "connetti (USB)"
+
+#. Tone library block
+msgid "start note _ octave _"
+msgstr "inizia nota _ ottava _"
+
+#. Tone library block
+msgid "start midi key _"
+msgstr "inizia nota midi _"
+
+#. 5x5 LED Display library block
+msgid "LED image #BR# _"
+msgstr "immagine LED #BR# _"
+
+#. 5x5 LED Display library block
+msgid "display number (0-99) _"
+msgstr "mostra numero (0-99) _"
+
+#. NeoPanel library block
+msgid "NeoPanel scroll text _ color _"
+msgstr "NeoPanel scorri testo _ colore _"
+
+#. micro:STEAMakers library block
+msgid "ms scroll text _ with color _"
+msgstr "ms scorri testo _ con colore _"
+
+#. Foxbit library block
+msgid "fb scroll text _ _"
+msgstr "fb scorri testo _ _"
+
+#. Microphone library block
+msgid "turn off microphone"
+msgstr "spegni microfono"
+
+#. KidsIOT library choice
+msgid "kiot;microphone"
+msgstr "microfono"
