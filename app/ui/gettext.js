@@ -67,8 +67,12 @@ GetText.parseLocale = function (text, langcode) {
 
 // change the current locale and trigger the localization of all <l-> elements
 GetText.setLocale = function (langcode) {
+	// The last requested language wins, even if an earlier one's .po file arrives later.
+	this.requestedLocale = langcode;
 	if (this.locales[langcode] == undefined) {
-		this.readLocale(langcode, () => { this.setLocale(langcode);} )
+		this.readLocale(langcode, () => {
+			if (this.requestedLocale === langcode) this.setLocale(langcode);
+		});
 	} else {
 		this.currentLocale = langcode;
 		GP.apiCall('locale.setLanguage', [langcode]);

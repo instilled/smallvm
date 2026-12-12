@@ -222,6 +222,11 @@
 					// Hack: Wait a bit before starting to let everything finish loading...
 					MorphicPreferences.isFlat = true;
 					world = new WorldMorph(document.getElementById('canvas'), false);
+
+					// A "lang=<code>" URL parameter sets the language before IDE.init() runs.
+					const langCode = new URL(location.href).searchParams.get('lang');
+					if (langCode) MB_editor.saveToUserPreferences('locale', langCode.toLowerCase());
+
 					IDE.init();
 					mbEditor = MB_editor.open(world);
 					IDE.resize(); // place the world canvas over the workspace slot
