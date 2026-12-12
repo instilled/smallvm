@@ -99,16 +99,13 @@ to _planetX_i2cRelease {
   if (not _planetX_i2cRequestBusy) {return}
   '[data:delete]' 1 _planetX_i2cQueue
   _planetX_i2cRequestBusy = false
+  comment 'Revert to the usual MicroBlocks I2C clock speed.'
+  '[sensors:i2cSetClockSpeed]' 400000
 }
 
 to _planetX_i2cSetClock {
-  local 'hz' 200000
-  local 'board' (boardType)
-  if (or (board == 'micro:bit v2') (board == 'micro:bit')) {
-    comment 'Nordic Wire maps a 200 kHz request to 250 kHz. Use standard mode.'
-    hz = 100000
-  }
-  '[sensors:i2cSetClockSpeed]' hz
+  comment 'Always use 100000 because it works on all boards. Some boards cannot use 200000 Hz'
+  '[sensors:i2cSetClockSpeed]' 100000
 }
 
 to _planetX_i2cWrite addr bytes {
