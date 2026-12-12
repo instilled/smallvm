@@ -62,6 +62,11 @@ cp .pio/build/kids-bits/firmware.bin precompiled/vm_kids_bits.bin
 pio run -e makerportV3
 python precompiled/uf2conv.py -c .pio/build/makerportV3/firmware.bin -o precompiled/vm_makerport.uf2
 
+pio run -e nezha_for_esp32
+# loading only the VM via mb-esptool is not yet working; use the full 16MB image for now
+# cp .pio/build/nezha_for_esp32/firmware.bin precompiled/vm_nezha_for_esp32.bin
+esptool.py --chip esp32s3 merge_bin -o precompiled/vm_nezha_for_esp32_all.bin --flash_mode dio --flash_freq 80m --flash_size 16MB 0x0 .pio/build/nezha_for_esp32/bootloader.bin 0x8000 .pio/build/nezha_for_esp32/partitions.bin 0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin 0x10000 .pio/build/nezha_for_esp32/firmware.bin 0x540000 .pio/libdeps/nezha_for_esp32/nezha_for_esp32/firmware/resource.bin 0x7b3000 .pio/libdeps/nezha_for_esp32/nezha_for_esp32/firmware/ui_data.bin 0xab3000 .pio/libdeps/nezha_for_esp32/nezha_for_esp32/firmware/srmodels.bin
+
 pio run -e weact_h743vitx
 cp .pio/build/weact_h743vitx/firmware.bin precompiled/vm_weact_stm32.bin
 

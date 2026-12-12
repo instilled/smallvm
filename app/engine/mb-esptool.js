@@ -357,12 +357,15 @@ class MB_ESPTool {
 			'ESP32-S3': [0, 'bootloader_s3.bin'],
 			'ESP32-C3': [0, 'bootloader_c3.bin'],
 		};
+		let partitionFile = (vmFileName.includes('nezha')) ?
+			'esp32/nezhaPartitions.bin' :
+			'esp32/partitionsMicroBlocks.bin';
 		const [bootloaderAddress, bootloaderFile] =
 			bootloaders[this.chipType] || [0x1000, 'bootloader_dio_40m.bin'];
 		const parts = [
 			[bootloaderAddress, await MB_ESPTool.fetchFile('esp32/' + bootloaderFile)],
 			[0xe000, await MB_ESPTool.fetchFile('esp32/boot_app0.bin')],
-			[0x8000, await MB_ESPTool.fetchFile('esp32/partitionsMicroBlocks.bin')],
+			[0x8000, await MB_ESPTool.fetchFile(partitionFile)],
 			[0x10000, vmData]];
 		for (const [addr, data] of parts) {
 			if (!data) return false;
@@ -497,6 +500,7 @@ class MB_ESPTool {
 			'CodingBox': 'vm_kids_bits.bin',
 			'Foxbit': 'vm_foxbit.bin',
 			'CoCube': 'vm_cocube.bin',
+			'Nezha ESP32': 'vm_nezha_for_esp32_all.bin',
 			'M5Stack-Core': 'vm_m5stack.bin',
 			'M5StickC': 'vm_m5stick.bin',
 			'M5StickC+': 'vm_m5stick+.bin',

@@ -10,15 +10,17 @@
 const MB_Firmware = {
 	boardMenu: [
 		'micro:bit', 'Calliope', '-',
-		'Citilab ED1', 'CoCube', 'Databot', 'Databot v3', 'Springbot', '-',
-		'KidsBits', 'ESP32 STEAMakers', 'micro:STEAMakers', 'STEAMakers AI', '-',
+		'Citilab ED1', 'CoCube', 'Springbot', '-',
+		'micro:STEAMakers', 'ESP32 STEAMakers','STEAMakers AI', 'KidsBits', '-',
+		'Nezha ESP32', '-',
+		'Databot', 'Databot v3', '-',
 		'RP2040 (Pico or Pico W)', 'MakerPort', '-',
 		'WeAct STM32H743', 'DUELink', '-',
 		'ESP32'],
 	espBoards: [
 		'Citilab ED1', 'CoCube', 'Databot', 'Databot v3', 'ESP32', 'micro:STEAMakers',
 		'ESP32 STEAMakers', 'STEAMakers AI', 'KidsBits', 'CodingBox', 'KidsIOT',
-		'Springbot', 'Springbot Green', 'Springbot Gold'],
+		'Springbot', 'Springbot Green', 'Springbot Gold', 'Nezha ESP32'],
 	dfuBoards: [
 		'WeAct STM32H743', 'DUELink', 'CincoBit', 'PixoBit', 'Clipit', 'DueSTEM', 'Ghizzy', 'Holiday Tree'],
 
