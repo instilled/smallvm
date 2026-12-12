@@ -1,6 +1,6 @@
 module 'Cutebot Pro' Output
 author MicroBlocks
-version 0 12
+version 0 11
 depends 'Distance (HC-SR04)' 'IR Remote' NeoPixel
 choices wheelMenu 'cutebotwheel;left' 'cutebotwheel;right' 'cutebotwheel;both'
 choices leftRightMenu 'cutebotwheel;left' 'cutebotwheel;right'
@@ -66,7 +66,7 @@ variables _cbpro_leftCount _cbpro_rightCount _cppro_orientation
   spec ' ' 'cbpro_stopAll' 'CBPro stop all'
   space
   spec ' ' 'cbpro_move' 'CBPro move _ (-255 to 255 cm)' 'num' 10
-  spec ' ' 'cbpro_turn' 'CBPro turn _ degrees' 'num' 90
+  spec ' ' 'cbpro_turn' 'CBPro turn _ degrees : inplace _' 'num bool' 90 true
   space
   spec ' ' 'cbpro_setHeadlight' 'CBPro set headlight _ to _' 'menu.lightMenu color' 'cutebotlight;both'
   spec ' ' 'cbpro_setNeopixels' 'CBPro set NeoPixel _ to _' 'menu.lightMenu color' 'cutebotlight;both'
@@ -320,21 +320,36 @@ A TRUE argument indicates the corresponding sensor light is ON.'
   return (stateQuery == (cbpro_getTrackingState))
 }
 
-to cbpro_turn angle {
-  comment 'Do an in-place turn of the given number of degrees. Negative angles turn counter-clockwise.
-Note: Small angles (under 5 degrees are less accurate).'
+to cbpro_turn angle turninplace {
+  comment 'Do a turn of the given number of degrees. Negative angles turn counter-clockwise.
+Note: Small angles (under 5 degrees are less accurate). Inplace defines type of turn.
+True means rotation when wheels are turing in opposite direction.
+False means turn when one wheel is turing while the other one is stopped.'
   _cppro_orientation += angle
   local 'dir' (ifExpression (angle > 0) 0 1)
   angle = (absoluteValue angle)
   local 'turnAmount' (((angle * 1324) + 180) / 360)
+  local 'inplace' (argOrDefault 2 true)
   if (angle < 15) {
     comment 'Adjust turn amount for small angles.
 Min turn amount is 4.'
     turnAmount = (maximum 4 (turnAmount - 5))
   }
-  comment 'In-place turn'
-  cbpro_setWheelSpeed 0 0
-  _cbpro_writeCmd 23 3 ((turnAmount >> 8) & (hexToInt 'FF')) ((turnAmount >> 0) & (hexToInt 'FF')) dir
+  if inplace {
+    comment 'In-place rotation'
+    cbpro_setWheelSpeed 0 0
+    _cbpro_writeCmd 23 3 ((turnAmount >> 8) & (hexToInt 'FF')) (turnAmount & (hexToInt 'FF')) dir
+  } else {
+    if (dir == 0) {
+      comment 'normal right turn '
+      cbpro_setWheelSpeed 0 0
+      _cbpro_writeCmd 4 1 ((turnAmount >> 8) & (hexToInt 'FF')) (turnAmount & (hexToInt 'FF')) dir
+    } else {
+      comment 'normal left turn'
+      cbpro_setWheelSpeed 0 0
+      _cbpro_writeCmd 4 2 ((turnAmount >> 8) & (hexToInt 'FF')) (turnAmount & (hexToInt 'FF')) dir
+    }
+  }
   comment 'Wait for motors to start and then stop'
   waitUntil (_cbpro_wheelsMoving)
   waitUntil (not (_cbpro_wheelsMoving))
