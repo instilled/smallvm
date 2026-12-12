@@ -4,8 +4,7 @@
 
 // Copyright 2026 John Maloney, Bernat Romagosa, and Jens Mönig
 
-// nezha32Prims.cpp - Primitives to support the Elecfreaks Nezha ESP32 board
-// (These primitives are not implemented on other boards; they require Nezha ESP32 hardware.)
+// elfPrims.cpp - Primitives to support the Elecfreaks Nezha ESP32 and Wukong ESP32 boards.
 // John Maloney, September 2026
 
 #include <Arduino.h>
@@ -21,17 +20,14 @@
 
 // How the Elecfreaks library connects to MicroBlocks
 //
-// Board support for the Nezha ESP32 is a prebuilt library, nezha_microblocks, the same
-// arrangement as CoCubeSensor (see vm/cocubePrims.cpp). This file is the only place
-// MicroBlocks calls it, through the board hooks in boardHooks.h and the C entry points in
-// the library's NezhaMicroBlocks.h.
+// Board support for the Nezha ESP32 and Wukong ESP32 external libraries, similar to the
+// arrangement for the CoCubeSensor (see vm/cocubePrims.cpp). This file is the only place
+// MicroBlocks calls the libraries directly.
 //
-// The library registers its own primitive tables from boardAddPrims(): the two Elecfreaks
-// sets. The tft set is the MicroBlocks one, drawing through the library's canvas calls
-// (see NezhaDisplay in tftPrims.cpp).
+// The libraries implement and register their own primitives when boardAddPrims() is called.
 //
-// Code running in library tasks should interact with the VM by queuing requests with calls
-// to the vmCallOnVMThread() function in boardHooks.c.
+// Code running in library tasks (i.e. not running on the VM's thread) should interact with
+// the VM by queuing requests with calls to the vmCallOnVMThread() function in boardHooks.c.
 
 // Elecfreaks Primitives
 
