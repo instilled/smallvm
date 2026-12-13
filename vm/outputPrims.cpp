@@ -13,6 +13,14 @@
 
 #include "mem.h"
 #include "interp.h"
+#include "esp32compat.h" // Arduino-ESP32 2.x API on 3.x (no-op elsewhere)
+
+#if defined(ESP32)
+	#include <esp_idf_version.h>
+	#if ESP_IDF_VERSION_MAJOR >= 5
+		#include "soc/gpio_struct.h" // GPIO register struct (no longer included by Arduino.h)
+	#endif
+#endif
 
 #if defined(NEZHA_ESP32)
 	#include <NezhaMicroBlocks.h> // nezha_microblocks library (lib_deps)

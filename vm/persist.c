@@ -411,6 +411,15 @@ static void flashWriteWord(int *addr, int value) {
 
 #elif defined(ESP32_FLASH_CODESTORE)
 	#include "esp_partition.h"
+	#include "esp_idf_version.h"
+	#if ESP_IDF_VERSION_MAJOR >= 5
+		// ESP-IDF 5 (Arduino-ESP32 3.x+) removed the legacy spi_flash_* API
+		#include "esp_flash.h"
+		#define spi_flash_erase_range(addr, size) esp_flash_erase_region(NULL, (addr), (size))
+		#define spi_flash_write(addr, src, size) esp_flash_write(NULL, (src), (addr), (size))
+		#define spi_flash_mmap_handle_t esp_partition_mmap_handle_t
+		#define SPI_FLASH_MMAP_DATA ESP_PARTITION_MMAP_DATA
+	#endif
 
 	#define START 0
 	#define HALF_SPACE (80 * 1024)

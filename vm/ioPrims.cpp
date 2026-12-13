@@ -17,6 +17,7 @@
 
 #include "mem.h"
 #include "interp.h"
+#include "esp32compat.h" // Arduino-ESP32 2.x API on 3.x (no-op elsewhere)
 
 #if defined(ESP32)
 	#include "soc/soc_caps.h" // SOC_MCPWM_SUPPORTED
@@ -44,7 +45,11 @@ static void initRandomSeed(void); // forward reference
 static void stopRF(); // forward reference
 static void reservePinsForPSRAM(); // forward reference
 
-#if (defined(ARDUINO_SAMD_MKR1000) || defined(ESP32))
+#if defined(ESP32)
+	#include <esp_idf_version.h>
+#endif
+#if (defined(ARDUINO_SAMD_MKR1000) || (defined(ESP32) && (ESP_IDF_VERSION_MAJOR < 5)))
+	// Arduino-ESP32 3.x+ (ESP-IDF 5) replaced the I2S library with ESP_I2S; not ported yet
 	#include <I2S.h>
 	int I2SsampleRate = 16000;
 	#define HAS_I2S 1
@@ -3135,7 +3140,11 @@ OBJ primI2SWrite(int argCount, OBJ *args) { return falseObj; }
 
 #if defined(ESP32) && !defined(ESP32_S3) && !defined(ESP32_C3) && !defined(ESP32_C6)
 
-#include "driver/dac_common.h"
+#if ESP_IDF_VERSION_MAJOR >= 5
+	#include "driver/dac.h" // legacy DAC driver (ESP-IDF 5)
+#else
+	#include "driver/dac_common.h"
+#endif
 
 // DAC ring buffer. Size must be a power of 2 <= 256.
 #define DAC_BUF_SIZE 128
