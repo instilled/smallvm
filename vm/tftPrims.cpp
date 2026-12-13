@@ -15,7 +15,7 @@
 // #define NEZHA_ESP32_DIRECT_DRAW 1
 
 #if defined(NRF51) || defined(ARDUINO_ARCH_SAMD) || defined(__ZEPHYR__) || defined(DUELink) || \
-	defined(ESP8266) || defined(ESP32_S3_MATRIX_PORTAL)
+	defined(ESP8266) || defined(ESP32_S3_MATRIX_PORTAL) || defined(GAMEPAD_BP32)
 
 // TFT primitives are not supported
 #define NO_EXTERNAL_DISPLAY_PRIMS

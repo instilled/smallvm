@@ -21,7 +21,7 @@ SdSpiConfig cfg{PC11, DEDICATED_SPI, SD_SCK_MHZ(21), &softSPI};
 
 #endif
 
-#if defined(ARDUINO_ARCH_ESP32) || defined(ARDUINO_ARCH_RP2040) || defined(ARDUINO_WEACT)
+#if (defined(ARDUINO_ARCH_ESP32) && !defined(GAMEPAD_BP32)) || defined(ARDUINO_ARCH_RP2040) || defined(ARDUINO_WEACT)
 	#define SD_CARD 1
 #endif
 

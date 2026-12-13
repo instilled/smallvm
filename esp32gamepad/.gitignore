@@ -1,0 +1,11 @@
+/deps/
+/components/arduino
+/components/bluepad32
+/components/bluepad32_arduino
+/components/cmd_nvs
+/components/cmd_system
+/build/
+/managed_components/
+/sdkconfig
+/sdkconfig.old
+/dependencies.lock
