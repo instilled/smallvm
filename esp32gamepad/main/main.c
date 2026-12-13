@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// From esp-idf-arduino-bluepad32-template (main/main.c), adapted for MicroBlocks.
 // Copyright 2019 Ricardo Quesada
 // http://retro.moe/unijoysticle2
 
@@ -25,12 +26,8 @@ int app_main(void) {
 #endif  // !CONFIG_AUTOSTART_ARDUINO
     // hci_dump_open(NULL, HCI_DUMP_STDOUT);
 
-// Don't use BTstack buffered UART. It conflicts with the console.
-#ifndef CONFIG_ESP_CONSOLE_UART_NONE
-#ifndef CONFIG_BLUEPAD32_USB_CONSOLE_ENABLE
-    btstack_stdio_init();
-#endif  // CONFIG_BLUEPAD32_USB_CONSOLE_ENABLE
-#endif  // CONFIG_ESP_CONSOLE_UART_NONE
+// MicroBlocks: no btstack_stdio_init(). It installs a UART driver on UART0, which the
+// MicroBlocks VM needs for its serial protocol (Arduino Serial); Serial.begin() hangs otherwise.
 
     // Configure BTstack for ESP32 VHCI Controller
     btstack_init();

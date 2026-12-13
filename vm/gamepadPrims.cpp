@@ -24,6 +24,21 @@
 #include "mem.h"
 #include "interp.h"
 
+#if __has_include(<controller/uni_gamepad.h>)
+	// Bluepad32 5.x: the core's model names include Switch 2 controllers
+	// (the Arduino layer's own name table does not)
+	#include <controller/uni_gamepad.h>
+	#define BP32_CORE_MODEL_NAMES 1
+#endif
+
+static String modelName(ControllerPtr ctl) {
+	#if defined(BP32_CORE_MODEL_NAMES)
+		return String(uni_gamepad_get_model_name(ctl->getProperties().type));
+	#else
+		return ctl->getModelName();
+	#endif
+}
+
 #define DEADZONE 10 // percent of stick travel ignored around the center
 
 static ControllerPtr pad = nullptr;
@@ -46,7 +61,7 @@ static void onConnected(ControllerPtr ctl) {
 	if (pad && (pad != ctl)) { ctl->disconnect(); return; } // already have one
 	pad = ctl;
 	setPairing(false);
-	String model = ctl->getModelName();
+	String model = modelName(ctl);
 	sidewaysJoyCon = (model.indexOf("JoyCon Right") >= 0) || (model.indexOf("JoyCon Left") >= 0);
 	ctl->setPlayerLEDs(0x01);
 }
@@ -167,7 +182,7 @@ static OBJ primForget(int argCount, OBJ *args) {
 
 static OBJ primModel(int argCount, OBJ *args) {
 	if (!padReady()) return newStringFromBytes("", 0);
-	String s = pad->getModelName();
+	String s = modelName(pad);
 	return newStringFromBytes(s.c_str(), s.length());
 }
 
