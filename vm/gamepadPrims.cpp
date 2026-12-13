@@ -29,19 +29,31 @@
 static ControllerPtr pad = nullptr;
 static bool sidewaysJoyCon = false; // single Joy-Con: name buttons by their printed letters
 
+// Pairing window: new controllers can pair only during the first PAIRING_MS after power-on
+// (and after 'forget'), until a controller connects. Controllers that paired with this car
+// before can always reconnect. Stops a free car from grabbing other kids' controllers.
+#define PAIRING_MS 60000
+static bool pairingOpen = false;
+static uint32_t pairingEnd = 0;
+
+static void setPairing(bool open) {
+	pairingOpen = open;
+	if (open) pairingEnd = millis() + PAIRING_MS;
+	BP32.enableNewBluetoothConnections(open);
+}
+
 static void onConnected(ControllerPtr ctl) {
 	if (pad && (pad != ctl)) { ctl->disconnect(); return; } // already have one
 	pad = ctl;
+	setPairing(false);
 	String model = ctl->getModelName();
 	sidewaysJoyCon = (model.indexOf("JoyCon Right") >= 0) || (model.indexOf("JoyCon Left") >= 0);
-	BP32.enableNewBluetoothConnections(false);
 	ctl->setPlayerLEDs(0x01);
 }
 
 static void onDisconnected(ControllerPtr ctl) {
 	if (ctl != pad) return;
-	pad = nullptr;
-	BP32.enableNewBluetoothConnections(true);
+	pad = nullptr; // only known controllers can reconnect (pairing opens after power-on)
 }
 
 static inline bool padReady() { return pad && pad->isConnected() && pad->isGamepad(); }
@@ -149,7 +161,7 @@ static OBJ primForget(int argCount, OBJ *args) {
 	// Forget all paired controllers and drop the current one.
 	BP32.forgetBluetoothKeys();
 	if (pad) pad->disconnect();
-	BP32.enableNewBluetoothConnections(true);
+	setPairing(true); // open pairing right away, otherwise no controller could connect
 	return falseObj;
 }
 
@@ -197,7 +209,7 @@ static PrimEntry entries[] = {
 void boardInit() {
 	BP32.setup(&onConnected, &onDisconnected);
 	BP32.enableVirtualDevice(false);
-	BP32.enableNewBluetoothConnections(true);
+	setPairing(true); // pairing window after power-on
 }
 
 void boardAddPrims() {
@@ -215,6 +227,9 @@ void boardPoll() {
 	uint32_t now = millis();
 	if ((now - lastUpdate) < 10) return;
 	lastUpdate = now;
+	if (pairingOpen && ((int32_t) (now - pairingEnd) >= 0)) {
+		setPairing(false);
+	}
 	BP32.update();
 }
 
