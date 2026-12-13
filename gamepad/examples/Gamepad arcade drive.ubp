@@ -3,8 +3,10 @@ author 'esp32_gamepad'
 version 3 0
 description 'Arcade drive (one stick) for a LEGO sumo car with two DC motors on a DRV8833 driver,
 plus an attack servo (flipper or hammer).
-Left motor: DRV8833 IN1/IN2 on pins 25/26. Right motor: IN3/IN4 on pins 32/33. Attack servo signal: pin 27.
-Left stick: push up to drive, sideways to turn. Hold A for turbo. Press B to attack.
+Left motor: DRV8833 IN3/IN4 on pins 32/33 (OUT3/OUT4). Right motor: IN1/IN2 on pins 25/26 (OUT1/OUT2). Attack servo signal: pin 27.
+Left stick: push up to drive, sideways to turn. Hold A for turbo.
+Hold SL: left motor forward. Hold SR: right motor forward (both: straight ahead). Press X to attack.
+Hold Y: spin on the spot.
 Stick calibration (per controller, saved on the car): hold + (or -), turn the stick in full circles
 2-3 times, let go. All 4 lights are on while + is held; when saved they blink and the wheels twitch.
 Motors stop and the servo returns to rest when the controller is not connected.
@@ -50,8 +52,20 @@ forever {
     comment 'Arcade mix: turning speeds up one side and slows the other'
     left = (((forward + turn) * maxSpeed) / 100)
     right = (((forward - turn) * maxSpeed) / 100)
-    car_motor 25 26 left
-    car_motor 32 33 right
+    comment 'Tank buttons on the Joy-Con rail: SL drives the left motor forward, SR the right one (both: straight)'
+    if (gamepad_button 'l') {
+      left = maxSpeed
+    }
+    if (gamepad_button 'r') {
+      right = maxSpeed
+    }
+    comment 'Y: spin on the spot (clockwise) while held'
+    if (gamepad_button 'y') {
+      left = maxSpeed
+      right = (0 - maxSpeed)
+    }
+    car_motor 32 33 left
+    car_motor 25 26 right
   } else {
     left = 0
     right = 0
@@ -72,11 +86,11 @@ forever {
 
 script 50 900 {
 whenStarted
-comment 'Attack servo: B swings it to attackAngle, release returns it to restAngle'
+comment 'Attack servo: X swings it to attackAngle, release returns it to restAngle'
 restAngle = -60
 attackAngle = 60
 forever {
-  if (and (gamepad_connected) (gamepad_button 'b')) {
+  if (and (gamepad_connected) (gamepad_button 'x')) {
     setServoAngle 27 attackAngle
     gamepad_rumble 150
   } else {
